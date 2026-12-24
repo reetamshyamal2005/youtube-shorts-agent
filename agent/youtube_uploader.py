@@ -1,0 +1,114 @@
+"""Uploads finished Shorts to YouTube using the official free YouTube Data API v3."""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from pathlib import Path
+from typing import Any
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+from agent.config import AgentConfig
+from agent.script_writer import ShortScript
+
+logger = logging.getLogger(__name__)
+
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+
+
+def _load_credentials(config: AgentConfig, allow_interactive: bool = False) -> Credentials:
+    creds: Credentials | None = None
+
+    # 1. Prefer GitHub Actions / environment secret if present
+    env_token = os.getenv("YOUTUBE_TOKEN_JSON", "").strip()
+    if env_token:
+        info = json.loads(env_token)
+        creds = Credentials.from_authorized_user_info(info, SCOPES)
+    elif config.token_file.exists():
+        creds = Credentials.from_authorized_user_file(str(config.token_file), SCOPES)
+
+    # 2. Refresh if expired
+    if creds and creds.expired and creds.refresh_token:
+        logger.info("Refreshing YouTube OAuth token...")
+        creds.refresh(Request())
+        # Persist refreshed token locally if not running purely from env
+        if not env_token:
+            config.token_file.write_text(creds.to_json(), encoding="utf-8")
+
+    # 3. Interactive first-time login (local PC only)
+    if not creds or not creds.valid:
+        if not allow_interactive:
+            raise RuntimeError(
+                "YouTube OAuth token missing or invalid!\n"
+                "Run `python setup_auth.py` once on your PC to connect your YouTube channel.\n"
+                "For GitHub Actions, store the contents of `token.json` in the "
+                "`YOUTUBE_TOKEN_JSON` repository secret."
+            )
+        if not config.client_secrets_file.exists():
+            raise RuntimeError(
+                f"Missing `{config.client_secrets_file.name}`!\n"
+                "Download your Desktop App OAuth client JSON from Google Cloud Console "
+                "and save it as `client_secrets.json` in the project root."
+            )
+        flow = InstalledAppFlow.from_client_secrets_file(str(config.client_secrets_file), SCOPES)
+        creds = flow.run_local_server(port=0)
+        config.token_file.write_text(creds.to_json(), encoding="utf-8")
+        logger.info("Saved YouTube OAuth token to %s", config.token_file)
+
+    return creds
+
+
+def upload_short_to_youtube(
+    config: AgentConfig,
+    video_path: Path,
+    script: ShortScript,
+    privacy_status: str | None = None,
+) -> str:
+    """Upload MP4 video to YouTube with title, description, tags, and Shorts metadata."""
+    privacy = (privacy_status or config.upload_privacy or "private").lower()
+    if privacy not in {"public", "unlisted", "private"}:
+        privacy = "private"
+
+    creds = _load_credentials(config, allow_interactive=False)
+    youtube = build("youtube", "v3", credentials=creds)
+
+    body: dict[str, Any] = {
+        "snippet": {
+            "title": script.title[:100],
+            "description": script.description[:5000],
+            "tags": script.tags[:20],
+            "categoryId": script.category_id,
+            "defaultLanguage": config.default_language,
+            "defaultAudioLanguage": config.default_language,
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+
+    media = MediaFileUpload(
+        str(video_path),
+        mimetype="video/mp4",
+        resumable=True,
+        chunksize=1024 * 1024 * 4,
+    )
+
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    logger.info("Uploading '%s' (privacy=%s)...", script.title, privacy)
+
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            logger.info("Upload progress: %d%%", int(status.progress() * 100))
+
+    video_id = response["id"]
+    logger.info("Uploaded successfully! https://youtube.com/shorts/%s", video_id)
+    return video_id

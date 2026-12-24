@@ -1,0 +1,210 @@
+"""Main entry point for the 100% Free Automated Bengali YouTube Shorts Super Agent."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+from agent.config import AgentConfig
+from agent.history import TopicHistory
+from agent.media_fetcher import fetch_scene_media
+from agent.qa_agent import inspect_short_before_upload
+from agent.script_writer import generate_short_script
+from agent.self_updater import maybe_auto_update
+from agent.trend_analyzer import TrendCandidate, select_trending_topic
+from agent.video_composer import compose_short_video
+from agent.voice_generator import generate_scene_voiceovers
+from agent.youtube_uploader import upload_short_to_youtube
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-7s | %(message)s",
+    datefmt="%H:%M:%S",
+)
+logger = logging.getLogger("youtube-agent")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Automated 100% Free Bengali YouTube Shorts Super Agent"
+    )
+    parser.add_argument(
+        "--topic",
+        type=str,
+        default="",
+        help="Optional manual topic override (skips live trend search).",
+    )
+    parser.add_argument(
+        "--skip-upload",
+        action="store_true",
+        help="Generate the full Short MP4 + metadata locally without uploading to YouTube.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Only analyze trends and generate script/metadata JSON (no video or upload).",
+    )
+    parser.add_argument(
+        "--privacy",
+        choices=["public", "unlisted", "private"],
+        default=None,
+        help="Override upload privacy status (defaults to UPLOAD_PRIVACY in .env).",
+    )
+    parser.add_argument(
+        "--quiz",
+        action="store_true",
+        help="Generate & upload a viral Bengali Quiz / Mini-Game countdown Short instead of news.",
+    )
+    parser.add_argument(
+        "--keep-tmp",
+        action="store_true",
+        help="Keep intermediate scene clips and audio files inside tmp/.",
+    )
+    return parser.parse_args()
+
+
+def run_agent(args: argparse.Namespace) -> None:
+    config = AgentConfig()
+    config.ensure_dirs()
+    # Keep core free libraries (edge-tts, google-genai, feedparser, YouTube API) fresh once a week
+    if not args.dry_run:
+        maybe_auto_update(config.data_dir)
+    history = TopicHistory(config.history_file)
+
+    if args.quiz:
+        from agent.quiz_generator import run_quiz_short
+
+        run_quiz_short(config, history, skip_upload=args.skip_upload, privacy=args.privacy)
+        return
+
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+    work_dir = config.tmp_dir / run_id
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Trend Analysis
+    if args.topic.strip():
+        trend = TrendCandidate(
+            title=args.topic.strip(),
+            source="manual_override",
+            region=config.trend_regions[0] if config.trend_regions else "IN",
+            context="Manually requested topic",
+        )
+        logger.info("Using manual topic: %s", trend.title)
+    else:
+        logger.info("Step 1/5: Analyzing live YouTube & Google trends...")
+        trend = select_trending_topic(config, history)
+
+    # 2. Bengali Script & SEO Metadata Generation
+    logger.info("Step 2/5: Writing Bengali Shorts script & SEO metadata with Gemini...")
+    script = generate_short_script(config, trend)
+
+    metadata_path = config.output_dir / f"short_{run_id}_meta.json"
+    metadata_path.write_text(
+        json.dumps(
+            {
+                "topic": script.topic,
+                "source": trend.source,
+                "region": trend.region,
+                "title": script.title,
+                "description": script.description,
+                "tags": script.tags,
+                "category_id": script.category_id,
+                "scenes": [s.__dict__ for s in script.scenes],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    logger.info("Saved script metadata: %s", metadata_path)
+
+    if args.dry_run:
+        logger.info("Dry-run complete! Title: %s", script.title)
+        return
+
+    # 3. Free Bengali Neural Voiceover (Multi-person Male + Female)
+    voice_label = ", ".join(config.voice_names) if config.voice_names else config.voice_name
+    logger.info("Step 3/5: Generating free multi-person Bengali voiceover (%s)...", voice_label)
+    audios = generate_scene_voiceovers(config, script, work_dir / "audio")
+
+    # 4. Free Vertical Stock Visuals
+    logger.info("Step 4/5: Fetching free vertical stock visuals...")
+    medias = fetch_scene_media(config, script, work_dir / "media")
+
+    # 5. Compose 9:16 YouTube Short
+    output_video = config.output_dir / f"short_{run_id}.mp4"
+    logger.info("Step 5/5: Rendering 1080x1920 YouTube Short with Bengali subtitles...")
+    compose_short_video(config, medias, audios, work_dir / "render", output_video)
+
+    # 5.5 QA Quality-Check Sub-Agent (blocks broken/silent videos from going public)
+    qa_report = inspect_short_before_upload(output_video, script)
+
+    # 6. Upload to YouTube (optional)
+    video_id: str | None = None
+    effective_privacy = args.privacy or config.upload_privacy
+    if args.skip_upload:
+        logger.info("Upload skipped (--skip-upload). Video saved at: %s", output_video)
+    elif not qa_report.passed:
+        logger.error("Upload aborted by QA Agent: %s", "; ".join(qa_report.issues))
+    else:
+        video_id = upload_short_to_youtube(
+            config=config,
+            video_path=output_video,
+            script=script,
+            privacy_status=effective_privacy,
+        )
+        history.record(
+            topic=trend.title,
+            title=script.title,
+            video_id=video_id,
+            source=trend.source,
+            privacy=effective_privacy,
+        )
+        # Auto-cleanup uploaded video & metadata to save disk space
+        for fpath in (output_video, metadata_path):
+            if fpath.exists():
+                try:
+                    fpath.unlink()
+                    logger.info("Deleted local file after upload: %s", fpath.name)
+                except Exception as exc:
+                    logger.warning("Could not delete %s: %s", fpath.name, exc)
+
+    # Cleanup temporary files
+    if not args.keep_tmp and work_dir.exists():
+        shutil.rmtree(work_dir, ignore_errors=True)
+
+    # Self-audit log: record exact photo match stats & upload outcome for continuous improvement
+    try:
+        real_media_count = sum(
+            1 for m in medias if ("hero" in m.path.name or "wiki" in m.path.name or "cartoon" in m.path.name)
+        )
+        audit_entry = {
+            "timestamp": datetime.now().isoformat(),
+            "topic": trend.title,
+            "source": trend.source,
+            "topic_entity": script.topic_entity,
+            "title": script.title,
+            "video_id": video_id,
+            "scenes_total": len(medias),
+            "scenes_exact_media": real_media_count,
+            "qa_passed": qa_report.passed,
+            "duration_sec": round(qa_report.duration, 1),
+            "privacy": effective_privacy,
+        }
+        audit_file = config.data_dir / "run_log.jsonl"
+        with audit_file.open("a", encoding="utf-8") as af:
+            af.write(json.dumps(audit_entry, ensure_ascii=False) + "\n")
+    except Exception as exc:
+        logger.debug("Could not write audit log: %s", exc)
+
+    logger.info("Done! Title: %s", script.title)
+    if video_id:
+        logger.info("Watch URL: https://youtube.com/shorts/%s", video_id)
+
+
+if __name__ == "__main__":
+    run_agent(parse_args())

@@ -1,0 +1,29 @@
+# Secrets & Auth
+.env
+client_secrets.json
+token.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated temp & output videos
+output/
+tmp/
+*.mp4
+*.mp3
+*.wav
+*.ass
+*.jpg
+*.jpeg
+*.png
+# Keep only reusable free animation & music assets
+!assets/animations/**
+!assets/music/**
+assets/clips/
+
+# OS
+.DS_Store
+Thumbs.db

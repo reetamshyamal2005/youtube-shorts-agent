@@ -1,0 +1,10 @@
+{
+  "last_update_utc": "2026-12-24T14:41:30.089580+00:00",
+  "status": "ok",
+  "packages": [
+    "edge-tts",
+    "google-genai",
+    "feedparser",
+    "google-api-python-client"
+  ]
+}

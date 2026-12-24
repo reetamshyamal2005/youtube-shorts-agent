@@ -1,0 +1,20 @@
+# Gemini API (100% free tier available at Google AI Studio)
+google-genai>=1.10.0
+
+# Free Microsoft Neural TTS (Bengali voices, no API key needed)
+edge-tts>=7.0.0
+
+# HTTP requests & RSS parsing
+requests>=2.32.0
+feedparser>=6.0.11
+
+# Environment variables
+python-dotenv>=1.0.1
+
+# Image fallback & utilities
+Pillow>=11.0.0
+
+# YouTube Data API v3 (Official free quota: 10,000 units/day)
+google-api-python-client>=2.160.0
+google-auth-oauthlib>=1.2.1
+google-auth-httplib2>=0.2.0

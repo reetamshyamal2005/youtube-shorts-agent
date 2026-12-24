@@ -1,0 +1,406 @@
+"""Composes 9:16 YouTube Shorts MP4 using FFmpeg with HarfBuzz/libass Bengali subtitles."""
+
+from __future__ import annotations
+
+import logging
+import platform
+import random
+import shutil
+import subprocess
+from pathlib import Path
+
+from agent.config import AgentConfig, resolve_media_binary
+from agent.media_fetcher import SceneMedia
+from agent.voice_generator import SceneAudio
+
+logger = logging.getLogger(__name__)
+
+
+def _ffmpeg_bin() -> str:
+    binary = resolve_media_binary("ffmpeg")
+    if not binary:
+        raise RuntimeError(
+            "FFmpeg not found on PATH!\n"
+            "  Windows: winget install Gyan.FFmpeg  (then restart terminal)\n"
+            "  Ubuntu/Linux: sudo apt-get install -y ffmpeg"
+        )
+    return binary
+
+
+def ensure_ffmpeg_available() -> None:
+    _ffmpeg_bin()
+    if not resolve_media_binary("ffprobe"):
+        raise RuntimeError(
+            "ffprobe not found on PATH!\n"
+            "  Windows: winget install Gyan.FFmpeg  (then restart terminal)\n"
+            "  Ubuntu/Linux: sudo apt-get install -y ffmpeg"
+        )
+
+
+def _pick_font_name(config: AgentConfig) -> str:
+    if config.subtitle_font_name:
+        return config.subtitle_font_name
+    if platform.system().lower() == "windows":
+        # Built into Windows 10/11 with full Bengali conjunct support
+        return "Nirmala UI"
+    return "Noto Sans Bengali"
+
+
+def _ass_timestamp(seconds: float) -> str:
+    total_cs = max(0, int(round(seconds * 100)))
+    hours = total_cs // 360000
+    minutes = (total_cs % 360000) // 6000
+    secs = (total_cs % 6000) // 100
+    cs = total_cs % 100
+    return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
+
+
+def _escape_ass_text(text: str) -> str:
+    return text.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}").replace("\n", " ").strip()
+
+
+def _split_into_chunks(text: str, max_words: int = 5) -> list[str]:
+    words = text.split()
+    if not words:
+        return []
+    return [" ".join(words[i : i + max_words]) for i in range(0, len(words), max_words)]
+
+
+def _write_ass_subtitles(
+    config: AgentConfig,
+    audios: list[SceneAudio],
+    ass_path: Path,
+) -> Path:
+    """Create styled ASS subtitles with proper Bengali shaping via libass/HarfBuzz."""
+    font_name = _pick_font_name(config)
+    header = f"""[Script Info]
+Title: YouTube Shorts Bengali Subtitles
+ScriptType: v4.00+
+PlayResX: {config.video_width}
+PlayResY: {config.video_height}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,{font_name},70,&H00FFFFFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,65,65,360,1
+Style: CaptionAlt,{font_name},72,&H0000EAFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,65,65,360,1
+Style: Highlight,{font_name},58,&H0000D5FF,&H0000D5FF,&H00000000,&HAA000000,-1,0,0,0,100,100,0,0,1,6,3,8,65,65,170,1
+Style: SubscribeCTA,{font_name},44,&H00FFFFFF,&H0000FFFF,&H000000CC,&HCC0000AA,-1,0,0,0,100,100,1,0,3,4,0,2,80,80,145,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines: list[str] = []
+    cursor = 0.0
+
+    for sa in audios:
+        scene_start = cursor
+        scene_end = cursor + sa.duration
+
+        if sa.caption_highlight:
+            hl_text = _escape_ass_text(sa.caption_highlight)
+            # Bouncy pop-in scale + fade animation like viral Shorts badges
+            hl_anim = r"{\fad(120,100)\fscx75\fscy75\t(0,140,\fscx108\fscy108)\t(140,220,\fscx100\fscy100)}"
+            lines.append(
+                f"Dialogue: 1,{_ass_timestamp(scene_start)},{_ass_timestamp(scene_end)},Highlight,,0,0,0,,{hl_anim}{hl_text}"
+            )
+
+        # Fast-paced 3-word viral caption chunks alternating crisp white & electric yellow
+        chunks = _split_into_chunks(sa.narration, max_words=3)
+        if chunks:
+            # Distribute duration proportionally to character length of each chunk
+            weights = [max(1, len(c)) for c in chunks]
+            total_weight = sum(weights)
+            t = scene_start
+            usable = max(0.4, sa.duration - 0.10)
+            cap_anim = r"{\fad(60,50)\fscx84\fscy84\t(0,110,\fscx106\fscy106)\t(110,170,\fscx100\fscy100)}"
+            for i, (chunk, w) in enumerate(zip(chunks, weights)):
+                dur = usable * (w / total_weight)
+                t_end = scene_end - 0.04 if i == len(chunks) - 1 else min(scene_end - 0.04, t + dur)
+                style_name = "CaptionAlt" if i % 2 == 1 else "Caption"
+                lines.append(
+                    f"Dialogue: 0,{_ass_timestamp(t)},{_ass_timestamp(t_end)},{style_name},,0,0,0,,{cap_anim}{_escape_ass_text(chunk)}"
+                )
+                t = t_end
+
+        cursor = scene_end
+
+    # Subtle animated Subscribe pill during the final 3.8 seconds to boost subscribers
+    total_dur = cursor
+    if total_dur >= 6.0:
+        cta_start = max(0.0, total_dur - 3.8)
+        cta_anim = r"{\fad(200,250)\fscx85\fscy85\t(0,180,\fscx105\fscy105)\t(180,320,\fscx100\fscy100)}"
+        lines.append(
+            f"Dialogue: 2,{_ass_timestamp(cta_start)},{_ass_timestamp(total_dur)},SubscribeCTA,,0,0,0,,{cta_anim}SUBSCRIBE 🔔"
+        )
+
+    ass_path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8-sig")
+    return ass_path
+
+
+def _render_scene_clip(
+    config: AgentConfig,
+    media: SceneMedia,
+    audio: SceneAudio,
+    clip_path: Path,
+) -> Path:
+    """Render a single 1080x1920 scene segment synced with its Bengali narration audio."""
+    w, h, fps = config.video_width, config.video_height, config.video_fps
+    dur = audio.duration
+    frames = max(1, int(round(dur * fps)))
+
+    if media.kind == "video":
+        vf = (
+            f"scale={w}:{h}:force_original_aspect_ratio=increase,"
+            f"crop={w}:{h},setsar=1,fps={fps},"
+            f"eq=brightness=-0.08:saturation=1.08"
+        )
+        cmd = [
+            _ffmpeg_bin(),
+            "-y",
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(media.path),
+            "-i",
+            str(audio.audio_path),
+            "-vf",
+            vf,
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-af",
+            f"apad=whole_dur={dur:.3f}",
+            "-t",
+            f"{dur:.3f}",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            "44100",
+            str(clip_path),
+        ]
+    else:
+        # Punchy viral-Shorts alternating camera motion (fast Zoom In, Zoom Out, Pan Right, Pan Left)
+        motion_mode = media.index % 4
+        if motion_mode == 0:
+            zp = (
+                f"zoompan=z='min(zoom+0.0022,1.22)':"
+                f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                f"d={frames}:s={w}x{h}:fps={fps}"
+            )
+        elif motion_mode == 1:
+            zp = (
+                f"zoompan=z='if(eq(on,1),1.22,max(1.0,zoom-0.0022))':"
+                f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                f"d={frames}:s={w}x{h}:fps={fps}"
+            )
+        elif motion_mode == 2:
+            zp = (
+                f"zoompan=z='1.18':"
+                f"x='(iw-iw/zoom)*on/{max(1, frames)}':y='ih/2-(ih/zoom/2)':"
+                f"d={frames}:s={w}x{h}:fps={fps}"
+            )
+        else:
+            zp = (
+                f"zoompan=z='1.18':"
+                f"x='(iw-iw/zoom)*(1-on/{max(1, frames)})':y='ih/2-(ih/zoom/2)':"
+                f"d={frames}:s={w}x{h}:fps={fps}"
+            )
+
+        fade_out_start = max(0.1, dur - 0.16)
+        vf = (
+            f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,"
+            f"crop={w * 2}:{h * 2},"
+            f"{zp},"
+            f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.22,"
+            f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
+        )
+        cmd = [
+            _ffmpeg_bin(),
+            "-y",
+            "-loop",
+            "1",
+            "-i",
+            str(media.path),
+            "-i",
+            str(audio.audio_path),
+            "-vf",
+            vf,
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-af",
+            f"apad=whole_dur={dur:.3f}",
+            "-t",
+            f"{dur:.3f}",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            "44100",
+            str(clip_path),
+        ]
+
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    return clip_path
+
+
+def _pick_bgm(music_dir: Path) -> Path | None:
+    if not music_dir.exists():
+        return None
+    tracks = [p for p in music_dir.iterdir() if p.suffix.lower() in {".mp3", ".wav", ".m4a"}]
+    return random.choice(tracks) if tracks else None
+
+
+def _escape_filter_path(path: Path) -> str:
+    """Escape a filesystem path for FFmpeg filter_complex/subtitles on Windows & Linux."""
+    s = path.resolve().as_posix()
+    s = s.replace(":", r"\:")
+    s = s.replace("'", r"\'")
+    return s
+
+
+def compose_short_video(
+    config: AgentConfig,
+    medias: list[SceneMedia],
+    audios: list[SceneAudio],
+    work_dir: Path,
+    output_path: Path,
+) -> Path:
+    """Combine all scene clips, burn Bengali subtitles, mix optional BGM, and save final MP4."""
+    ensure_ffmpeg_available()
+    work_dir.mkdir(parents=True, exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # 1. Render each scene clip
+    clip_paths: list[Path] = []
+    for media, audio in zip(medias, audios):
+        clip_path = work_dir / f"clip_{media.index:02d}.mp4"
+        _render_scene_clip(config, media, audio, clip_path)
+        clip_paths.append(clip_path)
+        logger.info("Rendered clip %s (%.2fs)", clip_path.name, audio.duration)
+
+    # 2. Concatenate scene clips
+    concat_file = work_dir / "concat.txt"
+    concat_lines = [f"file '{p.resolve().as_posix()}'" for p in clip_paths]
+    concat_file.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
+
+    merged_path = work_dir / "merged.mp4"
+    subprocess.run(
+        [
+            _ffmpeg_bin(),
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(concat_file),
+            "-c",
+            "copy",
+            str(merged_path),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+
+    # 3. Generate Bengali ASS subtitles
+    ass_path = _write_ass_subtitles(config, audios, work_dir / "subtitles.ass")
+    ass_filter = f"ass='{_escape_filter_path(ass_path)}'"
+    if config.subtitle_font_path:
+        fonts_dir = Path(config.subtitle_font_path).resolve().parent
+        ass_filter += f":fontsdir='{_escape_filter_path(fonts_dir)}'"
+
+    # 4. Burn subtitles + dark bottom vignette + animated top progress bar + optional BGM
+    total_dur = sum(a.duration for a in audios)
+    bgm = _pick_bgm(config.music_dir)
+    progress_bar = (
+        f"drawbox=x=0:y=0:w=iw:h=14:color=white@0.22:t=fill,"
+        f"drawbox=x=0:y=0:w='iw*min(t/{max(0.5, total_dur):.2f},1)':h=14:color=0x00E5FF@0.95:t=fill"
+    )
+    vf_chain = f"drawbox=x=0:y=ih-620:w=iw:h=620:color=black@0.38:t=fill,{progress_bar},{ass_filter}"
+
+    if bgm and config.bgm_volume > 0:
+        logger.info("Mixing background music: %s (vol=%.2f)", bgm.name, config.bgm_volume)
+        cmd = [
+            _ffmpeg_bin(),
+            "-y",
+            "-i",
+            str(merged_path),
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(bgm),
+            "-filter_complex",
+            f"[0:v]{vf_chain}[v];"
+            f"[1:a]volume={config.bgm_volume:.3f},afade=t=out:st={max(0, total_dur - 1.5):.2f}:d=1.5[bgm];"
+            f"[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2[a]",
+            "-map",
+            "[v]",
+            "-map",
+            "[a]",
+            "-t",
+            f"{total_dur:.3f}",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "21",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-movflags",
+            "+faststart",
+            str(output_path),
+        ]
+    else:
+        cmd = [
+            _ffmpeg_bin(),
+            "-y",
+            "-i",
+            str(merged_path),
+            "-vf",
+            vf_chain,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "21",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-movflags",
+            "+faststart",
+            str(output_path),
+        ]
+
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    logger.info("Final YouTube Short ready: %s (%.1fs)", output_path, total_dur)
+    return output_path
