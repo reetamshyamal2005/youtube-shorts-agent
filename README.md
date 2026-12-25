@@ -1,81 +1,60 @@
-# 100% Free Automated Bengali YouTube Shorts Super Agent
+# Bangla Trendz — 100% Free Automated Bengali YouTube Shorts Agent
 
-Ei agent ta **completely free** tools diye automatic vabe:
-1. **Live Trend Analyze** kore (Google Trends RSS `IN,BD` + YouTube Data API v3 `mostPopular`).
-2. **Gemini API (Free Tier)** diye sobcheye viral safe Bengali Shorts topic pick kore ebong **hook, script, scene visuals, title, description, tags** generate kore.
-3. **Edge-TTS (100% Free)** diye natural **Bangla Neural Voiceover** banay (`bn-IN-BashkarNeural` / `bn-IN-TanishaaNeural` / `bn-BD-PradeepNeural` / `bn-BD-NabanitaNeural`).
-4. **Pexels / Pixabay (100% Free)** theke vertical 9:16 stock video/photo niye **FFmpeg + HarfBuzz Bengali subtitles** diye `1080x1920` Short MP4 render kore.
-5. **YouTube Data API v3** diye direct apnar YouTube channel e title, description, tags soho auto-upload kore.
-6. `data/history.json` e record rakhe jate **ek topic 2 bar repeat na hoy**.
+An open-source, **100% free**, end-to-end automated YouTube Shorts pipeline for Bengali audiences (**India / West Bengal**). Runs 24×7 on **GitHub Actions** (even when your PC is off) with **zero paid APIs** and **pinned dependencies**.
 
----
+## Features
 
-## Step 1: Install FFmpeg & Python Packages (Windows)
+- **Multi-Category Live Trend Analysis** ([trend_analyzer.py](agent/trend_analyzer.py)) — Google Trends RSS (`IN,BD`) + Google News RSS across **8 categories** (`gaming`, `sports`, `sharemarket`, `weather`, `nature`, `tech`, `plants`, `anime`) with smart category rotation.
+- **5-Title Scoring + Fact-Check Guard** ([script_writer.py](agent/script_writer.py)) — Generates 5 Bengali titles in a single Gemini call (`gemini-3.5-flash-lite` with `gemini-3.8-flash` fallback), picks the highest-scoring one, and verifies narration claims against source context.
+- **Multi-Person Indian Bengali Neural Voices** ([voice_generator.py](agent/voice_generator.py)) — Free `edge-tts` alternating **Male (`bn-IN-BashkarNeural`)** and **Female (`bn-IN-TanishaaNeural`)** voices with exact **`WordBoundary`** timestamps.
+- **Pro Pure-FFmpeg Animation & Karaoke Captions** ([video_composer.py](agent/video_composer.py)):
+  - Smooth cosine-eased camera motion (Zoom In/Out, Pan Left/Right)
+  - Varied `xfade` transitions (`slideleft`, `fade`, `wipeleft`, `smoothup`) with synced `acrossfade`
+  - **Karaoke-style Bengali active-word captions** via `libass`/HarfBuzz (proper conjunct rendering)
+  - Subtle glow overlay, animated progress bar, bouncy `SUBSCRIBE` CTA pill
+  - Toggle any effect in `.env` (`ENABLE_EASED_MOTION`, `ENABLE_KARAOKE`, `ENABLE_XFADE`, `ENABLE_GLOW_OVERLAY`)
+- **Copyright-Safe Media + Auto CC Credits** ([media_fetcher.py](agent/media_fetcher.py)) — Prioritizes official **Wikipedia API** & relevance-guarded **Wikimedia Commons** photos (auto-appending license & artist credits to descriptions), optional Pexels/Pixabay, rotating AI art, and **6 built-in `1080x1920` animated MP4 loops** (`assets/animations/`).
+- **2 Copyright-Free BGM Tracks** (`assets/music/`) synthesized locally via FFmpeg.
+- **QA Quality-Check Sub-Agent** ([qa_agent.py](agent/qa_agent.py)) — Checks duration, `9:16` resolution, video/audio streams, file size, and SEO metadata before every upload.
+- **Viral Bengali Quiz / Mini-Game Mode** ([quiz_generator.py](agent/quiz_generator.py)) — `python main.py --quiz` builds a 3-2-1 countdown quiz Short with ticking SFX and green answer reveal.
+- **Auto-Cleanup & Deduplication** ([history.py](agent/history.py)) — Tracks `topic` + `topic_entity` to prevent duplicate uploads, logs metrics to `data/run_log.jsonl`, and deletes local MP4/JSON files right after upload.
+- **Interactive Bengali Console & Audit** — `python chat.py` (Bangla/Banglish commands) and `python audit.py` (channel metrics dashboard).
+
+## Quick Start (Local)
 
 ```powershell
-# FFmpeg install (ekbar install korlei hobe)
+# 1. Install FFmpeg (Windows) and pinned Python packages
 winget install Gyan.FFmpeg
-
-# Terminal restart kore Python packages install korun
 pip install -r requirements.txt
-```
 
-## Step 2: Free API Keys Collect Korun
+# 2. Copy config and add your free GEMINI_API_KEY
+cp .env.example .env
 
-1. `.env.example` file copy kore `.env` nam din.
-2. **Gemini API Key (FREE):** https://aistudio.google.com/apikey -> `GEMINI_API_KEY`
-3. **Pexels API Key (FREE):** https://www.pexels.com/api/ -> `PEXELS_API_KEY`
-4. *(Optional)* **Pixabay API Key (FREE backup):** https://pixabay.com/api/docs/ -> `PIXABAY_API_KEY`
-5. *(Optional)* **YouTube Data API Key (FREE trend bonus):** Google Cloud Console -> YouTube Data API v3 -> `YOUTUBE_API_KEY`
-
-> **Tip:** `assets/music/` folder e kono royalty-free `.mp3` rakhle agent automatic halka volume e background music mix kore debe!
-
-## Step 3: Local Test (Upload chara)
-
-Prothome dry-run kore dekhen trend + script kemon hocche:
-```powershell
-python main.py --dry-run
-```
-
-Tarpor full video generate kore local e dekhun (`output/` folder e save hobe):
-```powershell
-python main.py --skip-upload
-```
-
-## Step 4: YouTube Channel Connect Korun (1-time Setup)
-
-1. [Google Cloud Console](https://console.cloud.google.com/) e giye notun project banan.
-2. **YouTube Data API v3** enable korun.
-3. **OAuth consent screen** configure korun (External -> Testing mode e nijer Gmail ke **Test user** hisebe add korun).
-4. **Credentials -> Create Credentials -> OAuth client ID -> Desktop app** create kore JSON file download korun.
-5. File ta rename kore project folder e `client_secrets.json` nam diye rakhun.
-6. Terminal e chalun:
-```powershell
+# 3. Connect your YouTube channel (one-time OAuth)
 python setup_auth.py
-```
-Browser khulbe -> apnar YouTube channel select kore Allow korun -> `token.json` save hoye jabe!
 
-Ebar test upload (`private` mode):
-```powershell
-python main.py --privacy private
-```
-Sob thik thakle `.env` e `UPLOAD_PRIVACY=public` kore din!
+# 4. Test safely (no upload)
+python main.py --dry-run
+python main.py --skip-upload
 
----
-
-## Step 5: Full Automation (2 ta Option)
-
-### Option A: Windows PC te Daily Automatic
-```powershell
-powershell -ExecutionPolicy Bypass -File .\schedule_windows.ps1 -RunTime "12:00"
+# 5. Commands
+python main.py              # Full trend -> video -> upload -> cleanup
+python main.py --quiz       # Bengali countdown quiz Short
+python main.py --topic "…"  # Manual topic override
+python audit.py             # View upload stats & photo match rate
+python chat.py              # Interactive Bengali command console
 ```
 
-### Option B: GitHub Actions (PC off thakleo Cloud e Daily Free Cholbe!)
-1. Ei project ta ekta **private GitHub repo** te push korun.
-2. GitHub Repo -> **Settings -> Secrets and variables -> Actions -> Secrets** e add korun:
-   - `GEMINI_API_KEY`
-   - `PEXELS_API_KEY`
-   - `YOUTUBE_TOKEN_JSON` *(apnar `token.json` file er puro text copy-paste korun)*
-   - *(Optional)* `PIXABAY_API_KEY`, `YOUTUBE_API_KEY`
-3. *(Optional)* **Variables** tab e `UPLOAD_PRIVACY=public`, `VOICE_NAME=bn-IN-BashkarNeural`, `TREND_REGIONS=IN,BD` set korte paren.
-4. **Actions** tab e giye **Daily Bengali YouTube Shorts Agent -> Run workflow** diye test korun!
+## 24×7 Free Cloud Automation (GitHub Actions)
+
+Runs automatically twice daily via [`.github/workflows/daily_shorts.yml`](.github/workflows/daily_shorts.yml) at **`11:47 AM IST`** (`17 6 * * *`) and **`6:47 PM IST`** (`17 13 * * *`).
+
+Add these in **Settings → Secrets and variables → Actions**:
+- **Secrets:** `GEMINI_API_KEY`, `YOUTUBE_TOKEN_JSON` *(entire contents of `token.json`)*
+- **Variables:** `UPLOAD_PRIVACY=public` *(optional: `VOICE_NAMES`, `VOICE_RATE`, `VISUAL_STYLE`)*
+
+## Security & Privacy
+
+- `.env`, `client_secrets.json`, `token.json`, `*.zip`, `output/`, and `tmp/` are excluded in `.gitignore`.
+- Uses least-privilege `youtube.upload` scope only.
+- Zero paid APIs, zero runtime `pip install --upgrade`, and all dependencies are pinned in `requirements.txt`.
