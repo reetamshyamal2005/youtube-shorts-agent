@@ -91,7 +91,7 @@ Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
 
-Create a complete, high-retention 35 to 50 second YouTube Short in **natural conversational Bengali script (বাংলা লিপি)**.
+Create a complete, high-retention **48 to 54 second (target: ~50 seconds!)** YouTube Short in **natural conversational Bengali script (বাংলা লিপি)**.
 IMPORTANT RULES:
 - Use proper Bengali script (বাংলা) for `narration`, `caption_highlight`, and `description`.
 - `title_candidates`: Generate EXACTLY 5 distinct catchy Bengali Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR. The agent will pick the highest-scoring one!
@@ -100,10 +100,10 @@ IMPORTANT RULES:
 - `tags`: 10-15 search tags mixing Bengali and English.
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news (e.g. "Grand Theft Auto VI", "SEBI India", "Virat Kohli cricket", "Sensex stock market", "Cyclone rain India", "One Piece anime"). This is used to fetch exact matching photos!
-- `scenes`: Exactly 5 to 6 punchy scenes:
+- `scenes`: Exactly 6 rich, punchy scenes so the total spoken audio lands right around **50 seconds**:
   - Scene 1 MUST be a strong 3-second scroll-stopping hook.
-  - Middle scenes explain the trending topic clearly with interesting facts (total spoken words ~85 to 115 Bengali words across all scenes).
-  - Final scene ends with a quick question/CTA asking viewers to comment & subscribe.
+  - Middle scenes (2-5) explain the trending topic clearly with rich interesting facts, backstory, and why it matters (total spoken words **~135 to 160 Bengali words** across all 6 scenes!).
+  - Scene 6 ends with a quick engaging question/CTA asking viewers to comment & subscribe.
   - `visual_query`: 2-4 exact English words that include the specific subject/entity of the news so photos ALWAYS match the real story (e.g. "GTA VI game poster", "Bombay Stock Exchange building", "Indian cricket stadium match"). NEVER use generic words like "table", "desk", "subscribe button", "person".
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a **bold viral YouTube Shorts cartoon explainer scene** (exaggerated funny expressive character reactions, vibrant saturated colors, clean comic-3D hybrid style, dramatic lighting, vertical 9:16 framing, **NO text/words/letters inside the image**).
   - `caption_highlight`: Very short punchy phrase in Bengali (2-4 words) for the scene highlight.
