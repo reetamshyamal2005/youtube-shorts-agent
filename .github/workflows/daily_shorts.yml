@@ -2,9 +2,9 @@ name: Daily Bengali YouTube Shorts Agent
 
 on:
   schedule:
-    # Runs twice daily: 06:30 UTC (12:00 PM IST) and 13:30 UTC (7:00 PM IST)
-    - cron: "30 6 * * *"
-    - cron: "30 13 * * *"
+    # Off-peak minutes avoid GitHub Actions :00/:30 cron queue drops (11:47 AM IST & 6:47 PM IST)
+    - cron: "17 6 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
     inputs:
       topic:
