@@ -76,6 +76,10 @@ class AgentConfig:
     video_height: int = 1920
     video_fps: int = 30
     visual_style: str = field(default_factory=lambda: os.getenv("VISUAL_STYLE", "anime_mix").strip().lower())
+    # Safer copyright default: skip news og:image scraping unless explicitly enabled
+    allow_news_og_image: bool = field(
+        default_factory=lambda: os.getenv("ALLOW_NEWS_OG_IMAGE", "false").strip().lower() in {"1", "true", "yes"}
+    )
     subtitle_font_name: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_NAME", "").strip())
     subtitle_font_path: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_PATH", "").strip())
     bgm_volume: float = field(default_factory=lambda: float(os.getenv("BGM_VOLUME", "0.08")))

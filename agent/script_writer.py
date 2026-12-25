@@ -94,7 +94,8 @@ Region: {trend.region}
 Create a complete, high-retention 35 to 50 second YouTube Short in **natural conversational Bengali script (বাংলা লিপি)**.
 IMPORTANT RULES:
 - Use proper Bengali script (বাংলা) for `narration`, `caption_highlight`, and `description`.
-- `title`: Catchy, curiosity-driven Bengali title (max 82 chars) — can mix 1-2 common English keywords if natural — ending with `#Shorts`.
+- `title_candidates`: Generate EXACTLY 5 distinct catchy Bengali Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR. The agent will pick the highest-scoring one!
+- `title`: Copy your #1 highest-scoring title here.
 - `description`: 3-4 engaging lines in Bengali with a call-to-action ("এরকম আরও ট্রেন্ডিং আপডেটের জন্য Subscribe করুন!") and 6-8 relevant hashtags including `#Shorts #BanglaFacts #Trending`.
 - `tags`: 10-15 search tags mixing Bengali and English.
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
@@ -111,6 +112,7 @@ IMPORTANT RULES:
 Return STRICT JSON matching this schema:
 {{
   "title": "...",
+  "title_candidates": [{{"title": "...", "score": 90}}],
   "description": "...",
   "tags": ["...", "..."],
   "category_id": "24",
@@ -174,9 +176,23 @@ Return STRICT JSON matching this schema:
     if not scenes:
         raise ValueError("Gemini returned empty scenes list.")
 
+    # Pick the highest-scoring title among the 5 generated candidates (0 extra API calls!)
+    best_title = str(data.get("title", trend.title))
+    candidates = data.get("title_candidates")
+    if isinstance(candidates, list) and candidates:
+        scored = [
+            (int(c.get("score", 0)), str(c.get("title", "")).strip())
+            for c in candidates
+            if isinstance(c, dict) and str(c.get("title", "")).strip()
+        ]
+        if scored:
+            scored.sort(key=lambda x: x[0], reverse=True)
+            best_title = scored[0][1]
+            logger.info("Picked best title (score=%d/100 from %d candidates).", scored[0][0], len(scored))
+
     script = ShortScript(
         topic=trend.title,
-        title=_clean_title(str(data.get("title", trend.title))),
+        title=_clean_title(best_title),
         description=_clean_description(str(data.get("description", ""))),
         tags=_clean_tags(list(data.get("tags", []))),
         category_id=str(data.get("category_id", "24")).strip() or "24",
@@ -186,3 +202,44 @@ Return STRICT JSON matching this schema:
     )
     logger.info("Generated script '%s' with %d scenes.", script.title, len(script.scenes))
     return script
+
+
+def fact_check_script(config: AgentConfig, script: ShortScript, source_context: str) -> tuple[bool, str]:
+    """Second lightweight Gemini call to verify no clearly fabricated/contradicted claims."""
+    if not config.gemini_api_key:
+        return True, "no_api_key"
+    client = genai.Client(api_key=config.gemini_api_key)
+    prompt = f"""
+You are a strict fact-checker for a Bengali YouTube Shorts channel.
+Source headline & context:
+\"\"\"{source_context[:1200]}\"\"\"
+
+Generated Bengali narration:
+\"\"\"{script.full_narration[:1500]}\"\"\"
+
+Check ONLY whether the narration makes a clearly FALSE, fabricated statistic, defamatory, or directly contradicted claim vs the source. General background explanation is OK.
+Return STRICT JSON:
+{{"supported": true, "reason": "short English reason"}}
+""".strip()
+
+    for model_name in (config.gemini_model, "gemini-3.5-flash-lite", "gemini-3.8-flash"):
+        try:
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.1,
+                ),
+            )
+            result = json.loads(resp.text)
+            supported = bool(result.get("supported", True))
+            reason = str(result.get("reason", "")).strip()
+            if supported:
+                logger.info("Fact-check PASSED (%s): %s", model_name, reason)
+            else:
+                logger.warning("Fact-check FLAGGED (%s): %s", model_name, reason)
+            return supported, reason
+        except Exception as exc:
+            logger.debug("Fact-check skipped on %s: %s", model_name, str(exc)[:80])
+    return True, "fact_check_unavailable"

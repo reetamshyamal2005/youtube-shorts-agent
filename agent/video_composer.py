@@ -106,23 +106,41 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 f"Dialogue: 1,{_ass_timestamp(scene_start)},{_ass_timestamp(scene_end)},Highlight,,0,0,0,,{hl_anim}{hl_text}"
             )
 
-        # Fast-paced 3-word viral caption chunks alternating crisp white & electric yellow
-        chunks = _split_into_chunks(sa.narration, max_words=3)
-        if chunks:
-            # Distribute duration proportionally to character length of each chunk
-            weights = [max(1, len(c)) for c in chunks]
-            total_weight = sum(weights)
-            t = scene_start
-            usable = max(0.4, sa.duration - 0.10)
-            cap_anim = r"{\fad(60,50)\fscx84\fscy84\t(0,110,\fscx106\fscy106)\t(110,170,\fscx100\fscy100)}"
-            for i, (chunk, w) in enumerate(zip(chunks, weights)):
-                dur = usable * (w / total_weight)
-                t_end = scene_end - 0.04 if i == len(chunks) - 1 else min(scene_end - 0.04, t + dur)
-                style_name = "CaptionAlt" if i % 2 == 1 else "Caption"
+        # Fast-paced 3-word viral caption chunks synced to exact WordBoundary timings when available!
+        cap_anim = r"{\fad(55,45)\fscx86\fscy86\t(0,100,\fscx106\fscy106)\t(100,160,\fscx100\fscy100)}"
+        if sa.word_timings:
+            wt = sa.word_timings
+            for grp_idx, pos in enumerate(range(0, len(wt), 3)):
+                group = wt[pos : pos + 3]
+                t_start = scene_start + group[0].start
+                t_end = scene_start + group[-1].end
+                # Hold briefly until next group starts so captions never flicker awkwardly
+                if pos + 3 < len(wt):
+                    next_start = scene_start + wt[pos + 3].start
+                    if next_start > t_end and (next_start - t_end) < 0.45:
+                        t_end = next_start - 0.02
+                t_end = min(scene_end - 0.03, max(t_start + 0.18, t_end))
+                chunk_text = " ".join(w.text for w in group)
+                style_name = "CaptionAlt" if grp_idx % 2 == 1 else "Caption"
                 lines.append(
-                    f"Dialogue: 0,{_ass_timestamp(t)},{_ass_timestamp(t_end)},{style_name},,0,0,0,,{cap_anim}{_escape_ass_text(chunk)}"
+                    f"Dialogue: 0,{_ass_timestamp(t_start)},{_ass_timestamp(t_end)},{style_name},,0,0,0,,{cap_anim}{_escape_ass_text(chunk_text)}"
                 )
-                t = t_end
+        else:
+            chunks = _split_into_chunks(sa.narration, max_words=3)
+            if chunks:
+                # Fallback: distribute duration proportionally to character length of each chunk
+                weights = [max(1, len(c)) for c in chunks]
+                total_weight = sum(weights)
+                t = scene_start
+                usable = max(0.4, sa.duration - 0.10)
+                for i, (chunk, w) in enumerate(zip(chunks, weights)):
+                    dur = usable * (w / total_weight)
+                    t_end = scene_end - 0.04 if i == len(chunks) - 1 else min(scene_end - 0.04, t + dur)
+                    style_name = "CaptionAlt" if i % 2 == 1 else "Caption"
+                    lines.append(
+                        f"Dialogue: 0,{_ass_timestamp(t)},{_ass_timestamp(t_end)},{style_name},,0,0,0,,{cap_anim}{_escape_ass_text(chunk)}"
+                    )
+                    t = t_end
 
         cursor = scene_end
 

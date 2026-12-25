@@ -6,7 +6,7 @@ import asyncio
 import json
 import logging
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import edge_tts
@@ -18,12 +18,20 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
+class WordTiming:
+    text: str
+    start: float  # seconds relative to scene start
+    end: float
+
+
+@dataclass
 class SceneAudio:
     index: int
     audio_path: Path
     duration: float
     narration: str
     caption_highlight: str
+    word_timings: list[WordTiming] = field(default_factory=list)
 
 
 def probe_duration(media_path: Path) -> float:
@@ -48,9 +56,31 @@ def probe_duration(media_path: Path) -> float:
     return max(0.5, float(data["format"]["duration"]))
 
 
-async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> None:
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-    await communicate.save(str(out_path))
+async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> list[WordTiming]:
+    """Synthesize speech to MP3 and capture exact WordBoundary timestamps for synced captions."""
+    word_timings: list[WordTiming] = []
+    try:
+        communicate = edge_tts.Communicate(
+            text=text, voice=voice, rate=rate, boundary="WordBoundary"
+        )
+        with out_path.open("wb") as audio_file:
+            async for chunk in communicate.stream():
+                ctype = chunk.get("type")
+                if ctype == "audio":
+                    audio_file.write(chunk["data"])
+                elif ctype == "WordBoundary":
+                    w_text = str(chunk.get("text", "")).strip()
+                    offset_s = float(chunk.get("offset", 0)) / 10_000_000.0
+                    dur_s = max(0.08, float(chunk.get("duration", 0)) / 10_000_000.0)
+                    if w_text:
+                        word_timings.append(
+                            WordTiming(text=w_text, start=offset_s, end=offset_s + dur_s)
+                        )
+    except TypeError:
+        # Fallback for older edge-tts without `boundary=` kwarg
+        communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+        await communicate.save(str(out_path))
+    return word_timings
 
 
 async def _synthesize_all(
@@ -65,7 +95,7 @@ async def _synthesize_all(
     for idx, scene in enumerate(script.scenes):
         voice = voices[idx % len(voices)]
         audio_path = work_dir / f"scene_{idx:02d}.mp3"
-        await _synthesize_one(scene.narration, voice, rate, audio_path)
+        timings = await _synthesize_one(scene.narration, voice, rate, audio_path)
         duration = probe_duration(audio_path)
         # Small breathing pad at end of each scene for natural Shorts pacing
         results.append(
@@ -75,9 +105,16 @@ async def _synthesize_all(
                 duration=duration + 0.18,
                 narration=scene.narration,
                 caption_highlight=scene.caption_highlight,
+                word_timings=timings,
             )
         )
-        logger.info("Scene %d audio generated (%s): %.2fs", idx, voice, duration)
+        logger.info(
+            "Scene %d audio generated (%s): %.2fs (%d word timestamps)",
+            idx,
+            voice,
+            duration,
+            len(timings),
+        )
 
     return results
 

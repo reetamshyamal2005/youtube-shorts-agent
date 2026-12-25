@@ -38,7 +38,13 @@ class TopicHistory:
 
     def covered_topics(self, limit: int = 100) -> set[str]:
         recent = self.entries[-limit:]
-        return {_normalize(item.get("topic", "")) for item in recent if item.get("topic")}
+        items: set[str] = set()
+        for item in recent:
+            if item.get("topic"):
+                items.add(_normalize(item["topic"]))
+            if item.get("topic_entity"):
+                items.add(_normalize(item["topic_entity"]))
+        return items
 
     def is_covered(self, topic: str) -> bool:
         norm = _normalize(topic)
@@ -65,11 +71,13 @@ class TopicHistory:
         video_id: str | None = None,
         source: str = "",
         privacy: str = "",
+        topic_entity: str = "",
     ) -> None:
         self.entries.append(
             {
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "topic": topic,
+                "topic_entity": topic_entity,
                 "title": title,
                 "video_id": video_id,
                 "source": source,

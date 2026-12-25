@@ -27,3 +27,4 @@ assets/clips/
 # OS
 .DS_Store
 Thumbs.db
+*.zip

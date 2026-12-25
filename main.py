@@ -13,8 +13,7 @@ from agent.config import AgentConfig
 from agent.history import TopicHistory
 from agent.media_fetcher import fetch_scene_media
 from agent.qa_agent import inspect_short_before_upload
-from agent.script_writer import generate_short_script
-from agent.self_updater import maybe_auto_update
+from agent.script_writer import fact_check_script, generate_short_script
 from agent.trend_analyzer import TrendCandidate, select_trending_topic
 from agent.video_composer import compose_short_video
 from agent.voice_generator import generate_scene_voiceovers
@@ -70,9 +69,8 @@ def parse_args() -> argparse.Namespace:
 def run_agent(args: argparse.Namespace) -> None:
     config = AgentConfig()
     config.ensure_dirs()
-    # Keep core free libraries (edge-tts, google-genai, feedparser, YouTube API) fresh once a week
-    if not args.dry_run:
-        maybe_auto_update(config.data_dir)
+    # Note: runtime pip auto-update is disabled for stability (requirements.txt is pinned).
+    # Use `python chat.py` -> 'update' if you ever want to manually refresh libraries.
     history = TopicHistory(config.history_file)
 
     if args.quiz:
@@ -101,6 +99,12 @@ def run_agent(args: argparse.Namespace) -> None:
     # 2. Bengali Script & SEO Metadata Generation
     logger.info("Step 2/5: Writing Bengali Shorts script & SEO metadata with Gemini...")
     script = generate_short_script(config, trend)
+
+    # 2.5 Fact-check script against source context (safe pass on transient 503)
+    fc_ok, fc_reason = fact_check_script(config, script, f"{trend.title}\n{trend.context}")
+    if not fc_ok and not args.dry_run and not args.skip_upload:
+        logger.error("Upload blocked by Fact-Checker: %s", fc_reason)
+        return
 
     metadata_path = config.output_dir / f"short_{run_id}_meta.json"
     metadata_path.write_text(
@@ -132,8 +136,18 @@ def run_agent(args: argparse.Namespace) -> None:
     audios = generate_scene_voiceovers(config, script, work_dir / "audio")
 
     # 4. Free Vertical Stock Visuals
-    logger.info("Step 4/5: Fetching free vertical stock visuals...")
+    logger.info("Step 4/5: Fetching copyright-safe matching visuals...")
     medias = fetch_scene_media(config, script, work_dir / "media")
+
+    # Auto-append unique CC attribution credits from Wikimedia Commons to YouTube description
+    unique_credits: list[str] = []
+    for m in medias:
+        if m.credit and m.credit not in unique_credits:
+            unique_credits.append(m.credit)
+    if unique_credits:
+        credit_block = "\n\nImage credits:\n" + "\n".join(f"- {c}" for c in unique_credits[:5])
+        if len(script.description) + len(credit_block) <= 4950:
+            script.description += credit_block
 
     # 5. Compose 9:16 YouTube Short
     output_video = config.output_dir / f"short_{run_id}.mp4"
@@ -163,6 +177,7 @@ def run_agent(args: argparse.Namespace) -> None:
             video_id=video_id,
             source=trend.source,
             privacy=effective_privacy,
+            topic_entity=script.topic_entity,
         )
         # Auto-cleanup uploaded video & metadata to save disk space
         for fpath in (output_video, metadata_path):

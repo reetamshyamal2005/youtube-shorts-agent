@@ -25,6 +25,7 @@ class SceneMedia:
     path: Path
     kind: Literal["video", "image"]
     query: str
+    credit: str = ""
 
 
 def _download_file(url: str, dest: Path) -> Path:
@@ -341,7 +342,7 @@ def _search_wikimedia_commons(
             "gsrnamespace": "6",  # File namespace
             "gsrlimit": "8",
             "prop": "imageinfo",
-            "iiprop": "url|size|mime",
+            "iiprop": "url|size|mime|extmetadata",
             "iiurlwidth": "1280",
             "format": "json",
         }
@@ -376,16 +377,25 @@ def _search_wikimedia_commons(
                     continue
                 if used_urls is not None:
                     used_urls.add(img_url)
-                ext = ".jpg" if mime == "image/jpeg" else ".png"
+                # Extract clean CC attribution credit (artist + license) for YouTube description
+                ext = info.get("extmetadata") or {}
+                lic = str((ext.get("LicenseShortName") or {}).get("value", "")).strip()
+                artist_raw = str((ext.get("Artist") or {}).get("value", "")).strip()
+                artist = re.sub(r"<[^>]+>", "", artist_raw).strip()[:60]
+                credit_line = ""
+                if lic:
+                    credit_line = f"{artist} ({lic}) - Wikimedia Commons" if artist else f"Wikimedia Commons ({lic})"
+
+                ext_file = ".jpg" if mime == "image/jpeg" else ".png"
                 dest_dir.mkdir(parents=True, exist_ok=True)
-                dest = dest_dir / f"scene_{idx:02d}_wiki{ext}"
+                dest = dest_dir / f"scene_{idx:02d}_wiki{ext_file}"
                 with requests.get(img_url, headers=headers, stream=True, timeout=30) as img_resp:
                     img_resp.raise_for_status()
                     with dest.open("wb") as f:
                         for chunk in img_resp.iter_content(chunk_size=65536):
                             if chunk:
                                 f.write(chunk)
-                return SceneMedia(index=idx, path=dest, kind="image", query=q)
+                return SceneMedia(index=idx, path=dest, kind="image", query=q, credit=credit_line)
         except Exception as exc:
             logger.warning("Wikimedia Commons search failed for '%s': %s", q, exc)
     return None
@@ -436,8 +446,8 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
     work_dir.mkdir(parents=True, exist_ok=True)
     media_list: list[SceneMedia] = []
 
-    # 1. Try extracting the EXACT hero photo from the real trending news article OR Wikipedia lead photo!
-    hero_path = _fetch_article_og_image(script.article_url, work_dir)
+    # 1. Safer copyright default: skip news og:image unless explicitly enabled in .env
+    hero_path = _fetch_article_og_image(script.article_url, work_dir) if config.allow_news_og_image else None
     entity = (script.topic_entity or "").strip()
     if hero_path is None and entity:
         wiki_hero = _fetch_wikipedia_lead_image(entity, work_dir, 0)

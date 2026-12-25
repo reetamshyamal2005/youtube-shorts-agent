@@ -69,6 +69,7 @@ def upload_short_to_youtube(
     video_path: Path,
     script: ShortScript,
     privacy_status: str | None = None,
+    contains_synthetic_media: bool = False,
 ) -> str:
     """Upload MP4 video to YouTube with title, description, tags, and Shorts metadata."""
     privacy = (privacy_status or config.upload_privacy or "private").lower()
@@ -90,6 +91,7 @@ def upload_short_to_youtube(
         "status": {
             "privacyStatus": privacy,
             "selfDeclaredMadeForKids": False,
+            "containsSyntheticMedia": bool(contains_synthetic_media),
         },
     }
 
