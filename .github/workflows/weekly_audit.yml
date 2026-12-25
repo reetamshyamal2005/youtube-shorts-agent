@@ -1,0 +1,41 @@
+name: Weekly Cloud Health & Update Check
+
+on:
+  schedule:
+    # Runs every Sunday at 04:19 UTC (9:49 AM IST) even when PC is completely off
+    - cron: "19 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify Python syntax across all modules
+        run: |
+          python -m py_compile main.py audit.py chat.py setup_auth.py run_scheduled.py make_claude_series.py make_custom_short.py build_free_animations.py agent/*.py
+          echo "ALL_SYNTAX_OK"
+
+      - name: Run channel audit report
+        run: |
+          python audit.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check for newer free library versions (report only, safe!)
+        run: |
+          pip install --quiet -r requirements.txt
+          echo "## Available Package Updates (report only)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          pip list --outdated >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

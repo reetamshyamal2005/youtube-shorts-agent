@@ -128,9 +128,9 @@ Return STRICT JSON matching this schema:
 }}
 """.strip()
 
-    # Multi-model free Gemini fallback chain (never miss a daily post on 503 spikes!)
+    # Multi-model live-verified free Gemini fallback chain (never miss a daily post on 503 spikes!)
     model_chain: list[str] = []
-    for m in (config.gemini_model, "gemini-3.5-flash-lite", "gemini-3.8-flash"):
+    for m in (config.gemini_model, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash"):
         if m and m not in model_chain:
             model_chain.append(m)
 
