@@ -106,15 +106,42 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 f"Dialogue: 1,{_ass_timestamp(scene_start)},{_ass_timestamp(scene_end)},Highlight,,0,0,0,,{hl_anim}{hl_text}"
             )
 
-        # Fast-paced 3-word viral caption chunks synced to exact WordBoundary timings when available!
-        cap_anim = r"{\fad(55,45)\fscx86\fscy86\t(0,100,\fscx106\fscy106)\t(100,160,\fscx100\fscy100)}"
-        if sa.word_timings:
+        # Fast-paced 3-word viral captions with KARAOKE active-word highlight using WordBoundary!
+        # Keep each word's Bengali conjuncts intact inside libass/HarfBuzz (no glyph splitting).
+        cap_anim = r"{\fad(55,45)\fscx88\fscy88\t(0,95,\fscx105\fscy105)\t(95,155,\fscx100\fscy100)}"
+        if sa.word_timings and config.enable_karaoke:
+            wt = sa.word_timings
+            for pos in range(0, len(wt), 3):
+                group = wt[pos : pos + 3]
+                for active_i, active_w in enumerate(group):
+                    t_start = scene_start + active_w.start
+                    if active_i + 1 < len(group):
+                        t_end = scene_start + group[active_i + 1].start
+                    elif pos + 3 < len(wt):
+                        nxt = scene_start + wt[pos + 3].start
+                        t_end = nxt - 0.01 if (nxt - (scene_start + active_w.end)) < 0.40 else scene_start + active_w.end
+                    else:
+                        t_end = scene_end - 0.03
+                    t_end = min(scene_end - 0.02, max(t_start + 0.12, t_end))
+
+                    # Highlight ONLY the currently spoken word in electric yellow, rest crisp white
+                    parts: list[str] = []
+                    for j, w in enumerate(group):
+                        safe_w = _escape_ass_text(w.text)
+                        if j == active_i:
+                            parts.append(r"{\c&H0000EAFF&\fscx108\fscy108}" + safe_w + r"{\c&H00FFFFFF&\fscx100\fscy100}")
+                        else:
+                            parts.append(safe_w)
+                    line_anim = cap_anim if active_i == 0 else ""
+                    lines.append(
+                        f"Dialogue: 0,{_ass_timestamp(t_start)},{_ass_timestamp(t_end)},Caption,,0,0,0,,{line_anim}{' '.join(parts)}"
+                    )
+        elif sa.word_timings:
             wt = sa.word_timings
             for grp_idx, pos in enumerate(range(0, len(wt), 3)):
                 group = wt[pos : pos + 3]
                 t_start = scene_start + group[0].start
                 t_end = scene_start + group[-1].end
-                # Hold briefly until next group starts so captions never flicker awkwardly
                 if pos + 3 < len(wt):
                     next_start = scene_start + wt[pos + 3].start
                     if next_start > t_end and (next_start - t_end) < 0.45:
@@ -128,7 +155,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         else:
             chunks = _split_into_chunks(sa.narration, max_words=3)
             if chunks:
-                # Fallback: distribute duration proportionally to character length of each chunk
                 weights = [max(1, len(c)) for c in chunks]
                 total_weight = sum(weights)
                 t = scene_start
@@ -208,39 +234,56 @@ def _render_scene_clip(
             str(clip_path),
         ]
     else:
-        # Punchy viral-Shorts alternating camera motion (fast Zoom In, Zoom Out, Pan Right, Pan Left)
+        # Smoothstep / cosine eased camera motion (zero jitter, silky viral Shorts feel!)
+        denom = max(1, frames - 1)
+        p = f"(on/{denom})"
+        ease = f"(0.5-0.5*cos(PI*{p}))"  # smooth start & finish
         motion_mode = media.index % 4
-        if motion_mode == 0:
+        if config.enable_eased_motion:
+            if motion_mode == 0:
+                zp = (
+                    f"zoompan=z='1.02+0.16*{ease}':"
+                    f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                    f"d={frames}:s={w}x{h}:fps={fps}"
+                )
+            elif motion_mode == 1:
+                zp = (
+                    f"zoompan=z='1.18-0.16*{ease}':"
+                    f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                    f"d={frames}:s={w}x{h}:fps={fps}"
+                )
+            elif motion_mode == 2:
+                zp = (
+                    f"zoompan=z='1.14':"
+                    f"x='(iw-iw/zoom)*{ease}':y='ih/2-(ih/zoom/2)':"
+                    f"d={frames}:s={w}x{h}:fps={fps}"
+                )
+            else:
+                zp = (
+                    f"zoompan=z='1.14':"
+                    f"x='(iw-iw/zoom)*(1-{ease})':y='ih/2-(ih/zoom/2)':"
+                    f"d={frames}:s={w}x{h}:fps={fps}"
+                )
+        else:
             zp = (
                 f"zoompan=z='min(zoom+0.0022,1.22)':"
                 f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
                 f"d={frames}:s={w}x{h}:fps={fps}"
             )
-        elif motion_mode == 1:
-            zp = (
-                f"zoompan=z='if(eq(on,1),1.22,max(1.0,zoom-0.0022))':"
-                f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d={frames}:s={w}x{h}:fps={fps}"
-            )
-        elif motion_mode == 2:
-            zp = (
-                f"zoompan=z='1.18':"
-                f"x='(iw-iw/zoom)*on/{max(1, frames)}':y='ih/2-(ih/zoom/2)':"
-                f"d={frames}:s={w}x{h}:fps={fps}"
-            )
-        else:
-            zp = (
-                f"zoompan=z='1.18':"
-                f"x='(iw-iw/zoom)*(1-on/{max(1, frames)})':y='ih/2-(ih/zoom/2)':"
-                f"d={frames}:s={w}x{h}:fps={fps}"
-            )
+
+        # At most ONE subtle lightweight overlay per scene (gentle warm/cool glow shimmer)
+        overlay_fx = ""
+        if config.enable_glow_overlay:
+            glow_color = "0x00E5FF@0.06" if media.index % 2 == 0 else "0xFFD166@0.06"
+            overlay_fx = f",drawbox=x=0:y=0:w=iw:h=ih:color={glow_color}:t=fill"
 
         fade_out_start = max(0.1, dur - 0.16)
         vf = (
             f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,"
             f"crop={w * 2}:{h * 2},"
             f"{zp},"
-            f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.22,"
+            f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.20"
+            f"{overlay_fx},"
             f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
         )
         cmd = [
@@ -316,40 +359,114 @@ def compose_short_video(
         clip_paths.append(clip_path)
         logger.info("Rendered clip %s (%.2fs)", clip_path.name, audio.duration)
 
-    # 2. Concatenate scene clips
-    concat_file = work_dir / "concat.txt"
-    concat_lines = [f"file '{p.resolve().as_posix()}'" for p in clip_paths]
-    concat_file.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
-
+    # 2. Concatenate scene clips (use smooth varied xfade transitions when enabled, fallback to concat!)
     merged_path = work_dir / "merged.mp4"
-    subprocess.run(
-        [
-            _ffmpeg_bin(),
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(concat_file),
-            "-c",
-            "copy",
-            str(merged_path),
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    )
+    xfade_ok = False
+    if config.enable_xfade and len(clip_paths) >= 2:
+        try:
+            td = 0.28  # crisp transition duration (seconds)
+            trans_list = ["slideleft", "fade", "wipeleft", "smoothup"]
+            inputs: list[str] = []
+            for p in clip_paths:
+                inputs.extend(["-i", str(p)])
 
-    # 3. Generate Bengali ASS subtitles
-    ass_path = _write_ass_subtitles(config, audios, work_dir / "subtitles.ass")
+            # Chain video xfade filters while keeping audio strictly aligned via acrossfade
+            v_chains: list[str] = []
+            a_chains: list[str] = []
+            offset = audios[0].duration - td
+            last_v = "[0:v]"
+            last_a = "[0:a]"
+            for i in range(1, len(clip_paths)):
+                tr = trans_list[(i - 1) % len(trans_list)]
+                out_v = f"[vx{i}]"
+                out_a = f"[ax{i}]"
+                v_chains.append(
+                    f"{last_v}[{i}:v]xfade=transition={tr}:duration={td:.2f}:offset={max(0.1, offset):.3f}{out_v}"
+                )
+                a_chains.append(
+                    f"{last_a}[{i}:a]acrossfade=d={td:.2f}{out_a}"
+                )
+                last_v = out_v
+                last_a = out_a
+                if i < len(clip_paths) - 1:
+                    offset += audios[i].duration - td
+
+            fc = ";".join(v_chains + a_chains)
+            subprocess.run(
+                [
+                    _ffmpeg_bin(),
+                    "-y",
+                    *inputs,
+                    "-filter_complex",
+                    fc,
+                    "-map",
+                    last_v,
+                    "-map",
+                    last_a,
+                    "-c:v",
+                    "libx264",
+                    "-preset",
+                    "fast",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-c:a",
+                    "aac",
+                    "-b:a",
+                    "192k",
+                    str(merged_path),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+            )
+            xfade_ok = True
+            logger.info("Applied smooth varied xfade transitions across %d scenes.", len(clip_paths))
+        except Exception as exc:
+            logger.warning("xfade transition failed (%s); falling back to clean concat.", str(exc)[:100])
+
+    if not xfade_ok:
+        concat_file = work_dir / "concat.txt"
+        concat_lines = [f"file '{p.resolve().as_posix()}'" for p in clip_paths]
+        concat_file.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
+        subprocess.run(
+            [
+                _ffmpeg_bin(),
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(concat_file),
+                "-c",
+                "copy",
+                str(merged_path),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+
+    # Shift subtitle timing slightly when xfade overlapped scenes so audio & karaoke stay 100% synced!
+    if xfade_ok and len(audios) >= 2:
+        from dataclasses import replace
+
+        adjusted = [
+            replace(a, duration=a.duration - (0.28 if i < len(audios) - 1 else 0.0))
+            for i, a in enumerate(audios)
+        ]
+    else:
+        adjusted = audios
+
+    # 3. Generate Bengali ASS subtitles (karaoke active-word highlight + HarfBuzz conjuncts)
+    ass_path = _write_ass_subtitles(config, adjusted, work_dir / "subtitles.ass")
     ass_filter = f"ass='{_escape_filter_path(ass_path)}'"
     if config.subtitle_font_path:
         fonts_dir = Path(config.subtitle_font_path).resolve().parent
         ass_filter += f":fontsdir='{_escape_filter_path(fonts_dir)}'"
 
     # 4. Burn subtitles + dark bottom vignette + animated top progress bar + optional BGM
-    total_dur = sum(a.duration for a in audios)
+    total_dur = sum(a.duration for a in adjusted)
     bgm = _pick_bgm(config.music_dir)
     progress_bar = (
         f"drawbox=x=0:y=0:w=iw:h=14:color=white@0.22:t=fill,"

@@ -80,6 +80,19 @@ class AgentConfig:
     allow_news_og_image: bool = field(
         default_factory=lambda: os.getenv("ALLOW_NEWS_OG_IMAGE", "false").strip().lower() in {"1", "true", "yes"}
     )
+    # Animation effect toggles (all 100% free pure FFmpeg/libass, fast on CPU)
+    enable_eased_motion: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_EASED_MOTION", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_karaoke: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_KARAOKE", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_xfade: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_XFADE", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_glow_overlay: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_GLOW_OVERLAY", "true").strip().lower() in {"1", "true", "yes"}
+    )
     subtitle_font_name: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_NAME", "").strip())
     subtitle_font_path: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_PATH", "").strip())
     bgm_volume: float = field(default_factory=lambda: float(os.getenv("BGM_VOLUME", "0.08")))
