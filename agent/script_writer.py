@@ -84,9 +84,19 @@ def generate_short_script(config: AgentConfig, trend: TrendCandidate) -> ShortSc
 
     client = genai.Client(api_key=config.gemini_api_key)
 
+    playbook_text = ""
+    playbook_path = config.root_dir / "knowledge" / "shorts_playbook.md"
+    if playbook_path.exists():
+        try:
+            playbook_text = playbook_path.read_text(encoding="utf-8")[:2600]
+        except Exception:
+            playbook_text = ""
+
+    playbook_block = f"\nCHANNEL PLAYBOOK (FOLLOW STRICTLY):\n{playbook_text}\n" if playbook_text else ""
+
     prompt = f"""
 You are an expert Bengali YouTube Shorts creator whose videos regularly go viral across West Bengal & Bangladesh.
-
+{playbook_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
