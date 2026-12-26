@@ -81,7 +81,7 @@ jobs:
         run: |
           git config user.name "youtube-shorts-agent"
           git config user.email "actions@users.noreply.github.com"
-          git add data/history.json data/run_log.jsonl
+          git add data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update uploaded Shorts topic history"
             git pull --rebase origin main || true

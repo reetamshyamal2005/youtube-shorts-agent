@@ -160,10 +160,15 @@ def run_agent(args: argparse.Namespace) -> None:
     # 6. Upload to YouTube (optional)
     video_id: str | None = None
     effective_privacy = args.privacy or config.upload_privacy
+    from agent.brain import can_upload_today
+
+    allowed_24h, count_24h = can_upload_today(config.history_file)
     if args.skip_upload:
         logger.info("Upload skipped (--skip-upload). Video saved at: %s", output_video)
     elif not qa_report.passed:
         logger.error("Upload aborted by QA Agent: %s", "; ".join(qa_report.issues))
+    elif not allowed_24h:
+        logger.warning("Safety Lock: 24h upload cap reached (%d uploads). Skipping upload to protect channel!", count_24h)
     else:
         video_id = upload_short_to_youtube(
             config=config,

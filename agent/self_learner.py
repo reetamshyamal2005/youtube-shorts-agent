@@ -39,6 +39,12 @@ def _fetch_youtube_performance_lessons(history: list[dict[str, Any]]) -> list[st
         yt = build("youtube", "v3", credentials=creds)
         ids = ",".join(list(video_map.keys())[:45])
         resp = yt.videos().list(part="statistics", id=ids).execute()
+        video_rows: list[dict[str, Any]] = []
+        source_map = {
+            str(e["video_id"]): str(e.get("source", "unknown"))
+            for e in history[-40:]
+            if e.get("video_id")
+        }
         ranked: list[tuple[int, int, int, int, str]] = []
         for item in resp.get("items", []):
             vid = item.get("id", "")
@@ -47,7 +53,25 @@ def _fetch_youtube_performance_lessons(history: list[dict[str, Any]]) -> list[st
             likes = int(st.get("likeCount") or 0)
             comments = int(st.get("commentCount") or 0)
             eng_score = views + likes * 15 + comments * 30
-            ranked.append((eng_score, views, likes, comments, video_map.get(vid, vid)))
+            title = video_map.get(vid, vid)
+            ranked.append((eng_score, views, likes, comments, title))
+            video_rows.append(
+                {
+                    "video_id": vid,
+                    "source": source_map.get(vid, "unknown"),
+                    "title": title[:80],
+                    "views": views,
+                    "likes": likes,
+                    "comments": comments,
+                }
+            )
+        # Evolve the persistent safety-locked brain file with real YouTube metrics!
+        try:
+            from agent.brain import update_brain
+
+            update_brain(cfg.data_dir, video_rows)
+        except Exception:
+            pass
         if not ranked:
             return []
         ranked.sort(key=lambda x: x[0], reverse=True)

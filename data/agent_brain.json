@@ -1,0 +1,67 @@
+{
+  "agent_name": "Bangla Trendz Super Agent",
+  "brain_version": "1.0-safe-free",
+  "evolution_count": 1,
+  "last_learned_utc": "2026-12-26T20:20:13.651064+00:00",
+  "safety_locks": {
+    "paid_apis_allowed": false,
+    "max_uploads_per_24h": 4,
+    "copyright_strict_mode": true,
+    "auto_delete_temp_media": true,
+    "runtime_pip_upgrade": false,
+    "workspace_sandbox_only": true
+  },
+  "lifetime_tracked_stats": {
+    "views": 870,
+    "likes": 14,
+    "comments": 0
+  },
+  "category_performance_avg": {
+    "manual_override": 402.0,
+    "google_trends": 192.0,
+    "news_gaming": 159.7,
+    "news_nature": 7.0
+  },
+  "top_winning_shorts": [
+    {
+      "video_id": "yogG83TtGcM",
+      "source": "manual_override",
+      "title": "চন্দ্রযান ৪ কি চাঁদের মাটি থেকে পাথর তুলে আনবে? #Shorts",
+      "views": 267,
+      "likes": 9,
+      "comments": 0
+    },
+    {
+      "video_id": "G8hhynOqykw",
+      "source": "news_gaming",
+      "title": "GTA VI-র এই গোপন সেটিংস জানলে চমকে যাবেন! #Shorts",
+      "views": 333,
+      "likes": 3,
+      "comments": 0
+    },
+    {
+      "video_id": "4cDi2l0DEt8",
+      "source": "google_trends",
+      "title": "IND vs SL ম্যাচে অক্ষর প্যাটেলের ম্যাজিক! কেন এত চর্চা? #Shorts",
+      "views": 177,
+      "likes": 1,
+      "comments": 0
+    },
+    {
+      "video_id": "Wn0_V0gJ5HU",
+      "source": "news_gaming",
+      "title": "GTA VI কেন একটা গেমের থেকেও অনেক বেশি? #Shorts",
+      "views": 86,
+      "likes": 1,
+      "comments": 0
+    },
+    {
+      "video_id": "z8QcNZYAyHc",
+      "source": "news_nature",
+      "title": "কঙ্গোর গহিন জঙ্গলে মিলল নতুন প্রজাতির বাঁদর! #Shorts",
+      "views": 7,
+      "likes": 0,
+      "comments": 0
+    }
+  ]
+}
