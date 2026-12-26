@@ -225,6 +225,10 @@ def _render_scene_clip(
             f"eq=brightness=-0.08:saturation=1.08"
         )
         if mascot_path:
+            # Lively animated mascot: smooth slide-in from right, gentle sway + energetic floating bob!
+            mc_x = "if(lt(t,0.45),W-w-18+(1-t/0.45)*280,W-w-24+10*sin(t*2.2))"
+            mc_y = "H-h-95+18*sin(t*4.6)"
+            mc_scale = "315:-1" if media.index % 2 == 1 else "295:-1"
             cmd = [
                 _ffmpeg_bin(),
                 "-y",
@@ -239,7 +243,7 @@ def _render_scene_clip(
                 "-i",
                 str(mascot_path),
                 "-filter_complex",
-                f"[0:v]{vf}[bg];[2:v]scale=290:-1[mc];[bg][mc]overlay=x=W-w-18:y='H-h-95+12*sin(t*3.4)'[v]",
+                f"[0:v]{vf}[bg];[2:v]scale={mc_scale}[mc];[bg][mc]overlay=x='{mc_x}':y='{mc_y}'[v]",
                 "-map",
                 "[v]",
                 "-map",
@@ -350,6 +354,10 @@ def _render_scene_clip(
             f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
         )
         if mascot_path:
+            # Lively animated mascot: smooth slide-in from right, gentle sway + energetic floating bob!
+            mc_x = "if(lt(t,0.45),W-w-18+(1-t/0.45)*280,W-w-24+10*sin(t*2.2))"
+            mc_y = "H-h-95+18*sin(t*4.6)"
+            mc_scale = "315:-1" if media.index % 2 == 1 else "295:-1"
             cmd = [
                 _ffmpeg_bin(),
                 "-y",
@@ -364,7 +372,7 @@ def _render_scene_clip(
                 "-i",
                 str(mascot_path),
                 "-filter_complex",
-                f"[0:v]{vf}[bg];[2:v]scale=290:-1[mc];[bg][mc]overlay=x=W-w-18:y='H-h-95+12*sin(t*3.4)'[v]",
+                f"[0:v]{vf}[bg];[2:v]scale={mc_scale}[mc];[bg][mc]overlay=x='{mc_x}':y='{mc_y}'[v]",
                 "-map",
                 "[v]",
                 "-map",
