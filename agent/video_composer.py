@@ -198,11 +198,28 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return ass_path
 
 
-def _pick_mascot(mascot_dir: Path, idx: int) -> Path | None:
+def _pick_mascot(mascot_dir: Path, idx: int, narration: str = "") -> Path | None:
+    """Pick the mascot pose that matches the mood of what this scene is actually saying."""
     if not mascot_dir.exists():
         return None
-    poses = sorted(p for p in mascot_dir.iterdir() if p.suffix.lower() == ".png")
-    return poses[idx % len(poses)] if poses else None
+    poses = {p.name: p for p in mascot_dir.iterdir() if p.suffix.lower() == ".png"}
+    if not poses:
+        return None
+
+    text = narration or ""
+    # Mood-matched pose selection
+    if idx == 0 or any(w in text for w in ("অবাক", "চমকে", "ভয়ঙ্কর", "বিরাট", "রেকর্ড", "ফাঁস", "!")):
+        if "mascot_03_shocked.png" in poses and idx % 2 == 0:
+            return poses["mascot_03_shocked.png"]
+    if any(w in text for w in ("?", "কেন", "কীভাবে", "কিভাবে", "জানেন", "রহস্য")):
+        if "mascot_04_thinking.png" in poses:
+            return poses["mascot_04_thinking.png"]
+    if any(w in text for w in ("সাবস্ক্রাইব", "কমেন্ট", "সেরা", "দারুণ", "বিজয়", "সুপার")):
+        if "mascot_02_excited.png" in poses:
+            return poses["mascot_02_excited.png"]
+
+    ordered = sorted(poses.values())
+    return ordered[idx % len(ordered)]
 
 
 def _render_scene_clip(
@@ -216,7 +233,9 @@ def _render_scene_clip(
     dur = audio.duration
     frames = max(1, int(round(dur * fps)))
 
-    mascot_path = _pick_mascot(config.mascot_dir, media.index) if config.enable_mascot else None
+    mascot_path = (
+        _pick_mascot(config.mascot_dir, media.index, audio.narration) if config.enable_mascot else None
+    )
 
     if media.kind == "video":
         vf = (
@@ -225,10 +244,10 @@ def _render_scene_clip(
             f"eq=brightness=-0.08:saturation=1.08"
         )
         if mascot_path:
-            # Lively animated mascot: smooth slide-in from right, gentle sway + energetic floating bob!
-            mc_x = "if(lt(t,0.45),W-w-18+(1-t/0.45)*280,W-w-24+10*sin(t*2.2))"
-            mc_y = "H-h-95+18*sin(t*4.6)"
-            mc_scale = "315:-1" if media.index % 2 == 1 else "295:-1"
+            # Lively breathing + bouncy hop + smooth slide-in + gentle sway so mascot feels truly alive!
+            mc_x = "if(lt(t,0.40),W-w-18+(1-t/0.40)*300,W-w-22+14*sin(t*2.4))"
+            mc_y = "H-h-92+20*abs(sin(t*3.1))-10+6*sin(t*6.2)"
+            mc_scale = "w='300*(1+0.035*sin(t*4.2))':h='-1':eval=frame"
             cmd = [
                 _ffmpeg_bin(),
                 "-y",
@@ -354,10 +373,10 @@ def _render_scene_clip(
             f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
         )
         if mascot_path:
-            # Lively animated mascot: smooth slide-in from right, gentle sway + energetic floating bob!
-            mc_x = "if(lt(t,0.45),W-w-18+(1-t/0.45)*280,W-w-24+10*sin(t*2.2))"
-            mc_y = "H-h-95+18*sin(t*4.6)"
-            mc_scale = "315:-1" if media.index % 2 == 1 else "295:-1"
+            # Lively breathing + bouncy hop + smooth slide-in + gentle sway so mascot feels truly alive!
+            mc_x = "if(lt(t,0.40),W-w-18+(1-t/0.40)*300,W-w-22+14*sin(t*2.4))"
+            mc_y = "H-h-92+20*abs(sin(t*3.1))-10+6*sin(t*6.2)"
+            mc_scale = "w='300*(1+0.035*sin(t*4.2))':h='-1':eval=frame"
             cmd = [
                 _ffmpeg_bin(),
                 "-y",

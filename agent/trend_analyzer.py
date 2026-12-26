@@ -143,10 +143,11 @@ NEWS_CATEGORY_QUERIES: list[tuple[str, str]] = [
 # Temporary 7-day focus window (auto-reverts to all 8 categories after this date!)
 GAMING_FOCUS_UNTIL = date(2027, 1, 2)
 GAMING_FOCUS_QUERIES: list[tuple[str, str]] = [
-    ("gaming", "gaming news trending india"),
-    ("gaming", "GTA VI Rockstar gaming news"),
-    ("gaming", "BGMI Free Fire Valorant esports india"),
-    ("gaming", "PS5 Xbox PC new game release trending"),
+    ("gaming", "PlayStation Nintendo Xbox gaming news"),
+    ("gaming", "Steam PC indie game hit trending"),
+    ("gaming", "Valorant CS2 Fortnite Minecraft esports news"),
+    ("gaming", "BGMI Free Fire Call of Duty mobile gaming india"),
+    ("gaming", "gaming hardware console world record news"),
 ]
 
 
@@ -275,8 +276,10 @@ def _pick_best_with_gemini(
 
     if _is_gaming_focus_active():
         focus_line = (
-            "SPECIAL 7-DAY FOCUS: Pick ONLY the SINGLE most viral, exciting **GAMING** topic "
-            "(GTA VI, BGMI, Free Fire, Valorant, PlayStation, Xbox, PC games, esports, gaming records/updates)!\n"
+            "SPECIAL 7-DAY FOCUS: Pick ONLY the SINGLE most viral, exciting **WORLD GAMING** topic "
+            "(PlayStation, Xbox, Nintendo, Steam, PC indie hits, Valorant, CS2, Minecraft, Fortnite, BGMI, Free Fire, "
+            "Call of Duty, esports tournaments, gaming hardware, world records). "
+            "IMPORTANT: Do NOT pick GTA VI / GTA 6 because we already covered it recently!\n"
         )
     else:
         focus_line = (
