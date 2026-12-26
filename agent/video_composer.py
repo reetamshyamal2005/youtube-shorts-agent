@@ -86,6 +86,8 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Caption,{font_name},70,&H00FFFFFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,65,65,360,1
 Style: CaptionAlt,{font_name},72,&H0000EAFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,65,65,360,1
 Style: Highlight,{font_name},58,&H0000D5FF,&H0000D5FF,&H00000000,&HAA000000,-1,0,0,0,100,100,0,0,1,6,3,8,65,65,170,1
+Style: BrandHUD,{font_name},34,&H00FFE500,&H00FFFFFF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,3,6,0,7,48,48,48,1
+Style: StepHUD,{font_name},34,&H00FFFFFF,&H0000FFFF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,3,6,0,9,48,48,48,1
 Style: SubscribeCTA,{font_name},44,&H00FFFFFF,&H0000FFFF,&H000000CC,&HCC0000AA,-1,0,0,0,100,100,1,0,3,4,0,2,80,80,145,1
 
 [Events]
@@ -93,10 +95,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines: list[str] = []
     cursor = 0.0
+    total_scenes = len(audios)
+    total_est = sum(a.duration for a in audios)
 
-    for sa in audios:
+    # Consistent top-left channel watermark HUD (matches style-sheet.md)
+    if total_est > 0:
+        lines.append(
+            f"Dialogue: 2,{_ass_timestamp(0.0)},{_ass_timestamp(total_est)},BrandHUD,,0,0,0,,Bangla Trendz"
+        )
+
+    for s_idx, sa in enumerate(audios):
         scene_start = cursor
         scene_end = cursor + sa.duration
+
+        # Top-right scene progress indicator (e.g. 01/06) boosts retention till the final scene
+        lines.append(
+            f"Dialogue: 2,{_ass_timestamp(scene_start)},{_ass_timestamp(scene_end)},StepHUD,,0,0,0,,{s_idx + 1:02d}/{total_scenes:02d}"
+        )
 
         if sa.caption_highlight:
             hl_text = _escape_ass_text(sa.caption_highlight)
