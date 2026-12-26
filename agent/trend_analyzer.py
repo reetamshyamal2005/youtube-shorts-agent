@@ -6,6 +6,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 import feedparser
@@ -139,6 +140,19 @@ NEWS_CATEGORY_QUERIES: list[tuple[str, str]] = [
     ("anime", "anime release trending news"),
 ]
 
+# Temporary 7-day focus window (auto-reverts to all 8 categories after this date!)
+GAMING_FOCUS_UNTIL = date(2027, 1, 2)
+GAMING_FOCUS_QUERIES: list[tuple[str, str]] = [
+    ("gaming", "gaming news trending india"),
+    ("gaming", "GTA VI Rockstar gaming news"),
+    ("gaming", "BGMI Free Fire Valorant esports india"),
+    ("gaming", "PS5 Xbox PC new game release trending"),
+]
+
+
+def _is_gaming_focus_active() -> bool:
+    return date.today() <= GAMING_FOCUS_UNTIL
+
 
 def _fetch_reddit_trends(max_per_sub: int = 3) -> list[TrendCandidate]:
     """Fetch free live hot posts from Reddit across gaming, sports, finance, weather, nature, tech, plants & anime."""
@@ -179,14 +193,17 @@ def _fetch_reddit_trends(max_per_sub: int = 3) -> list[TrendCandidate]:
     return candidates
 
 
-def _fetch_google_news_categories(max_per_cat: int = 2) -> list[TrendCandidate]:
-    """Fetch free live Google News RSS headlines across all requested categories."""
+def _fetch_google_news_categories(
+    max_per_cat: int = 2,
+    queries: list[tuple[str, str]] | None = None,
+) -> list[TrendCandidate]:
+    """Fetch free live Google News RSS headlines across active categories."""
     import urllib.parse
 
     candidates: list[TrendCandidate] = []
     headers = {"User-Agent": "Mozilla/5.0 (compatible; YouTubeShortsAgent/1.0)"}
 
-    for category, query in NEWS_CATEGORY_QUERIES:
+    for category, query in (queries or NEWS_CATEGORY_QUERIES):
         encoded = urllib.parse.quote(query)
         url = f"https://news.google.com/rss/search?q={encoded}&hl=en-IN&gl=IN&ceid=IN:en"
         try:
@@ -256,16 +273,25 @@ def _pick_best_with_gemini(
             f"{', '.join(recent_sources)}\n"
         )
 
+    if _is_gaming_focus_active():
+        focus_line = (
+            "SPECIAL 7-DAY FOCUS: Pick ONLY the SINGLE most viral, exciting **GAMING** topic "
+            "(GTA VI, BGMI, Free Fire, Valorant, PlayStation, Xbox, PC games, esports, gaming records/updates)!\n"
+        )
+    else:
+        focus_line = (
+            "3. Rotate exciting categories (gaming, sports, share market, weather, nature, tech, plants, anime) for variety.\n"
+        )
+
     prompt = (
         "You are a viral YouTube Shorts strategist for a Bengali-speaking audience (India / West Bengal).\n"
-        "Review these live social media & news trending topics across gaming, sports, share market, weather, "
-        "nature, tech, plants, anime, and general viral trends.\n"
+        "Review these live social media & news trending topics.\n"
         f"{avoid_note}"
-        "Pick the SINGLE best topic for a 35-50 second Bengali YouTube Short.\n"
+        "Pick the SINGLE best topic for a ~50 second Bengali YouTube Short.\n"
         "Selection rules:\n"
-        "1. High curiosity, broad appeal, easy to visualize in an anime/cartoon Short.\n"
+        "1. High curiosity, broad appeal, easy to visualize with real topic images & dynamic motion.\n"
         "2. Safe and advertiser-friendly (avoid graphic violence, hate speech, defamation, or explicit content).\n"
-        "3. Rotate exciting categories (gaming, sports, share market, weather, nature, tech, plants, anime) for variety.\n"
+        f"{focus_line}"
         "4. Return JSON ONLY with keys: selected_index (int), angle (short English summary of the hook angle).\n\n"
         f"Candidates:\n{json.dumps(items_payload, ensure_ascii=False, indent=2)}"
     )
@@ -302,9 +328,13 @@ def _pick_best_with_gemini(
 def select_trending_topic(config: AgentConfig, history: TopicHistory) -> TrendCandidate:
     """Gather trends from all free social & news sources, deduplicate against history, and pick the winner."""
     raw: list[TrendCandidate] = []
-    raw.extend(_fetch_google_trends(config.trend_regions))
-    raw.extend(_fetch_youtube_trending(config.youtube_api_key, config.trend_regions))
-    raw.extend(_fetch_google_news_categories(max_per_cat=2))
+    if _is_gaming_focus_active():
+        logger.info("7-day GAMING focus mode active (until %s).", GAMING_FOCUS_UNTIL.isoformat())
+        raw.extend(_fetch_google_news_categories(max_per_cat=5, queries=GAMING_FOCUS_QUERIES))
+    else:
+        raw.extend(_fetch_google_trends(config.trend_regions))
+        raw.extend(_fetch_youtube_trending(config.youtube_api_key, config.trend_regions))
+        raw.extend(_fetch_google_news_categories(max_per_cat=2))
 
     # Deduplicate in-batch and against past uploads
     seen: set[str] = set()
