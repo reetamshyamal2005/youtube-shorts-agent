@@ -37,6 +37,7 @@ class AgentConfig:
     tmp_dir: Path = field(default_factory=lambda: ROOT_DIR / "tmp")
     music_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "music")
     animations_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "animations")
+    mascot_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "mascot")
     history_file: Path = field(default_factory=lambda: ROOT_DIR / "data" / "history.json")
     client_secrets_file: Path = field(default_factory=lambda: ROOT_DIR / "client_secrets.json")
     token_file: Path = field(default_factory=lambda: ROOT_DIR / "token.json")
@@ -92,6 +93,9 @@ class AgentConfig:
     )
     enable_glow_overlay: bool = field(
         default_factory=lambda: os.getenv("ENABLE_GLOW_OVERLAY", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_mascot: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_MASCOT", "true").strip().lower() in {"1", "true", "yes"}
     )
     subtitle_font_name: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_NAME", "").strip())
     subtitle_font_path: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_PATH", "").strip())

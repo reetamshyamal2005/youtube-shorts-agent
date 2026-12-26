@@ -198,6 +198,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return ass_path
 
 
+def _pick_mascot(mascot_dir: Path, idx: int) -> Path | None:
+    if not mascot_dir.exists():
+        return None
+    poses = sorted(p for p in mascot_dir.iterdir() if p.suffix.lower() == ".png")
+    return poses[idx % len(poses)] if poses else None
+
+
 def _render_scene_clip(
     config: AgentConfig,
     media: SceneMedia,
@@ -209,45 +216,86 @@ def _render_scene_clip(
     dur = audio.duration
     frames = max(1, int(round(dur * fps)))
 
+    mascot_path = _pick_mascot(config.mascot_dir, media.index) if config.enable_mascot else None
+
     if media.kind == "video":
         vf = (
             f"scale={w}:{h}:force_original_aspect_ratio=increase,"
             f"crop={w}:{h},setsar=1,fps={fps},"
             f"eq=brightness=-0.08:saturation=1.08"
         )
-        cmd = [
-            _ffmpeg_bin(),
-            "-y",
-            "-stream_loop",
-            "-1",
-            "-i",
-            str(media.path),
-            "-i",
-            str(audio.audio_path),
-            "-vf",
-            vf,
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-af",
-            f"apad=whole_dur={dur:.3f}",
-            "-t",
-            f"{dur:.3f}",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "fast",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "44100",
-            str(clip_path),
-        ]
+        if mascot_path:
+            cmd = [
+                _ffmpeg_bin(),
+                "-y",
+                "-stream_loop",
+                "-1",
+                "-i",
+                str(media.path),
+                "-i",
+                str(audio.audio_path),
+                "-loop",
+                "1",
+                "-i",
+                str(mascot_path),
+                "-filter_complex",
+                f"[0:v]{vf}[bg];[2:v]scale=290:-1[mc];[bg][mc]overlay=x=W-w-18:y='H-h-95+12*sin(t*3.4)'[v]",
+                "-map",
+                "[v]",
+                "-map",
+                "1:a:0",
+                "-af",
+                f"apad=whole_dur={dur:.3f}",
+                "-t",
+                f"{dur:.3f}",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "fast",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-ar",
+                "44100",
+                str(clip_path),
+            ]
+        else:
+            cmd = [
+                _ffmpeg_bin(),
+                "-y",
+                "-stream_loop",
+                "-1",
+                "-i",
+                str(media.path),
+                "-i",
+                str(audio.audio_path),
+                "-vf",
+                vf,
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+                "-af",
+                f"apad=whole_dur={dur:.3f}",
+                "-t",
+                f"{dur:.3f}",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "fast",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-ar",
+                "44100",
+                str(clip_path),
+            ]
     else:
         # Smoothstep / cosine eased camera motion (zero jitter, silky viral Shorts feel!)
         denom = max(1, frames - 1)
@@ -301,39 +349,78 @@ def _render_scene_clip(
             f"{overlay_fx},"
             f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
         )
-        cmd = [
-            _ffmpeg_bin(),
-            "-y",
-            "-loop",
-            "1",
-            "-i",
-            str(media.path),
-            "-i",
-            str(audio.audio_path),
-            "-vf",
-            vf,
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-af",
-            f"apad=whole_dur={dur:.3f}",
-            "-t",
-            f"{dur:.3f}",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "fast",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-ar",
-            "44100",
-            str(clip_path),
-        ]
+        if mascot_path:
+            cmd = [
+                _ffmpeg_bin(),
+                "-y",
+                "-loop",
+                "1",
+                "-i",
+                str(media.path),
+                "-i",
+                str(audio.audio_path),
+                "-loop",
+                "1",
+                "-i",
+                str(mascot_path),
+                "-filter_complex",
+                f"[0:v]{vf}[bg];[2:v]scale=290:-1[mc];[bg][mc]overlay=x=W-w-18:y='H-h-95+12*sin(t*3.4)'[v]",
+                "-map",
+                "[v]",
+                "-map",
+                "1:a:0",
+                "-af",
+                f"apad=whole_dur={dur:.3f}",
+                "-t",
+                f"{dur:.3f}",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "fast",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-ar",
+                "44100",
+                str(clip_path),
+            ]
+        else:
+            cmd = [
+                _ffmpeg_bin(),
+                "-y",
+                "-loop",
+                "1",
+                "-i",
+                str(media.path),
+                "-i",
+                str(audio.audio_path),
+                "-vf",
+                vf,
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+                "-af",
+                f"apad=whole_dur={dur:.3f}",
+                "-t",
+                f"{dur:.3f}",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "fast",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-ar",
+                "44100",
+                str(clip_path),
+            ]
 
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     return clip_path
