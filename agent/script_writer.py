@@ -113,7 +113,7 @@ IMPORTANT RULES:
 - `scenes`: Exactly 6 rich, punchy scenes so the total spoken audio lands right around **50 seconds**:
   - Scene 1 MUST be a strong 3-second scroll-stopping hook.
   - Middle scenes (2-5) explain the trending topic clearly with rich interesting facts, backstory, and why it matters (total spoken words **~135 to 160 Bengali words** across all 6 scenes!).
-  - Scene 6 ends with a quick engaging question/CTA asking viewers to comment & subscribe.
+  - Scene 6 ends with a **conversion punch**: an easy **1-word A/B comment question** (e.g. "PC নাকি PS5? কমেন্টে লিখুন!") + a clear **value-based Subscribe nudge** ("প্রতিদিন সেরা আপডেট সবার আগে পেতে Subscribe করুন!"). Include 1 natural **identity Like trigger** in Scene 3 or 4 (e.g. "আপনিও গেমার হলে একটা লাইক দিন!").
   - `visual_query`: 2-4 exact English words that include the specific subject/entity of the news so photos ALWAYS match the real story (e.g. "GTA VI game poster", "Bombay Stock Exchange building", "Indian cricket stadium match"). NEVER use generic words like "table", "desk", "subscribe button", "person".
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a **bold viral YouTube Shorts cartoon explainer scene** (exaggerated funny expressive character reactions, vibrant saturated colors, clean comic-3D hybrid style, dramatic lighting, vertical 9:16 framing, **NO text/words/letters inside the image**).
   - `caption_highlight`: Very short punchy phrase in Bengali (2-4 words) for the scene highlight.

@@ -28,4 +28,9 @@ This playbook is automatically loaded by `agent/script_writer.py` for every Shor
 - Never invent statistics, quotes, release dates, or unverified rumors.
 - No defamation, hate speech, graphic violence, adult topics, or copyright-infringing instructions.
 - Financial/market topics must always stay neutral and informational (never "buy/sell this stock").
-- Every title must stay clear, honest (no misleading clickbait), max 82 chars, ending with `#Shorts`.
+## 6. Views → Likes, Comments & Subscribers Conversion Rules (CRITICAL!)
+- Passive news gets views only. EVERY Short MUST trigger **active engagement**:
+  - **Identity Like Trigger (Scene 3 or 4, natural 1-line):** Tie a like to who the viewer is (e.g., "আপনিও যদি সত্যিকারের গেমার হন, একটা লাইক দিন!").
+  - **1-Word Comment Trigger (Scene 6):** NEVER ask vague questions like "আপনার কী মত?". Ask an **easy A/B choice or 1-word answer** (e.g., "PS5 নাকি PC? কমেন্টে শুধু একটা লিখুন!" or "আপনি কোন গেম খেলেন? নামটা কমেন্টে লিখুন!").
+  - **Value-Promise Subscribe (Scene 6):** Always tell them *why* to subscribe ("প্রতিদিন নতুন গেমিং ও ট্রেন্ডিং আপডেট সবার আগে পেতে Subscribe করুন!").
+- Keep all engagement calls friendly, natural, and authentic (never spammy or begging).

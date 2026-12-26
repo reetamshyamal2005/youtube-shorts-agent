@@ -191,7 +191,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         cta_start = max(0.0, total_dur - 3.8)
         cta_anim = r"{\fad(200,250)\fscx85\fscy85\t(0,180,\fscx105\fscy105)\t(180,320,\fscx100\fscy100)}"
         lines.append(
-            f"Dialogue: 2,{_ass_timestamp(cta_start)},{_ass_timestamp(total_dur)},SubscribeCTA,,0,0,0,,{cta_anim}SUBSCRIBE 🔔"
+            f"Dialogue: 2,{_ass_timestamp(cta_start)},{_ass_timestamp(total_dur)},SubscribeCTA,,0,0,0,,{cta_anim}LIKE 👍  •  COMMENT 💬  •  SUBSCRIBE 🔔"
         )
 
     ass_path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8-sig")
