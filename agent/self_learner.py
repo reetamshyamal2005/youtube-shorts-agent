@@ -1,0 +1,91 @@
+"""Lightweight self-learning memory that analyzes past runs and feeds lessons back into Gemini.
+
+100% free, local JSON only (data/learnings.json). Never requires extra API keys or OAuth scopes.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+
+def update_and_load_learnings(data_dir: Path) -> str:
+    """Analyze run_log.jsonl + history.json and return concise improvement notes for the next Short."""
+    history_file = data_dir / "history.json"
+    log_file = data_dir / "run_log.jsonl"
+    learnings_file = data_dir / "learnings.json"
+
+    history: list[dict[str, Any]] = []
+    if history_file.exists():
+        try:
+            history = json.loads(history_file.read_text(encoding="utf-8"))
+        except Exception:
+            history = []
+
+    logs: list[dict[str, Any]] = []
+    if log_file.exists():
+        for line in log_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line:
+                try:
+                    logs.append(json.loads(line))
+                except Exception:
+                    pass
+
+    recent_titles = [str(e.get("title", "")).strip() for e in history[-5:] if e.get("title")]
+    recent_entities = [str(e.get("topic_entity", "")).strip() for e in history[-6:] if e.get("topic_entity")]
+    cat_counts = Counter(str(e.get("source", "unknown")) for e in history[-15:])
+
+    avg_dur = 0.0
+    match_pct = 0.0
+    if logs:
+        durs = [float(e.get("duration_sec", 0)) for e in logs[-10:] if float(e.get("duration_sec", 0)) > 0]
+        if durs:
+            avg_dur = sum(durs) / len(durs)
+        tot_s = sum(int(e.get("scenes_total", 0)) for e in logs[-10:])
+        ex_s = sum(int(e.get("scenes_exact_media", 0)) for e in logs[-10:])
+        if tot_s > 0:
+            match_pct = ex_s / tot_s * 100.0
+
+    # Formulate concise actionable feedback like a human creator reviewing their own channel
+    lessons: list[str] = []
+    if recent_titles:
+        lessons.append(f"Avoid repeating the style/subject of recent titles: {' | '.join(recent_titles[-3:])}")
+    if recent_entities:
+        lessons.append(f"Recently covered subjects (pick a fresh angle/entity): {', '.join(recent_entities[-5:])}")
+    if avg_dur and avg_dur < 44.0:
+        lessons.append(f"Recent average duration was {avg_dur:.1f}s (slightly short). Write slightly richer narration to hit ~50s.")
+    elif avg_dur and avg_dur > 55.0:
+        lessons.append(f"Recent average duration was {avg_dur:.1f}s (close to 60s limit). Keep narration tighter around ~49s.")
+    if match_pct and match_pct < 75.0:
+        lessons.append("Choose concrete, well-known subjects for `topic_entity` so real licensed photos match cleanly.")
+    if cat_counts:
+        top_src, top_cnt = cat_counts.most_common(1)[0]
+        lessons.append(f"Most used recent source is `{top_src}` ({top_cnt}x) — bring a fresh twist so every Short feels new.")
+
+    summary = "\n".join(f"- {l}" for l in lessons) if lessons else ""
+
+    try:
+        learnings_file.write_text(
+            json.dumps(
+                {
+                    "total_uploads": len(history),
+                    "recent_avg_duration_sec": round(avg_dur, 1),
+                    "recent_photo_match_pct": round(match_pct, 1),
+                    "top_recent_source": cat_counts.most_common(1)[0][0] if cat_counts else "",
+                    "lessons": lessons,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+    except Exception as exc:
+        logger.debug("Could not persist learnings.json: %s", exc)
+
+    return summary

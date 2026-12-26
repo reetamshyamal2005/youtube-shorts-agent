@@ -92,11 +92,22 @@ def generate_short_script(config: AgentConfig, trend: TrendCandidate) -> ShortSc
         except Exception:
             playbook_text = ""
 
+    # Self-learning feedback loop: review our own past uploads & improve automatically!
+    learnings_block = ""
+    try:
+        from agent.self_learner import update_and_load_learnings
+
+        learned = update_and_load_learnings(config.data_dir)
+        if learned:
+            learnings_block = f"\nSELF-IMPROVEMENT LESSONS FROM YOUR PAST UPLOADS:\n{learned}\n"
+    except Exception:
+        learnings_block = ""
+
     playbook_block = f"\nCHANNEL PLAYBOOK (FOLLOW STRICTLY):\n{playbook_text}\n" if playbook_text else ""
 
     prompt = f"""
 You are an expert Bengali YouTube Shorts creator whose videos regularly go viral across West Bengal & Bangladesh.
-{playbook_block}
+{playbook_block}{learnings_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
