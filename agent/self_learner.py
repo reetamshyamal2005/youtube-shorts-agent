@@ -14,6 +14,53 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
+def _fetch_youtube_performance_lessons(history: list[dict[str, Any]]) -> list[str]:
+    """Read real views/likes/comments of our recent uploads (1 free API quota unit!).
+
+    Gracefully returns [] if token.json doesn't yet have `youtube.readonly` scope.
+    """
+    video_map = {
+        str(e["video_id"]): str(e.get("title") or e.get("topic") or "")
+        for e in history[-40:]
+        if e.get("video_id")
+    }
+    if not video_map:
+        return []
+    try:
+        from googleapiclient.discovery import build
+
+        from agent.config import AgentConfig
+        from agent.youtube_uploader import _load_credentials
+
+        cfg = AgentConfig()
+        creds = _load_credentials(cfg, allow_interactive=False)
+        if not creds or not creds.valid:
+            return []
+        yt = build("youtube", "v3", credentials=creds)
+        ids = ",".join(list(video_map.keys())[:45])
+        resp = yt.videos().list(part="statistics", id=ids).execute()
+        ranked: list[tuple[int, int, int, int, str]] = []
+        for item in resp.get("items", []):
+            vid = item.get("id", "")
+            st = item.get("statistics", {})
+            views = int(st.get("viewCount") or 0)
+            likes = int(st.get("likeCount") or 0)
+            comments = int(st.get("commentCount") or 0)
+            eng_score = views + likes * 15 + comments * 30
+            ranked.append((eng_score, views, likes, comments, video_map.get(vid, vid)))
+        if not ranked:
+            return []
+        ranked.sort(key=lambda x: x[0], reverse=True)
+        top_lines = [
+            f"'{title[:55]}' ({views} views, {likes} likes, {comments} comments)"
+            for _, views, likes, comments, title in ranked[:3]
+        ]
+        return [f"Top-performing Shorts on YOUR real channel: {'; '.join(top_lines)}. Emulate their hook energy & engagement!"]
+    except Exception as exc:
+        logger.debug("Real YouTube stats skipped (re-auth with youtube.readonly to enable): %s", str(exc)[:90])
+        return []
+
+
 def update_and_load_learnings(data_dir: Path) -> str:
     """Analyze run_log.jsonl + history.json and return concise improvement notes for the next Short."""
     history_file = data_dir / "history.json"
@@ -67,6 +114,9 @@ def update_and_load_learnings(data_dir: Path) -> str:
     if cat_counts:
         top_src, top_cnt = cat_counts.most_common(1)[0]
         lessons.append(f"Most used recent source is `{top_src}` ({top_cnt}x) — bring a fresh twist so every Short feels new.")
+
+    # Pull REAL views, likes & comments from YouTube Data API v3 when `youtube.readonly` is authorized!
+    lessons.extend(_fetch_youtube_performance_lessons(history))
 
     summary = "\n".join(f"- {l}" for l in lessons) if lessons else ""
 

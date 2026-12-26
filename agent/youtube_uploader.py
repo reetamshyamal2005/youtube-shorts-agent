@@ -19,19 +19,25 @@ from agent.script_writer import ShortScript
 
 logger = logging.getLogger(__name__)
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+]
 
 
 def _load_credentials(config: AgentConfig, allow_interactive: bool = False) -> Credentials:
     creds: Credentials | None = None
 
-    # 1. Prefer GitHub Actions / environment secret if present
+    # 1. Prefer GitHub Actions / environment secret if present (keep token's own scopes so old tokens never break!)
     env_token = os.getenv("YOUTUBE_TOKEN_JSON", "").strip()
     if env_token:
         info = json.loads(env_token)
-        creds = Credentials.from_authorized_user_info(info, SCOPES)
+        token_scopes = info.get("scopes") or SCOPES
+        creds = Credentials.from_authorized_user_info(info, token_scopes)
     elif config.token_file.exists():
-        creds = Credentials.from_authorized_user_file(str(config.token_file), SCOPES)
+        info = json.loads(config.token_file.read_text(encoding="utf-8"))
+        token_scopes = info.get("scopes") or SCOPES
+        creds = Credentials.from_authorized_user_info(info, token_scopes)
 
     # 2. Refresh if expired
     if creds and creds.expired and creds.refresh_token:
