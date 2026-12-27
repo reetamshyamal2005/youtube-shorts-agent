@@ -77,7 +77,17 @@ def run_agent(args: argparse.Namespace) -> None:
     config = AgentConfig()
     config.ensure_dirs()
     # Note: runtime pip auto-update is disabled for stability (requirements.txt is pinned).
-    # Use `python chat.py` -> 'update' if you ever want to manually refresh libraries.
+    # Safe 10x self-tuning: evolve bounded editing & pacing params from real YouTube metrics!
+    from agent.auto_tuner import load_and_tune_strategy
+
+    tuned = load_and_tune_strategy(config.data_dir)
+    if tuned.get("preferred_voice_rate"):
+        config.voice_rate = str(tuned["preferred_voice_rate"])
+    if isinstance(tuned.get("preferred_bgm_volume"), (int, float)):
+        config.bgm_volume = float(tuned["preferred_bgm_volume"])
+    if isinstance(tuned.get("preferred_sfx_volume"), (int, float)):
+        config.sfx_volume = float(tuned["preferred_sfx_volume"])
+
     history = TopicHistory(config.history_file)
 
     if args.quiz:
