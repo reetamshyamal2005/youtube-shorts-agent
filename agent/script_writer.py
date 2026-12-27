@@ -118,15 +118,18 @@ def generate_short_script(
     )
 
     prompt = f"""
-You are an expert Bengali YouTube Shorts creator whose videos regularly go viral across West Bengal & Bangladesh.
+You are an expert Indian Bengali (West Bengal / Kolkata) YouTube Shorts creator whose videos regularly go viral across India.
 {playbook_block}{learnings_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
 
-Create a complete, high-retention {target_spec} in **natural conversational Bengali script (বাংলা লিপি)**.
+Create a complete, high-retention {target_spec} in **pure, crystal-clear standard Indian Bengali (পশ্চিমবঙ্গের স্পষ্ট ও প্রমিত বাংলা, বাংলা লিপি)**.
 IMPORTANT RULES:
-- Use proper Bengali script (বাংলা) for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
+- Use **ONLY pure, natural Indian Bengali (West Bengal / Kolkata standard)** for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
+- STRICTLY AVOID Bangladeshi dialect words/slang (use **জল** not পানি, **স্নান** not গোসল, **নিমন্ত্রণ** not দাওয়াত, **জলখাবার** not নাস্তা, **বন্ধু/আপনি** not ভাইয়া/আপা, **ভালো** not মাশাল্লাহ/ইনশাল্লাহ style filler).
+- Write crisp, easy-to-pronounce Bengali sentences with proper punctuation (comma, দাঁড়ি `।`) so Indian Bengali TTS voices (`bn-IN-BashkarNeural` / `bn-IN-TanishaaNeural`) speak every word clearly and naturally with zero slurring or spelling mistakes.
+- Avoid unnecessary English words inside Bengali narration (transliterate well-known names/brands cleanly into accurate Bengali, e.g., `ইসরো`, `গগনযান`, `নাসা`, `গুগল`).
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping Bengali words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B Bengali question to post as the channel's first comment (e.g. "আপনার মতে কোনটা সেরা—A নাকি B? কমেন্টে লিখুন!").
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!

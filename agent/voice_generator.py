@@ -195,8 +195,12 @@ def generate_scene_voiceovers(
     script: ShortScript,
     work_dir: Path,
 ) -> list[SceneAudio]:
-    """Synchronously generate multi-person Bengali neural voiceover clips for every scene."""
-    voices = config.voice_names if config.voice_names else [config.voice_name]
+    """Synchronously generate multi-person pure Indian Bengali (bn-IN) neural voiceover clips."""
+    raw_voices = config.voice_names if config.voice_names else [config.voice_name]
+    voices = [v for v in raw_voices if v.startswith("bn-IN-")] or [
+        "bn-IN-BashkarNeural",
+        "bn-IN-TanishaaNeural",
+    ]
     return asyncio.run(
         _synthesize_all(
             script=script,
