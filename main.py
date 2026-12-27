@@ -100,7 +100,21 @@ def run_agent(args: argparse.Namespace) -> None:
     work_dir = config.tmp_dir / run_id
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Trend Analysis
+    # 1. Trend Analysis (supports one-time scheduled topic in data/next_topic.json!)
+    next_topic_file = config.data_dir / "next_topic.json"
+    scheduled_topic = ""
+    scheduled_source = "scheduled_special"
+    if not args.topic.strip() and next_topic_file.exists():
+        try:
+            nt = json.loads(next_topic_file.read_text(encoding="utf-8"))
+            if nt.get("date") == datetime.now().strftime("%Y-%m-%d") and nt.get("topic"):
+                scheduled_topic = str(nt["topic"]).strip()
+                scheduled_source = str(nt.get("source") or "scheduled_special").strip()
+                # Clear it immediately so it only posts ONCE (never repeats!)
+                next_topic_file.unlink(missing_ok=True)
+        except Exception:
+            pass
+
     if args.topic.strip():
         trend = TrendCandidate(
             title=args.topic.strip(),
@@ -109,6 +123,14 @@ def run_agent(args: argparse.Namespace) -> None:
             context="Manually requested topic",
         )
         logger.info("Using manual topic: %s", trend.title)
+    elif scheduled_topic:
+        trend = TrendCandidate(
+            title=scheduled_topic,
+            source=scheduled_source,
+            region="IN",
+            context="User-scheduled top viral topic for today",
+        )
+        logger.info("Using one-time scheduled topic: %s", trend.title)
     else:
         logger.info("Step 1/5: Analyzing live YouTube & Google trends...")
         trend = select_trending_topic(config, history)
