@@ -37,6 +37,7 @@ class ShortScript:
     article_url: str = ""
     hook_headline: str = ""
     pinned_comment_text: str = ""
+    localizations: dict[str, dict[str, str]] = field(default_factory=dict)
 
     @property
     def full_narration(self) -> str:
@@ -132,6 +133,8 @@ IMPORTANT RULES:
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
 - `title_candidates`: Generate EXACTLY 5 distinct catchy Bengali Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR. The agent will pick the highest-scoring one!
 - `title`: Copy your #1 highest-scoring title here.
+- `title_hi` & `desc_hi`: Natural Hindi translation of your winning title & short 2-line description (for all-India reach!).
+- `title_en` & `desc_en`: Natural English translation of your winning title & short 2-line description (for global & South India reach!).
 - `description`: 3-4 engaging lines in Bengali with a call-to-action ("এরকম আরও ট্রেন্ডিং আপডেটের জন্য Subscribe করুন!") and 6-8 relevant hashtags including `#Shorts #BanglaFacts #Trending`.
 - `tags`: 10-15 search tags mixing Bengali and English.
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
@@ -149,6 +152,10 @@ Return STRICT JSON matching this schema:
 {{
   "title": "...",
   "title_candidates": [{{"title": "...", "score": 90}}],
+  "title_hi": "...",
+  "desc_hi": "...",
+  "title_en": "...",
+  "desc_en": "...",
   "hook_headline": "...",
   "pinned_comment_text": "...",
   "description": "...",
@@ -228,6 +235,16 @@ Return STRICT JSON matching this schema:
             best_title = scored[0][1]
             logger.info("Picked best title (score=%d/100 from %d candidates).", scored[0][0], len(scored))
 
+    locs: dict[str, dict[str, str]] = {}
+    t_hi = str(data.get("title_hi", "")).strip()
+    d_hi = str(data.get("desc_hi", "")).strip()
+    t_en = str(data.get("title_en", "")).strip()
+    d_en = str(data.get("desc_en", "")).strip()
+    if t_hi:
+        locs["hi"] = {"title": _clean_title(t_hi), "description": (d_hi or t_hi)[:4900]}
+    if t_en:
+        locs["en"] = {"title": _clean_title(t_en), "description": (d_en or t_en)[:4900]}
+
     script = ShortScript(
         topic=trend.title,
         title=_clean_title(best_title),
@@ -239,6 +256,7 @@ Return STRICT JSON matching this schema:
         article_url=trend.article_url,
         hook_headline=str(data.get("hook_headline", "")).strip()[:60],
         pinned_comment_text=str(data.get("pinned_comment_text", "")).strip()[:280],
+        localizations=locs,
     )
     logger.info("Generated script '%s' with %d scenes.", script.title, len(script.scenes))
     return script

@@ -108,7 +108,12 @@ def upload_short_to_youtube(
         chunksize=1024 * 1024 * 4,
     )
 
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    parts = "snippet,status"
+    if script.localizations:
+        body["localizations"] = script.localizations
+        parts = "snippet,status,localizations"
+
+    request = youtube.videos().insert(part=parts, body=body, media_body=media)
     logger.info("Uploading '%s' (privacy=%s)...", script.title, privacy)
 
     response = None
