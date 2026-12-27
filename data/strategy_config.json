@@ -1,6 +1,6 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 3,
+  "tuning_cycle": 4,
   "active_editing_preset": "energetic_viral",
   "preferred_voice_rate": "+14%",
   "preferred_bgm_volume": 0.085,
@@ -11,5 +11,5 @@
     "Top performer uses a shock/secret angle — favoring reveal hooks.",
     "High views but low comments — boosting energetic_viral pacing + A/B CTA."
   ],
-  "last_tuned_utc": "2026-12-27T13:47:42.510191+00:00"
+  "last_tuned_utc": "2026-12-27T18:30:04.593404+00:00"
 }
