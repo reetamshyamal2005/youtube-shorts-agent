@@ -114,7 +114,7 @@ def generate_short_script(
     target_spec = (
         "**22 to 28 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~65 to 80 Bengali words total)"
         if short_mode
-        else "**48 to 54 second (target: ~50 seconds!)** YouTube Short (**6 rich scenes**, ~135 to 160 Bengali words total)"
+        else "**32 to 40 second (high-retention viral sweet spot!)** YouTube Short (**5 fast punchy scenes**, ~95 to 120 Bengali words total)"
     )
 
     prompt = f"""

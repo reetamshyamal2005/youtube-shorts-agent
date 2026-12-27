@@ -129,10 +129,10 @@ def update_and_load_learnings(data_dir: Path) -> str:
         lessons.append(f"Avoid repeating the style/subject of recent titles: {' | '.join(recent_titles[-3:])}")
     if recent_entities:
         lessons.append(f"Recently covered subjects (pick a fresh angle/entity): {', '.join(recent_entities[-5:])}")
-    if avg_dur and avg_dur < 44.0:
-        lessons.append(f"Recent average duration was {avg_dur:.1f}s (slightly short). Write slightly richer narration to hit ~50s.")
-    elif avg_dur and avg_dur > 55.0:
-        lessons.append(f"Recent average duration was {avg_dur:.1f}s (close to 60s limit). Keep narration tighter around ~49s.")
+    if avg_dur and avg_dur < 28.0:
+        lessons.append(f"Recent average duration was {avg_dur:.1f}s (slightly short). Aim for ~34-38s crisp storytelling.")
+    elif avg_dur and avg_dur > 46.0:
+        lessons.append(f"Recent average duration was {avg_dur:.1f}s (can lower replay rate). Tighten pacing to ~34-38s.")
     if match_pct and match_pct < 75.0:
         lessons.append("Choose concrete, well-known subjects for `topic_entity` so real licensed photos match cleanly.")
     if cat_counts:

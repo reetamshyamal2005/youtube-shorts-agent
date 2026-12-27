@@ -1,8 +1,8 @@
 {
   "agent_name": "Bangla Trendz Super Agent",
   "brain_version": "1.0-safe-free",
-  "evolution_count": 7,
-  "last_learned_utc": "2026-12-27T13:47:53.657344+00:00",
+  "evolution_count": 8,
+  "last_learned_utc": "2026-12-27T18:02:43.831577+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -12,13 +12,13 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 1294,
-    "likes": 16,
+    "views": 1613,
+    "likes": 17,
     "comments": 0
   },
   "category_performance_avg": {
-    "manual_override": 419.0,
-    "news_gaming": 229.0,
+    "manual_override": 416.0,
+    "news_gaming": 250.6,
     "google_trends": 192.0,
     "news_nature": 7.0
   },
@@ -27,7 +27,7 @@
       "video_id": "G8hhynOqykw",
       "source": "news_gaming",
       "title": "GTA VI-র এই গোপন সেটিংস জানলে চমকে যাবেন! #Shorts",
-      "views": 448,
+      "views": 451,
       "likes": 3,
       "comments": 0
     },
@@ -35,7 +35,7 @@
       "video_id": "yogG83TtGcM",
       "source": "manual_override",
       "title": "চন্দ্রযান ৪ কি চাঁদের মাটি থেকে পাথর তুলে আনবে? #Shorts",
-      "views": 269,
+      "views": 266,
       "likes": 10,
       "comments": 0
     },
@@ -43,8 +43,16 @@
       "video_id": "o_gE1GQfNqE",
       "source": "news_gaming",
       "title": "প্লেস্টেশন ভেঙে দিল গিনেস ওয়ার্ল্ড রেকর্ড! #Shorts",
-      "views": 274,
+      "views": 361,
       "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "cUWaxZP7TXc",
+      "source": "news_gaming",
+      "title": "সুইচ ২ গড়ল রেকর্ড, ধূলিস্যাৎ প্লেস্টেশন! অবাক কাণ্ড #Shorts",
+      "views": 224,
+      "likes": 1,
       "comments": 0
     },
     {
@@ -52,14 +60,6 @@
       "source": "google_trends",
       "title": "IND vs SL ম্যাচে অক্ষর প্যাটেলের ম্যাজিক! কেন এত চর্চা? #Shorts",
       "views": 177,
-      "likes": 1,
-      "comments": 0
-    },
-    {
-      "video_id": "Wn0_V0gJ5HU",
-      "source": "news_gaming",
-      "title": "GTA VI কেন একটা গেমের থেকেও অনেক বেশি? #Shorts",
-      "views": 86,
       "likes": 1,
       "comments": 0
     }

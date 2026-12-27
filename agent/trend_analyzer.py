@@ -130,25 +130,21 @@ SOCIAL_CATEGORY_SUBREDDITS: list[tuple[str, str]] = [
 ]
 
 NEWS_CATEGORY_QUERIES: list[tuple[str, str]] = [
-    ("gaming", "gaming news trending"),
-    ("sports", "sports cricket football news"),
-    ("sharemarket", "share market sensex nifty news"),
-    ("weather", "weather cyclone rain alert india"),
-    ("nature", "nature wildlife discovery news"),
-    ("tech", "AI technology smartphone news"),
-    ("plants", "plants gardening discovery tips"),
-    ("anime", "anime release trending news"),
+    ("space_science", "ISRO space science discovery India"),
+    ("psychology_facts", "amazing human psychology brain facts discovery"),
+    ("nature_wildlife", "amazing nature wildlife rare animal discovery"),
+    ("tech_ai", "AI technology smartphone useful update India"),
+    ("weather_earth", "rare weather phenomenon earth science India"),
+    ("plants_health", "amazing plants nature facts gardening"),
+    ("anime", "anime trending movie release news"),
+    ("sports", "India sports milestone cricket football news"),
+    ("gaming", "popular gaming trending news"),
+    ("money_facts", "share market gold economy simple news India"),
 ]
 
-# Temporary 7-day focus window (auto-reverts to all 8 categories after this date!)
-GAMING_FOCUS_UNTIL = date(2027, 1, 2)
-GAMING_FOCUS_QUERIES: list[tuple[str, str]] = [
-    ("gaming", "PlayStation Nintendo Xbox gaming news"),
-    ("gaming", "Steam PC indie game hit trending"),
-    ("gaming", "Valorant CS2 Fortnite Minecraft esports news"),
-    ("gaming", "BGMI Free Fire Call of Duty mobile gaming india"),
-    ("gaming", "gaming hardware console world record news"),
-]
+# Gaming-only focus ended per user request -> MAX broad Male+Female viral growth mode!
+GAMING_FOCUS_UNTIL = date(2020, 1, 1)
+GAMING_FOCUS_QUERIES: list[tuple[str, str]] = []
 
 
 def _is_gaming_focus_active() -> bool:
@@ -283,7 +279,10 @@ def _pick_best_with_gemini(
         )
     else:
         focus_line = (
-            "3. Rotate exciting categories (gaming, sports, share market, weather, nature, tech, plants, anime) for variety.\n"
+            "3. MAX BROAD AUDIENCE (50/50 MALE + FEMALE + ALL AGES): Strongly prefer universally captivating topics — "
+            "India pride / ISRO / Space discoveries (our highest like-rate category!), mind-blowing human psychology / life facts, "
+            "amazing nature / animals / rare weather / plants, wholesome viral stories, useful tech/AI tricks, and big anime/sports/gaming moments. "
+            "Avoid narrow niche jargon that only appeals to one gender!\n"
         )
 
     prompt = (
@@ -331,13 +330,10 @@ def _pick_best_with_gemini(
 def select_trending_topic(config: AgentConfig, history: TopicHistory) -> TrendCandidate:
     """Gather trends from all free social & news sources, deduplicate against history, and pick the winner."""
     raw: list[TrendCandidate] = []
-    if _is_gaming_focus_active():
-        logger.info("7-day GAMING focus mode active (until %s).", GAMING_FOCUS_UNTIL.isoformat())
-        raw.extend(_fetch_google_news_categories(max_per_cat=5, queries=GAMING_FOCUS_QUERIES))
-    else:
-        raw.extend(_fetch_google_trends(config.trend_regions))
-        raw.extend(_fetch_youtube_trending(config.youtube_api_key, config.trend_regions))
-        raw.extend(_fetch_google_news_categories(max_per_cat=2))
+    # Pull a rich balanced pool (Google Trends IN/BD + top universal categories)
+    raw.extend(_fetch_google_trends(config.trend_regions))
+    raw.extend(_fetch_youtube_trending(config.youtube_api_key, config.trend_regions))
+    raw.extend(_fetch_google_news_categories(max_per_cat=2))
 
     # Deduplicate in-batch and against past uploads
     seen: set[str] = set()

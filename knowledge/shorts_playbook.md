@@ -20,9 +20,15 @@ This playbook is automatically loaded by `agent/script_writer.py` for every Shor
 - Prefer crisp short sentences (8–16 words each) for lively multi-person alternation (`Bashkar` ↔ `Tanishaa`).
 - Avoid robotic literal translations, overly formal literary words, or unnatural slang.
 
-## 4. World-Knowledge & Topic Diversity
-- Across gaming, treat the **whole world gaming ecosystem** fairly: PlayStation, Xbox, Nintendo, Steam, PC indie hits, Valorant, CS2, Minecraft, Fortnite, BGMI, Free Fire, Call of Duty, esports records, hardware, and game development.
-- Across general categories (after 2027-01-02): rotate Tech/Space/AI, Science/Nature, Sports, Share Market (educational only, never financial advice!), Weather, Plants, Anime, and Brain-Teasers.
+## 4. Broad 50/50 Male + Female Universal Growth Strategy
+- Our real channel data proved **India Pride / Space / Science (`Chandrayaan 4` = 3.8% like rate)** gets **6x–10x more likes** than narrow gaming news!
+- Always write for **BOTH men and women, students and families** across West Bengal & India:
+  - Space, ISRO, Science & Future Discoveries
+  - Human Psychology, Memory, Body & Everyday Life Facts
+  - Amazing Nature, Rare Animals, Weather & Plants
+  - Wholesome / Surprising Anime, Culture, Sports & Tech Tricks
+  - Educational Money / Gold / Economy insights (NEVER buy/sell advice!)
+- Avoid overly niche male-only jargon so the algorithm expands our reach to ALL viewers.
 
 ## 5. Strict Safety & Trust Rules
 - Never invent statistics, quotes, release dates, or unverified rumors.
