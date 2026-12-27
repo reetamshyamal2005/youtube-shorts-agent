@@ -78,10 +78,10 @@ def main() -> None:
                 subprocess.run([sys.executable, "main.py", "--topic", topic])
             else:
                 print("এজেন্ট: topic: এর পরে একটি বিষয় লিখুন।")
-        elif any(k in low for k in ("quiz", "কুইজ", "ধাঁধা", "game", "গেম")):
+        elif low in {"quiz", "কুইজ", "ধাঁধা", "game", "গেম"}:
             print("এজেন্ট: নতুন বাংলা কুইজ/মিনি-গেম (৩-২-১ কাউন্টডাউন) Short তৈরি ও আপলোড করছি...")
             subprocess.run([sys.executable, "main.py", "--quiz"])
-        elif any(k in low for k in ("post", "upload", "বানাও", "পোস্ট", "আপলোড")):
+        elif low in {"post", "upload", "বানাও", "পোস্ট", "আপলোড", "post now", "upload now"}:
             print("এজেন্ট: লাইভ ট্রেন্ড অ্যানালাইজ করে নতুন Short তৈরি ও আপলোড করছি...")
             subprocess.run([sys.executable, "main.py"])
         elif any(k in low for k in ("update", "আপডেট")):
