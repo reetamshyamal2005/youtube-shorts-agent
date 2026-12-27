@@ -27,25 +27,40 @@ jobs:
     timeout-minutes: 25
 
     steps:
+      - name: Prevent delayed midnight off-peak posts
+        if: github.event_name == 'schedule'
+        run: |
+          HOUR_IST=$(TZ=Asia/Kolkata date +%H)
+          echo "Current IST hour: $HOUR_IST"
+          if [ "$HOUR_IST" -ge 23 ] || [ "$HOUR_IST" -lt 7 ]; then
+            echo "Off-peak night window (11 PM - 7 AM IST) due to GitHub cron delay. Skipping post safely."
+            echo "SKIP_POST=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Checkout repository
+        if: env.SKIP_POST != 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python 3.12
+        if: env.SKIP_POST != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
 
       - name: Install FFmpeg and Bengali fonts
+        if: env.SKIP_POST != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fontconfig
           fc-cache -fv
 
       - name: Install Python dependencies
+        if: env.SKIP_POST != 'true'
         run: pip install -r requirements.txt
 
       - name: Run YouTube Shorts Super Agent
+        if: env.SKIP_POST != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -74,7 +89,7 @@ jobs:
           eval python main.py $ARGS
 
       - name: Upload generated Short as backup artifact
-        if: always()
+        if: always() && env.SKIP_POST != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: latest-youtube-short
@@ -83,6 +98,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit updated topic history
+        if: env.SKIP_POST != 'true'
         run: |
           git config user.name "youtube-shorts-agent"
           git config user.email "actions@users.noreply.github.com"
