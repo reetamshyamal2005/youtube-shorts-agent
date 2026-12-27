@@ -135,7 +135,14 @@ def run_agent(args: argparse.Namespace) -> None:
             if dq.get("date") == now_ist.strftime("%Y-%m-%d") and slot_data.get("topic") and not slot_data.get("posted"):
                 scheduled_topic = str(slot_data["topic"]).strip()
                 scheduled_source = str(slot_data.get("source") or "daily_queue").strip()
-                scheduled_context = f"Nightly TOP-2 {slot} pick: {slot_data.get('reason', '')}"
+                ctx_parts = [f"Nightly TOP-2 {slot} pick: {slot_data.get('reason', '')}"]
+                if slot_data.get("research_brief"):
+                    ctx_parts.append(f"Verified research brief: {slot_data['research_brief']}")
+                if slot_data.get("related_headlines"):
+                    ctx_parts.append("Related headlines: " + " | ".join(slot_data["related_headlines"][:4]))
+                if slot_data.get("photo_queries"):
+                    ctx_parts.append("Suggested accurate visual queries: " + ", ".join(slot_data["photo_queries"][:4]))
+                scheduled_context = "\n".join(ctx_parts)
                 dq[slot]["posted"] = True
                 daily_queue_file.write_text(json.dumps(dq, ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception:

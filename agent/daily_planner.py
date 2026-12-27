@@ -96,6 +96,89 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
     return raw
 
 
+def _research_story(topic: str, client: genai.Client, gemini_model: str) -> dict[str, Any]:
+    """Deep-research a selected TOP-2 story using 100% FREE Google News RSS + Wikipedia."""
+    import re
+
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; BanglaTrendzPlanner/1.0)"}
+    # Strip trailing publisher name (" - The Tribune")
+    clean_title = re.sub(r"\s+[-–|]\s+[^-–|]{2,40}$", "", topic).strip()
+    words = [w for w in re.findall(r"[A-Za-z0-9]+", clean_title) if len(w) > 2][:6]
+    query = " ".join(words) or clean_title[:60]
+
+    related_headlines: list[str] = []
+    # 1. Free Google News RSS multi-source cross-check
+    try:
+        rss_url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=en-IN&gl=IN&ceid=IN:en"
+        resp = requests.get(rss_url, headers=headers, timeout=12)
+        if resp.status_code == 200:
+            feed = feedparser.parse(resp.text)
+            for entry in feed.entries[:5]:
+                ht = (entry.get("title") or "").strip()
+                if ht and ht not in related_headlines:
+                    related_headlines.append(ht[:160])
+    except Exception as exc:
+        logger.debug("Research RSS skipped for '%s': %s", query, exc)
+
+    # 2. Free official Wikipedia summary + lead image check
+    wiki_extract = ""
+    wiki_image_url = ""
+    try:
+        search_url = "https://en.wikipedia.org/w/api.php"
+        sr = requests.get(
+            search_url,
+            params={"action": "query", "list": "search", "srsearch": query, "srlimit": 1, "format": "json"},
+            headers=headers,
+            timeout=10,
+        )
+        if sr.status_code == 200:
+            hits = sr.json().get("query", {}).get("search", [])
+            if hits:
+                wtitle = hits[0]["title"]
+                sum_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(wtitle)}"
+                wr = requests.get(sum_url, headers=headers, timeout=10)
+                if wr.status_code == 200:
+                    wdata = wr.json()
+                    wiki_extract = str(wdata.get("extract", "")).strip()[:600]
+                    wiki_image_url = str((wdata.get("thumbnail") or {}).get("source", "")).strip()
+    except Exception as exc:
+        logger.debug("Research Wikipedia skipped for '%s': %s", query, exc)
+
+    # 3. Synthesize factual brief + 4 copyright-safe photo search queries via free Gemini
+    research_brief = wiki_extract[:400]
+    photo_queries = [query]
+    prompt = (
+        f"Topic: {topic}\n"
+        f"Related headlines:\n- " + "\n- ".join(related_headlines[:5] or [topic]) + "\n"
+        f"Wikipedia background: {wiki_extract[:500] or 'N/A'}\n\n"
+        "Using ONLY the verified facts above (zero fabrication), return STRICT JSON:\n"
+        '{"research_brief": "3-4 factual sentences in English summarizing key verified details, numbers, dates & why it matters", '
+        '"photo_queries": ["4 short exact English visual search queries suitable for Wikipedia/Wikimedia Commons photos matching this exact story"]}'
+    )
+    for model_name in (gemini_model, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"):
+        try:
+            r = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
+            )
+            parsed = json.loads(r.text)
+            if parsed.get("research_brief"):
+                research_brief = str(parsed["research_brief"]).strip()[:900]
+            if isinstance(parsed.get("photo_queries"), list) and parsed["photo_queries"]:
+                photo_queries = [str(q).strip()[:60] for q in parsed["photo_queries"][:4] if str(q).strip()]
+            break
+        except Exception as exc:
+            logger.debug("Research synthesis busy on %s: %s", model_name, str(exc)[:60])
+
+    return {
+        "related_headlines": related_headlines[:5],
+        "research_brief": research_brief,
+        "photo_queries": photo_queries,
+        "wiki_image_url": wiki_image_url,
+    }
+
+
 def run_nightly_plan() -> None:
     config = AgentConfig()
     config.ensure_dirs()
@@ -171,6 +254,10 @@ def run_nightly_plan() -> None:
         m_reason = str(result.get("morning_reason", "")).strip()
         e_reason = str(result.get("evening_reason", "")).strip()
 
+    logger.info("Deep-researching selected TOP 2 stories (free RSS + Wikipedia + photo queries)...")
+    m_research = _research_story(pool[m_idx].title, client, config.gemini_model)
+    e_research = _research_story(pool[e_idx].title, client, config.gemini_model)
+
     queue = {
         "date": target_date,
         "generated_at_ist": now_ist.isoformat(),
@@ -180,6 +267,10 @@ def run_nightly_plan() -> None:
             "source": pool[m_idx].source,
             "region": pool[m_idx].region,
             "reason": m_reason,
+            "research_brief": m_research["research_brief"],
+            "related_headlines": m_research["related_headlines"],
+            "photo_queries": m_research["photo_queries"],
+            "wiki_image_url": m_research["wiki_image_url"],
             "posted": False,
         },
         "evening": {
@@ -187,6 +278,10 @@ def run_nightly_plan() -> None:
             "source": pool[e_idx].source,
             "region": pool[e_idx].region,
             "reason": e_reason,
+            "research_brief": e_research["research_brief"],
+            "related_headlines": e_research["related_headlines"],
+            "photo_queries": e_research["photo_queries"],
+            "wiki_image_url": e_research["wiki_image_url"],
             "posted": False,
         },
     }
