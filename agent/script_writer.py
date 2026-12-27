@@ -35,6 +35,8 @@ class ShortScript:
     scenes: list[Scene] = field(default_factory=list)
     topic_entity: str = ""
     article_url: str = ""
+    hook_headline: str = ""
+    pinned_comment_text: str = ""
 
     @property
     def full_narration(self) -> str:
@@ -74,7 +76,11 @@ def _clean_tags(tags: list[str]) -> list[str]:
     return cleaned
 
 
-def generate_short_script(config: AgentConfig, trend: TrendCandidate) -> ShortScript:
+def generate_short_script(
+    config: AgentConfig,
+    trend: TrendCandidate,
+    short_mode: bool = False,
+) -> ShortScript:
     """Create a complete 35-55 second Bengali YouTube Short script & SEO package."""
     if not config.gemini_api_key:
         raise RuntimeError(
@@ -105,6 +111,12 @@ def generate_short_script(config: AgentConfig, trend: TrendCandidate) -> ShortSc
 
     playbook_block = f"\nCHANNEL PLAYBOOK (FOLLOW STRICTLY):\n{playbook_text}\n" if playbook_text else ""
 
+    target_spec = (
+        "**22 to 28 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~65 to 80 Bengali words total)"
+        if short_mode
+        else "**48 to 54 second (target: ~50 seconds!)** YouTube Short (**6 rich scenes**, ~135 to 160 Bengali words total)"
+    )
+
     prompt = f"""
 You are an expert Bengali YouTube Shorts creator whose videos regularly go viral across West Bengal & Bangladesh.
 {playbook_block}{learnings_block}
@@ -112,9 +124,12 @@ Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
 
-Create a complete, high-retention **48 to 54 second (target: ~50 seconds!)** YouTube Short in **natural conversational Bengali script (বাংলা লিপি)**.
+Create a complete, high-retention {target_spec} in **natural conversational Bengali script (বাংলা লিপি)**.
 IMPORTANT RULES:
-- Use proper Bengali script (বাংলা) for `narration`, `caption_highlight`, and `description`.
+- Use proper Bengali script (বাংলা) for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
+- `hook_headline`: 3-5 ULTRA-punchy scroll-stopping Bengali words shown as a giant badge from 0.0s to 2.5s!
+- `pinned_comment_text`: A super short, friendly 1-word A/B Bengali question to post as the channel's first comment (e.g. "আপনার মতে কোনটা সেরা—A নাকি B? কমেন্টে লিখুন!").
+- Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
 - `title_candidates`: Generate EXACTLY 5 distinct catchy Bengali Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR. The agent will pick the highest-scoring one!
 - `title`: Copy your #1 highest-scoring title here.
 - `description`: 3-4 engaging lines in Bengali with a call-to-action ("এরকম আরও ট্রেন্ডিং আপডেটের জন্য Subscribe করুন!") and 6-8 relevant hashtags including `#Shorts #BanglaFacts #Trending`.
@@ -134,6 +149,8 @@ Return STRICT JSON matching this schema:
 {{
   "title": "...",
   "title_candidates": [{{"title": "...", "score": 90}}],
+  "hook_headline": "...",
+  "pinned_comment_text": "...",
   "description": "...",
   "tags": ["...", "..."],
   "category_id": "24",
@@ -220,6 +237,8 @@ Return STRICT JSON matching this schema:
         scenes=scenes,
         topic_entity=str(data.get("topic_entity", "")).strip() or trend.title[:60],
         article_url=trend.article_url,
+        hook_headline=str(data.get("hook_headline", "")).strip()[:60],
+        pinned_comment_text=str(data.get("pinned_comment_text", "")).strip()[:280],
     )
     logger.info("Generated script '%s' with %d scenes.", script.title, len(script.scenes))
     return script

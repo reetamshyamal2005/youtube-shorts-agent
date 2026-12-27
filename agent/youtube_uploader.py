@@ -120,3 +120,57 @@ def upload_short_to_youtube(
     video_id = response["id"]
     logger.info("Uploaded successfully! https://youtube.com/shorts/%s", video_id)
     return video_id
+
+
+def post_first_comment(config: AgentConfig, video_id: str, comment_text: str) -> bool:
+    """Optionally post the first engaging A/B Bengali comment if `youtube.force-ssl` scope is granted.
+
+    Costs 50 free YouTube quota units. Gracefully skips without failing if scope isn't authorized yet.
+    """
+    text = (comment_text or "").strip()
+    if not text or not config.enable_auto_comment:
+        return False
+    try:
+        creds = _load_credentials(config, allow_interactive=False)
+        scopes = set(creds.scopes or [])
+        if "https://www.googleapis.com/auth/youtube.force-ssl" not in scopes:
+            logger.info("Auto-comment skipped (re-run setup_auth.py with youtube.force-ssl scope to enable).")
+            return False
+        youtube = build("youtube", "v3", credentials=creds)
+        youtube.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {"snippet": {"textOriginal": text[:280]}},
+                }
+            },
+        ).execute()
+        logger.info("Posted auto first comment on %s!", video_id)
+        return True
+    except Exception as exc:
+        logger.debug("Auto-comment skipped safely: %s", str(exc)[:100])
+        return False
+
+
+def upload_srt_caption(config: AgentConfig, video_id: str, srt_path: Path, language: str = "bn") -> bool:
+    """Optionally upload generated .srt subtitles via captions.insert when authorized."""
+    if not config.enable_srt_upload or not srt_path.exists():
+        return False
+    try:
+        creds = _load_credentials(config, allow_interactive=False)
+        scopes = set(creds.scopes or [])
+        if "https://www.googleapis.com/auth/youtube.force-ssl" not in scopes:
+            return False
+        youtube = build("youtube", "v3", credentials=creds)
+        media = MediaFileUpload(str(srt_path), mimetype="application/x-subrip", resumable=False)
+        youtube.captions().insert(
+            part="snippet",
+            body={"snippet": {"videoId": video_id, "language": language, "name": "Bengali", "isDraft": False}},
+            media_body=media,
+        ).execute()
+        logger.info("Uploaded Bengali .srt captions for %s!", video_id)
+        return True
+    except Exception as exc:
+        logger.debug("SRT caption upload skipped safely: %s", str(exc)[:100])
+        return False

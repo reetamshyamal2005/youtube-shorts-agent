@@ -70,8 +70,9 @@ def _write_ass_subtitles(
     config: AgentConfig,
     audios: list[SceneAudio],
     ass_path: Path,
+    hook_headline: str = "",
 ) -> Path:
-    """Create styled ASS subtitles with proper Bengali shaping via libass/HarfBuzz."""
+    """Create styled ASS subtitles in 9:16 Safe Zone (Y=300..1500) with HarfBuzz Bengali shaping."""
     font_name = _pick_font_name(config)
     header = f"""[Script Info]
 Title: YouTube Shorts Bengali Subtitles
@@ -83,12 +84,13 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{font_name},70,&H00FFFFFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,65,65,360,1
-Style: CaptionAlt,{font_name},72,&H0000EAFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,65,65,360,1
-Style: Highlight,{font_name},58,&H0000D5FF,&H0000D5FF,&H00000000,&HAA000000,-1,0,0,0,100,100,0,0,1,6,3,8,65,65,170,1
-Style: BrandHUD,{font_name},34,&H00FFE500,&H00FFFFFF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,3,6,0,7,48,48,48,1
-Style: StepHUD,{font_name},34,&H00FFFFFF,&H0000FFFF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,3,6,0,9,48,48,48,1
-Style: SubscribeCTA,{font_name},44,&H00FFFFFF,&H0000FFFF,&H000000CC,&HCC0000AA,-1,0,0,0,100,100,1,0,3,4,0,2,80,80,145,1
+Style: Caption,{font_name},68,&H00FFFFFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,80,140,470,1
+Style: CaptionAlt,{font_name},70,&H0000EAFF,&H0000FFFF,&H00000000,&HBB000000,-1,0,0,0,100,100,0,0,1,7,4,2,80,140,470,1
+Style: Highlight,{font_name},54,&H0000D5FF,&H0000D5FF,&H00000000,&HAA000000,-1,0,0,0,100,100,0,0,1,6,3,8,70,70,310,1
+Style: HookBadge,{font_name},72,&H0000EAFF,&H00FFFFFF,&H00000000,&HCC000000,-1,0,0,0,100,100,0,0,3,10,4,5,70,70,0,1
+Style: BrandHUD,{font_name},34,&H00FFE500,&H00FFFFFF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,3,6,0,7,48,48,110,1
+Style: StepHUD,{font_name},34,&H00FFFFFF,&H0000FFFF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,3,6,0,9,48,48,110,1
+Style: SubscribeCTA,{font_name},42,&H00FFFFFF,&H0000FFFF,&H000000CC,&HCC0000AA,-1,0,0,0,100,100,1,0,3,4,0,2,80,140,395,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -102,6 +104,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if total_est > 0:
         lines.append(
             f"Dialogue: 2,{_ass_timestamp(0.0)},{_ass_timestamp(total_est)},BrandHUD,,0,0,0,,Bangla Trendz"
+        )
+
+    # Golden 3-second scroll-stopping Hook Headline badge (0.0s -> 2.5s, centered inside 9:16 Safe Zone!)
+    if config.enable_hook_headline and hook_headline.strip():
+        hk_anim = r"{\pos(540,760)\fad(70,220)\fscx78\fscy78\t(0,140,\fscx108\fscy108)\t(140,240,\fscx100\fscy100)}"
+        lines.append(
+            f"Dialogue: 3,{_ass_timestamp(0.0)},{_ass_timestamp(min(2.5, total_est))},HookBadge,,0,0,0,,{hk_anim}{_escape_ass_text(hook_headline)}"
         )
 
     for s_idx, sa in enumerate(audios):
@@ -474,6 +483,7 @@ def compose_short_video(
     audios: list[SceneAudio],
     work_dir: Path,
     output_path: Path,
+    hook_headline: str = "",
 ) -> Path:
     """Combine all scene clips, burn Bengali subtitles, mix optional BGM, and save final MP4."""
     ensure_ffmpeg_available()
@@ -587,14 +597,14 @@ def compose_short_video(
     else:
         adjusted = audios
 
-    # 3. Generate Bengali ASS subtitles (karaoke active-word highlight + HarfBuzz conjuncts)
-    ass_path = _write_ass_subtitles(config, adjusted, work_dir / "subtitles.ass")
+    # 3. Generate Bengali ASS subtitles (karaoke active-word highlight + 9:16 Safe Zone + Hook badge)
+    ass_path = _write_ass_subtitles(config, adjusted, work_dir / "subtitles.ass", hook_headline=hook_headline)
     ass_filter = f"ass='{_escape_filter_path(ass_path)}'"
     if config.subtitle_font_path:
         fonts_dir = Path(config.subtitle_font_path).resolve().parent
         ass_filter += f":fontsdir='{_escape_filter_path(fonts_dir)}'"
 
-    # 4. Burn subtitles + dark bottom vignette + animated top progress bar + optional BGM
+    # 4. Burn subtitles + dark bottom vignette + animated top progress bar + pro audio mastering + SFX
     total_dur = sum(a.duration for a in adjusted)
     bgm = _pick_bgm(config.music_dir)
     progress_bar = (
@@ -603,17 +613,78 @@ def compose_short_video(
     )
     vf_chain = f"drawbox=x=0:y=ih-620:w=iw:h=620:color=black@0.38:t=fill,{progress_bar},{ass_filter}"
 
+    # Ensure free Micro-SFX clips exist if enabled
+    sfx_map: dict[str, Path] = {}
+    if config.enable_sfx:
+        try:
+            from agent.sfx_manager import ensure_sfx_assets
+
+            sfx_map = ensure_sfx_assets(config.sfx_dir)
+        except Exception as exc:
+            logger.debug("SFX skipped safely: %s", exc)
+
+    loudnorm_af = ",loudnorm=I=-14:TP=-1.5:LRA=11" if config.enable_loudnorm else ""
+
     if bgm and config.bgm_volume > 0:
-        logger.info("Mixing background music: %s (vol=%.2f)", bgm.name, config.bgm_volume)
+        logger.info(
+            "Mixing BGM: %s (vol=%.2f, ducking=%s, loudnorm=%s, sfx=%s)",
+            bgm.name,
+            config.bgm_volume,
+            config.enable_audio_ducking,
+            config.enable_loudnorm,
+            bool(sfx_map),
+        )
         wave_fc = (
             f"[0:a]showwaves=s=680x56:mode=cline:colors=0x00E5FF@0.88:rate={config.video_fps},colorkey=0x000000:0.12:0.15[wv];"
-            f"[v0][wv]overlay=x=(W-w)/2:y=H-265[v];"
+            f"[v0][wv]overlay=x=(W-w)/2:y=H-365[v];"
             if config.enable_waveform
             else ""
         )
         v_out_label = "[v0]" if config.enable_waveform else "[v]"
-        if not config.enable_waveform:
-            wave_fc = ""
+
+        # Pro BGM sidechain ducking (BGM automatically dips when narrator speaks!)
+        if config.enable_audio_ducking:
+            audio_mix = (
+                f"[0:a]asplit=2[voice_main][voice_sc];"
+                f"[1:a]volume={config.bgm_volume * 1.4:.3f},afade=t=out:st={max(0, total_dur - 1.5):.2f}:d=1.5[bgm_raw];"
+                f"[bgm_raw][voice_sc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=320[bgm_duck];"
+                f"[voice_main][bgm_duck]amix=inputs=2:duration=first:dropout_transition=2"
+            )
+        else:
+            audio_mix = (
+                f"[1:a]volume={config.bgm_volume:.3f},afade=t=out:st={max(0, total_dur - 1.5):.2f}:d=1.5[bgm];"
+                f"[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2"
+            )
+
+        extra_inputs: list[str] = []
+        sfx_chains: list[str] = []
+        sfx_labels: list[str] = []
+        in_idx = 2
+
+        if sfx_map.get("pop"):
+            extra_inputs.extend(["-i", str(sfx_map["pop"])])
+            sfx_chains.append(f"[{in_idx}:a]volume={config.sfx_volume:.2f},adelay=50|50[sfx_pop]")
+            sfx_labels.append("[sfx_pop]")
+            in_idx += 1
+
+        if sfx_map.get("whoosh") and len(adjusted) >= 2:
+            # Play a subtle whoosh right at the first scene cut transition
+            first_cut_ms = max(200, int((adjusted[0].duration - 0.12) * 1000))
+            extra_inputs.extend(["-i", str(sfx_map["whoosh"])])
+            sfx_chains.append(f"[{in_idx}:a]volume={config.sfx_volume:.2f},adelay={first_cut_ms}|{first_cut_ms}[sfx_wh]")
+            sfx_labels.append("[sfx_wh]")
+            in_idx += 1
+
+        if sfx_labels:
+            sfx_fc = ";".join(sfx_chains) + ";"
+            n_mix = 1 + len(sfx_labels)
+            audio_final = (
+                f"{audio_mix}[base_a];{sfx_fc}"
+                f"[base_a]{''.join(sfx_labels)}amix=inputs={n_mix}:duration=first:normalize=0{loudnorm_af}[a]"
+            )
+        else:
+            audio_final = f"{audio_mix}{loudnorm_af}[a]"
+
         cmd = [
             _ffmpeg_bin(),
             "-y",
@@ -623,10 +694,9 @@ def compose_short_video(
             "-1",
             "-i",
             str(bgm),
+            *extra_inputs,
             "-filter_complex",
-            f"[0:v]{vf_chain}{v_out_label};{wave_fc}"
-            f"[1:a]volume={config.bgm_volume:.3f},afade=t=out:st={max(0, total_dur - 1.5):.2f}:d=1.5[bgm];"
-            f"[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2[a]",
+            f"[0:v]{vf_chain}{v_out_label};{wave_fc}{audio_final}",
             "-map",
             "[v]",
             "-map",

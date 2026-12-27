@@ -58,6 +58,10 @@ jobs:
           VOICE_RATE: ${{ vars.VOICE_RATE || '+12%' }}
           UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'private' }}
           SUBTITLE_FONT_NAME: "Noto Sans Bengali"
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ENABLE_AUTO_COMMENT: ${{ vars.ENABLE_AUTO_COMMENT || 'false' }}
         run: |
           ARGS=""
           if [ -n "${{ github.event.inputs.topic }}" ]; then

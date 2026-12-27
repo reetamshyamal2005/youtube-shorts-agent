@@ -12,13 +12,14 @@ from pathlib import Path
 from agent.config import AgentConfig
 from agent.history import TopicHistory
 from agent.media_fetcher import fetch_scene_media
+from agent.notifier import send_alert
 from agent.qa_agent import inspect_short_before_upload
 from agent.script_writer import fact_check_script, generate_short_script
 from agent.self_healer import retry_step
 from agent.trend_analyzer import TrendCandidate, select_trending_topic
 from agent.video_composer import compose_short_video
-from agent.voice_generator import generate_scene_voiceovers
-from agent.youtube_uploader import upload_short_to_youtube
+from agent.voice_generator import export_srt_from_audios, generate_scene_voiceovers
+from agent.youtube_uploader import post_first_comment, upload_short_to_youtube, upload_srt_caption
 
 logging.basicConfig(
     level=logging.INFO,
@@ -60,6 +61,11 @@ def parse_args() -> argparse.Namespace:
         help="Generate & upload a viral Bengali Quiz / Mini-Game countdown Short instead of news.",
     )
     parser.add_argument(
+        "--short-mode",
+        action="store_true",
+        help="Target 22-28s punchy fast Short (3-4 scenes) instead of default ~50s (6 scenes).",
+    )
+    parser.add_argument(
         "--keep-tmp",
         action="store_true",
         help="Keep intermediate scene clips and audio files inside tmp/.",
@@ -99,7 +105,7 @@ def run_agent(args: argparse.Namespace) -> None:
 
     # 2. Bengali Script & SEO Metadata Generation
     logger.info("Step 2/5: Writing Bengali Shorts script & SEO metadata with Gemini...")
-    script = generate_short_script(config, trend)
+    script = generate_short_script(config, trend, short_mode=args.short_mode)
 
     # 2.5 Fact-check script against source context (safe pass on transient 503)
     fc_ok, fc_reason = fact_check_script(config, script, f"{trend.title}\n{trend.context}")
@@ -162,10 +168,19 @@ def run_agent(args: argparse.Namespace) -> None:
         if len(script.description) + len(credit_block) <= 4950:
             script.description += credit_block
 
-    # 5. Compose 9:16 YouTube Short
+    # 5. Compose 9:16 YouTube Short + export clean .srt from WordBoundary timings
     output_video = config.output_dir / f"short_{run_id}.mp4"
+    output_srt = config.output_dir / f"short_{run_id}.srt"
     logger.info("Step 5/5: Rendering 1080x1920 YouTube Short with Bengali subtitles...")
-    compose_short_video(config, medias, audios, work_dir / "render", output_video)
+    compose_short_video(
+        config,
+        medias,
+        audios,
+        work_dir / "render",
+        output_video,
+        hook_headline=script.hook_headline,
+    )
+    export_srt_from_audios(audios, output_srt, xfade_overlap=0.28 if config.enable_xfade else 0.0)
 
     # 5.5 QA Quality-Check Sub-Agent (blocks broken/silent videos from going public)
     qa_report = inspect_short_before_upload(output_video, script)
@@ -195,6 +210,9 @@ def run_agent(args: argparse.Namespace) -> None:
             attempts=2,
             base_delay=4.0,
         )
+        # Optional auto first comment & .srt captions (auto-activates when youtube.force-ssl scope exists!)
+        post_first_comment(config, video_id, script.pinned_comment_text)
+        upload_srt_caption(config, video_id, output_srt, language=config.default_language)
         history.record(
             topic=trend.title,
             title=script.title,
@@ -203,8 +221,8 @@ def run_agent(args: argparse.Namespace) -> None:
             privacy=effective_privacy,
             topic_entity=script.topic_entity,
         )
-        # Auto-cleanup uploaded video & metadata to save disk space
-        for fpath in (output_video, metadata_path):
+        # Auto-cleanup uploaded video, .srt & metadata to save disk space
+        for fpath in (output_video, output_srt, metadata_path):
             if fpath.exists():
                 try:
                     fpath.unlink()
@@ -242,7 +260,15 @@ def run_agent(args: argparse.Namespace) -> None:
 
     logger.info("Done! Title: %s", script.title)
     if video_id:
-        logger.info("Watch URL: https://youtube.com/shorts/%s", video_id)
+        watch_url = f"https://youtube.com/shorts/{video_id}"
+        logger.info("Watch URL: %s", watch_url)
+        send_alert(
+            f"✅ Bangla Trendz Uploaded!\n"
+            f"Title: {script.title}\n"
+            f"URL: {watch_url}\n"
+            f"Duration: {qa_report.duration:.1f}s | Exact media: {real_media_count}/{len(medias)}\n"
+            f"Pin comment idea: {script.pinned_comment_text or 'N/A'}"
+        )
 
 
 if __name__ == "__main__":

@@ -38,6 +38,7 @@ class AgentConfig:
     music_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "music")
     animations_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "animations")
     mascot_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "mascot")
+    sfx_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "sfx")
     history_file: Path = field(default_factory=lambda: ROOT_DIR / "data" / "history.json")
     client_secrets_file: Path = field(default_factory=lambda: ROOT_DIR / "client_secrets.json")
     token_file: Path = field(default_factory=lambda: ROOT_DIR / "token.json")
@@ -99,6 +100,30 @@ class AgentConfig:
     )
     enable_waveform: bool = field(
         default_factory=lambda: os.getenv("ENABLE_WAVEFORM", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    # High-retention viral upgrades (100% free pure FFmpeg/stdlib)
+    enable_sfx: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_SFX", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    sfx_volume: float = field(default_factory=lambda: float(os.getenv("SFX_VOLUME", "0.18")))
+    enable_audio_ducking: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_AUDIO_DUCKING", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_loudnorm: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_LOUDNORM", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_hook_headline: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_HOOK_HEADLINE", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_silence_trim: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_SILENCE_TRIM", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_srt_upload: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_SRT_UPLOAD", "true").strip().lower() in {"1", "true", "yes"}
+    )
+    # Auto-activates once user re-auths token.json with `youtube.force-ssl` scope
+    enable_auto_comment: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_AUTO_COMMENT", "false").strip().lower() in {"1", "true", "yes"}
     )
     subtitle_font_name: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_NAME", "").strip())
     subtitle_font_path: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_PATH", "").strip())

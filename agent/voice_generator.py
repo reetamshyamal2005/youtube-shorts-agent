@@ -83,11 +83,80 @@ async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> l
     return word_timings
 
 
+def _trim_silence(audio_path: Path) -> None:
+    """Trim dead silence (>0.35s) using FFmpeg silenceremove to keep Shorts snappy."""
+    ffmpeg = resolve_media_binary("ffmpeg")
+    if not ffmpeg or not audio_path.exists():
+        return
+    trimmed = audio_path.with_suffix(".trim.mp3")
+    try:
+        subprocess.run(
+            [
+                ffmpeg,
+                "-y",
+                "-i",
+                str(audio_path),
+                "-af",
+                "silenceremove=start_periods=1:start_silence=0.15:start_threshold=-45dB:"
+                "stop_periods=-1:stop_duration=0.35:stop_threshold=-45dB",
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "128k",
+                str(trimmed),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+        if trimmed.exists() and trimmed.stat().st_size > 2000:
+            trimmed.replace(audio_path)
+    except Exception:
+        trimmed.unlink(missing_ok=True)
+
+
+def _srt_timestamp(seconds: float) -> str:
+    ms_total = max(0, int(round(seconds * 1000)))
+    h = ms_total // 3_600_000
+    m = (ms_total % 3_600_000) // 60_000
+    s = (ms_total % 60_000) // 1000
+    ms = ms_total % 1000
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def export_srt_from_audios(audios: list[SceneAudio], out_path: Path, xfade_overlap: float = 0.0) -> Path:
+    """Export clean .srt subtitle file directly from edge-tts WordBoundary timings."""
+    blocks: list[str] = []
+    idx = 1
+    cursor = 0.0
+    for s_i, sa in enumerate(audios):
+        if sa.word_timings:
+            wt = sa.word_timings
+            for pos in range(0, len(wt), 4):
+                grp = wt[pos : pos + 4]
+                st = cursor + grp[0].start
+                en = cursor + max(grp[0].start + 0.25, grp[-1].end)
+                text = " ".join(w.text for w in grp)
+                blocks.append(f"{idx}\n{_srt_timestamp(st)} --> {_srt_timestamp(en)}\n{text}\n")
+                idx += 1
+        else:
+            st = cursor
+            en = cursor + max(0.5, sa.duration - 0.1)
+            blocks.append(f"{idx}\n{_srt_timestamp(st)} --> {_srt_timestamp(en)}\n{sa.narration}\n")
+            idx += 1
+        cursor += sa.duration - (xfade_overlap if s_i < len(audios) - 1 else 0.0)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(blocks), encoding="utf-8")
+    return out_path
+
+
 async def _synthesize_all(
     script: ShortScript,
     voices: list[str],
     rate: str,
     work_dir: Path,
+    trim_silence: bool = True,
 ) -> list[SceneAudio]:
     work_dir.mkdir(parents=True, exist_ok=True)
     results: list[SceneAudio] = []
@@ -96,6 +165,8 @@ async def _synthesize_all(
         voice = voices[idx % len(voices)]
         audio_path = work_dir / f"scene_{idx:02d}.mp3"
         timings = await _synthesize_one(scene.narration, voice, rate, audio_path)
+        if trim_silence:
+            _trim_silence(audio_path)
         duration = probe_duration(audio_path)
         # Small breathing pad at end of each scene for natural Shorts pacing
         results.append(
@@ -132,5 +203,6 @@ def generate_scene_voiceovers(
             voices=voices,
             rate=config.voice_rate,
             work_dir=work_dir,
+            trim_silence=config.enable_silence_trim,
         )
     )

@@ -19,10 +19,11 @@ tmp/
 *.jpg
 *.jpeg
 *.png
-# Keep only reusable free animation, music & mascot assets
+# Keep only reusable free animation, music, mascot & sfx assets
 !assets/animations/**
 !assets/music/**
 !assets/mascot/**
+!assets/sfx/**
 assets/clips/
 
 # OS
