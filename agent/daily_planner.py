@@ -43,8 +43,8 @@ EXTRA_GLOBAL_NEWS_FEEDS: list[tuple[str, str]] = [
 
 def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
     raw: list[TrendCandidate] = []
-    # 1. Live Google Trends across India, US & UK (NO Bangladesh/Pakistan!)
-    raw.extend(_fetch_google_trends(["IN", "US", "GB"], max_per_region=6))
+    # 1. Live Google Trends across major countries worldwide (strictly excluding BD & PK!)
+    raw.extend(_fetch_google_trends(["IN", "US", "GB", "JP", "KR", "DE", "FR", "AU", "CA", "BR"], max_per_region=4))
 
     headers = {"User-Agent": "Mozilla/5.0 (compatible; BanglaTrendzPlanner/1.0)"}
 
