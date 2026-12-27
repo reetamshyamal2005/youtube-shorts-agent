@@ -92,8 +92,9 @@ class AgentConfig:
     enable_xfade: bool = field(
         default_factory=lambda: os.getenv("ENABLE_XFADE", "true").strip().lower() in {"1", "true", "yes"}
     )
+    # Off by default so real photos keep crisp natural colors (no red/blue/green tint wash)
     enable_glow_overlay: bool = field(
-        default_factory=lambda: os.getenv("ENABLE_GLOW_OVERLAY", "true").strip().lower() in {"1", "true", "yes"}
+        default_factory=lambda: os.getenv("ENABLE_GLOW_OVERLAY", "false").strip().lower() in {"1", "true", "yes"}
     )
     enable_mascot: bool = field(
         default_factory=lambda: os.getenv("ENABLE_MASCOT", "true").strip().lower() in {"1", "true", "yes"}

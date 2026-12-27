@@ -340,7 +340,7 @@ def _search_wikimedia_commons(
             "generator": "search",
             "gsrsearch": f"{q} filetype:bitmap",
             "gsrnamespace": "6",  # File namespace
-            "gsrlimit": "8",
+            "gsrlimit": "20",
             "prop": "imageinfo",
             "iiprop": "url|size|mime|extmetadata",
             "iiurlwidth": "1280",
@@ -527,6 +527,11 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
         if len(w) >= 4 and w.lower() not in {"news", "latest", "india", "video", "short", "shorts", "today", "live"}
     ]
 
+    # Track EVERY approved real photo from this Short so we ALWAYS show crisp real photos (never swirling gradients!)
+    approved_real_photos: list[SceneMedia] = []
+    if hero_path is not None:
+        approved_real_photos.append(SceneMedia(index=0, path=hero_path, kind="image", query=entity or "hero"))
+
     for idx, scene in enumerate(script.scenes):
         query = scene.visual_query
         media: SceneMedia | None = None
@@ -549,15 +554,19 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
                     entity, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=entity_keywords
                 )
             )
-        # Try first word of the exact entity (e.g. "Sekiro" from "Sekiro No Defeat anime")
-        if media is None and entity and len(entity.split()) > 1:
-            short_entity = entity.split()[0]
-            if len(short_entity) >= 4:
+        # Try EVERY meaningful word of the exact entity separately (e.g. "Fortnite", then "Minecraft"!)
+        # so multi-topic news pulls UNIQUE REAL PHOTOS for EVERY single scene!
+        if media is None and entity_keywords:
+            for kw in entity_keywords:
+                if len(kw) < 4:
+                    continue
                 media = _accept(
                     _search_wikimedia_commons(
-                        short_entity, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=[short_entity.lower()]
+                        kw, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=[kw]
                     )
                 )
+                if media is not None:
+                    break
 
         # Try free Pexels / Pixabay if API keys are set
         if media is None:
@@ -565,11 +574,7 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
         if media is None:
             media = _search_pixabay(config.pixabay_api_key, entity or query, work_dir, idx)
 
-        # Reuse the exact real news hero photo (different Zoom/Pan angle!) rather than using an unrelated photo
-        if media is None and hero_path is not None and idx % 2 == 0:
-            media = SceneMedia(index=idx, path=hero_path, kind="image", query=entity or query)
-
-        # Try custom AI anime/cartoon art specifically matching this exact news scene
+        # Try custom AI art specifically matching this exact news scene
         if media is None and pollinations_ok and config.visual_style in {"cartoon", "anime", "anime_mix"}:
             cartoon_desc = scene.cartoon_prompt or f"{entity} {query}".strip()
             media = _generate_cartoon_pollinations(cartoon_desc, work_dir, idx, config.visual_style)
@@ -577,9 +582,17 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
                 # Circuit-breaker: stop hammering Pollinations for the rest of this run
                 pollinations_ok = False
 
-        # Final clean moving animation loop (NEVER a random mismatched photo!)
-        if media is None:
-            media = _pick_local_animation(config.animations_dir, idx, entity or query)
+        # Save any newly fetched unique real photo into our pool
+        if media is not None and media.kind == "image":
+            approved_real_photos.append(media)
+
+        # Multi-photo guarantee: if a scene runs short, cycle through ALREADY-VERIFIED real photos
+        # from this exact Short (different zoom/pan angles!) instead of ugly swirling color loops!
+        if media is None and approved_real_photos:
+            reused = approved_real_photos[idx % len(approved_real_photos)]
+            media = SceneMedia(index=idx, path=reused.path, kind="image", query=reused.query, credit=reused.credit)
+
+        # Final clean dark fallback only if zero real photos existed at all
         if media is None:
             media = _generate_gradient_fallback(
                 work_dir, idx, config.video_width, config.video_height, entity or query
