@@ -2,8 +2,9 @@ name: Daily Bengali YouTube Shorts Agent
 
 on:
   schedule:
-    # Off-peak minutes avoid GitHub Actions :00/:30 cron queue drops (11:47 AM IST & 6:47 PM IST)
-    - cron: "17 6 * * *"
+    # Peak India / West Bengal Shorts times (off-peak minutes avoid GitHub :00/:30 queue skips!)
+    # 03:17 UTC = 08:47 AM IST (Morning peak) | 13:17 UTC = 06:47 PM IST (Evening peak)
+    - cron: "17 3 * * *"
     - cron: "17 13 * * *"
   workflow_dispatch:
     inputs:
@@ -85,7 +86,7 @@ jobs:
         run: |
           git config user.name "youtube-shorts-agent"
           git config user.email "actions@users.noreply.github.com"
-          git add -A data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json data/strategy_config.json data/error_memory.json data/next_topic.json 2>/dev/null || git add -A data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json data/strategy_config.json
+          git add -A data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json data/strategy_config.json data/error_memory.json data/next_topic.json data/daily_queue.json 2>/dev/null || git add -A data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json data/strategy_config.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update uploaded Shorts topic history"
             git pull --rebase origin main || true

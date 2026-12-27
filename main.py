@@ -100,10 +100,13 @@ def run_agent(args: argparse.Namespace) -> None:
     work_dir = config.tmp_dir / run_id
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Trend Analysis (supports one-time scheduled topic in data/next_topic.json!)
+    # 1. Trend Analysis (Priority: --topic -> next_topic.json -> nightly daily_queue.json -> live search!)
     next_topic_file = config.data_dir / "next_topic.json"
+    daily_queue_file = config.data_dir / "daily_queue.json"
     scheduled_topic = ""
     scheduled_source = "scheduled_special"
+    scheduled_context = "User-scheduled top viral topic for today"
+
     if not args.topic.strip() and next_topic_file.exists():
         try:
             nt = json.loads(next_topic_file.read_text(encoding="utf-8"))
@@ -112,6 +115,29 @@ def run_agent(args: argparse.Namespace) -> None:
                 scheduled_source = str(nt.get("source") or "scheduled_special").strip()
                 # Clear it immediately so it only posts ONCE (never repeats!)
                 next_topic_file.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    if not args.topic.strip() and not scheduled_topic and daily_queue_file.exists():
+        try:
+            from datetime import timedelta, timezone
+
+            dq = json.loads(daily_queue_file.read_text(encoding="utf-8"))
+            now_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+            slot = "morning" if now_ist.hour < 15 else "evening"
+            slot_data = dq.get(slot) or {}
+            # Fall back to the other unposted slot if the current one was already posted
+            if slot_data.get("posted"):
+                other = "evening" if slot == "morning" else "morning"
+                if dq.get(other) and not dq[other].get("posted"):
+                    slot = other
+                    slot_data = dq[other]
+            if dq.get("date") == now_ist.strftime("%Y-%m-%d") and slot_data.get("topic") and not slot_data.get("posted"):
+                scheduled_topic = str(slot_data["topic"]).strip()
+                scheduled_source = str(slot_data.get("source") or "daily_queue").strip()
+                scheduled_context = f"Nightly TOP-2 {slot} pick: {slot_data.get('reason', '')}"
+                dq[slot]["posted"] = True
+                daily_queue_file.write_text(json.dumps(dq, ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception:
             pass
 
@@ -128,9 +154,9 @@ def run_agent(args: argparse.Namespace) -> None:
             title=scheduled_topic,
             source=scheduled_source,
             region="IN",
-            context="User-scheduled top viral topic for today",
+            context=scheduled_context,
         )
-        logger.info("Using one-time scheduled topic: %s", trend.title)
+        logger.info("Using planned TOP-2 topic (%s): %s", scheduled_source, trend.title)
     else:
         logger.info("Step 1/5: Analyzing live YouTube & Google trends...")
         trend = select_trending_topic(config, history)
