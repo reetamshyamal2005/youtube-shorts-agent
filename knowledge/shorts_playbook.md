@@ -40,3 +40,9 @@ This playbook is automatically loaded by `agent/script_writer.py` for every Shor
   - **1-Word Comment Trigger (Scene 6):** NEVER ask vague questions like "আপনার কী মত?". Ask an **easy A/B choice or 1-word answer** (e.g., "PS5 নাকি PC? কমেন্টে শুধু একটা লিখুন!" or "আপনি কোন গেম খেলেন? নামটা কমেন্টে লিখুন!").
   - **Value-Promise Subscribe (Scene 6):** Always tell them *why* to subscribe ("প্রতিদিন নতুন গেমিং ও ট্রেন্ডিং আপডেট সবার আগে পেতে Subscribe করুন!").
 - Keep all engagement calls friendly, natural, and authentic (never spammy or begging).
+
+## 7. YouTube Shorts Algorithm Optimization Signals (REAL GROWTH!)
+- **Signal 1 — Viewed vs. Swiped Away (Target >75%):** Scene 1 must start with an instant curiosity/shock contrast inside the first **1.5 seconds** (zero greetings!).
+- **Signal 2 — Average Percentage Viewed (Target >85%–100%+):** Include a **mid-video re-hook** in Scene 3 (e.g., "কিন্তু আসল চমকটা এখনো বাকি!") and make the ending loop smoothly back to Scene 1.
+- **Signal 3 — Shares & Saves:** Whenever possible, include 1 genuinely useful/surprising takeaway viewers want to send to friends or family.
+- **Signal 4 — Mobile-Readable SEO Title:** Keep the core hook inside the first **55 characters** (clear, honest, zero spam/clickbait).
