@@ -441,16 +441,81 @@ def _generate_gradient_fallback(dest_dir: Path, idx: int, width: int, height: in
     return SceneMedia(index=idx, path=dest, kind="image", query=query)
 
 
+def _verify_image_relevance(config: AgentConfig, img_path: Path, topic_desc: str) -> bool:
+    """Use Gemini Vision (free tier) to reject unrelated/wrong photos automatically.
+
+    Safely returns True if API is unavailable or key is missing so daily runs never break.
+    """
+    if not config.gemini_api_key or not img_path.exists():
+        return True
+    try:
+        from google import genai
+        from google.genai import types
+        import io
+        import json
+
+        with Image.open(img_path) as im:
+            thumb = im.convert("RGB")
+            thumb.thumbnail((512, 512))
+            buf = io.BytesIO()
+            thumb.save(buf, format="JPEG", quality=75)
+            img_bytes = buf.getvalue()
+
+        client = genai.Client(api_key=config.gemini_api_key)
+        prompt = (
+            f'Topic for a Bengali YouTube Short: "{topic_desc}".\n'
+            "Does this image clearly match this topic (NOT a wrong person, unrelated object, blank page, or tiny text logo)?\n"
+            'Return STRICT JSON ONLY: {"relevant": true, "score": 8, "reason": "short reason"}'
+        )
+        resp = client.models.generate_content(
+            model=config.gemini_model,
+            contents=[
+                prompt,
+                types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"),
+            ],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.0,
+            ),
+        )
+        data = json.loads(resp.text)
+        relevant = bool(data.get("relevant", True))
+        score = int(data.get("score", 7))
+        reason = str(data.get("reason", "")).strip()
+        if not relevant or score < 5:
+            logger.warning("Vision Judge REJECTED unrelated photo (%s, score=%d): %s", img_path.name, score, reason)
+            return False
+        logger.info("Vision Judge APPROVED photo (%s, score=%d): %s", img_path.name, score, reason)
+        return True
+    except Exception as exc:
+        logger.debug("Vision Judge skipped safely: %s", str(exc)[:80])
+        return True
+
+
 def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) -> list[SceneMedia]:
-    """Fetch EXACT topic-matched visuals: real news hero image -> anime art -> exact entity photo -> animation loop."""
+    """Fetch EXACT topic-matched visuals: Vision-verified Wikipedia/Wikimedia CC -> anime art -> animation loop."""
     work_dir.mkdir(parents=True, exist_ok=True)
     media_list: list[SceneMedia] = []
+    vision_checks = 0
+    max_vision_checks = 6
+    topic_label = f"{script.topic_entity or script.topic}"
+
+    def _accept(candidate: SceneMedia | None, allow_vision: bool = True) -> SceneMedia | None:
+        nonlocal vision_checks
+        if candidate is None or candidate.kind != "image":
+            return candidate
+        if allow_vision and vision_checks < max_vision_checks:
+            vision_checks += 1
+            if not _verify_image_relevance(config, candidate.path, topic_label):
+                candidate.path.unlink(missing_ok=True)
+                return None
+        return candidate
 
     # 1. Safer copyright default: skip news og:image unless explicitly enabled in .env
     hero_path = _fetch_article_og_image(script.article_url, work_dir) if config.allow_news_og_image else None
     entity = (script.topic_entity or "").strip()
     if hero_path is None and entity:
-        wiki_hero = _fetch_wikipedia_lead_image(entity, work_dir, 0)
+        wiki_hero = _accept(_fetch_wikipedia_lead_image(entity, work_dir, 0))
         if wiki_hero is not None:
             hero_path = wiki_hero.path
     used_wiki_urls: set[str] = set()
@@ -470,22 +535,28 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
         if idx == 0 and hero_path is not None:
             media = SceneMedia(index=idx, path=hero_path, kind="image", query=entity or query)
 
-        # Try exact scene visual search tightly scoped to the REAL topic entity + title-relevance guard
+        # Try exact scene visual search tightly scoped to the REAL topic entity + title-relevance guard + Vision Judge!
         if media is None and entity:
             scoped_query = query if entity.lower().split()[0] in query.lower() else f"{entity} {query}"
-            media = _search_wikimedia_commons(
-                scoped_query, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=entity_keywords
+            media = _accept(
+                _search_wikimedia_commons(
+                    scoped_query, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=entity_keywords
+                )
             )
         if media is None and entity:
-            media = _search_wikimedia_commons(
-                entity, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=entity_keywords
+            media = _accept(
+                _search_wikimedia_commons(
+                    entity, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=entity_keywords
+                )
             )
         # Try first word of the exact entity (e.g. "Sekiro" from "Sekiro No Defeat anime")
         if media is None and entity and len(entity.split()) > 1:
             short_entity = entity.split()[0]
             if len(short_entity) >= 4:
-                media = _search_wikimedia_commons(
-                    short_entity, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=[short_entity.lower()]
+                media = _accept(
+                    _search_wikimedia_commons(
+                        short_entity, work_dir, idx, strict=True, used_urls=used_wiki_urls, required_keywords=[short_entity.lower()]
+                    )
                 )
 
         # Try free Pexels / Pixabay if API keys are set
