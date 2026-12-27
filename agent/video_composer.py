@@ -605,6 +605,15 @@ def compose_short_video(
 
     if bgm and config.bgm_volume > 0:
         logger.info("Mixing background music: %s (vol=%.2f)", bgm.name, config.bgm_volume)
+        wave_fc = (
+            f"[0:a]showwaves=s=680x56:mode=cline:colors=0x00E5FF@0.88:rate={config.video_fps},colorkey=0x000000:0.12:0.15[wv];"
+            f"[v0][wv]overlay=x=(W-w)/2:y=H-265[v];"
+            if config.enable_waveform
+            else ""
+        )
+        v_out_label = "[v0]" if config.enable_waveform else "[v]"
+        if not config.enable_waveform:
+            wave_fc = ""
         cmd = [
             _ffmpeg_bin(),
             "-y",
@@ -615,7 +624,7 @@ def compose_short_video(
             "-i",
             str(bgm),
             "-filter_complex",
-            f"[0:v]{vf_chain}[v];"
+            f"[0:v]{vf_chain}{v_out_label};{wave_fc}"
             f"[1:a]volume={config.bgm_volume:.3f},afade=t=out:st={max(0, total_dur - 1.5):.2f}:d=1.5[bgm];"
             f"[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2[a]",
             "-map",

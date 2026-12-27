@@ -97,6 +97,9 @@ class AgentConfig:
     enable_mascot: bool = field(
         default_factory=lambda: os.getenv("ENABLE_MASCOT", "true").strip().lower() in {"1", "true", "yes"}
     )
+    enable_waveform: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_WAVEFORM", "true").strip().lower() in {"1", "true", "yes"}
+    )
     subtitle_font_name: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_NAME", "").strip())
     subtitle_font_path: str = field(default_factory=lambda: os.getenv("SUBTITLE_FONT_PATH", "").strip())
     bgm_volume: float = field(default_factory=lambda: float(os.getenv("BGM_VOLUME", "0.08")))
