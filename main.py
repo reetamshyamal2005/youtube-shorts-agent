@@ -14,6 +14,7 @@ from agent.history import TopicHistory
 from agent.media_fetcher import fetch_scene_media
 from agent.qa_agent import inspect_short_before_upload
 from agent.script_writer import fact_check_script, generate_short_script
+from agent.self_healer import retry_step
 from agent.trend_analyzer import TrendCandidate, select_trending_topic
 from agent.video_composer import compose_short_video
 from agent.voice_generator import generate_scene_voiceovers
@@ -130,14 +131,26 @@ def run_agent(args: argparse.Namespace) -> None:
         logger.info("Dry-run complete! Title: %s", script.title)
         return
 
-    # 3. Free Bengali Neural Voiceover (Multi-person Male + Female)
+    # 3. Free Bengali Neural Voiceover (Multi-person Male + Female, self-healing retry)
     voice_label = ", ".join(config.voice_names) if config.voice_names else config.voice_name
     logger.info("Step 3/5: Generating free multi-person Bengali voiceover (%s)...", voice_label)
-    audios = generate_scene_voiceovers(config, script, work_dir / "audio")
+    audios = retry_step(
+        "voiceover",
+        lambda: generate_scene_voiceovers(config, script, work_dir / "audio"),
+        config.data_dir,
+        attempts=3,
+        base_delay=2.5,
+    )
 
-    # 4. Free Vertical Stock Visuals
+    # 4. Free Vertical Stock Visuals (self-healing retry)
     logger.info("Step 4/5: Fetching copyright-safe matching visuals...")
-    medias = fetch_scene_media(config, script, work_dir / "media")
+    medias = retry_step(
+        "media_fetch",
+        lambda: fetch_scene_media(config, script, work_dir / "media"),
+        config.data_dir,
+        attempts=2,
+        base_delay=2.0,
+    )
 
     # Auto-append unique CC attribution credits from Wikimedia Commons to YouTube description
     unique_credits: list[str] = []
@@ -170,11 +183,17 @@ def run_agent(args: argparse.Namespace) -> None:
     elif not allowed_24h:
         logger.warning("Safety Lock: 24h upload cap reached (%d uploads). Skipping upload to protect channel!", count_24h)
     else:
-        video_id = upload_short_to_youtube(
-            config=config,
-            video_path=output_video,
-            script=script,
-            privacy_status=effective_privacy,
+        video_id = retry_step(
+            "youtube_upload",
+            lambda: upload_short_to_youtube(
+                config=config,
+                video_path=output_video,
+                script=script,
+                privacy_status=effective_privacy,
+            ),
+            config.data_dir,
+            attempts=2,
+            base_delay=4.0,
         )
         history.record(
             topic=trend.title,
