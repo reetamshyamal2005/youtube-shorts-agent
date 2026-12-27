@@ -279,10 +279,8 @@ def _pick_best_with_gemini(
         )
     else:
         focus_line = (
-            "3. MAX BROAD AUDIENCE (50/50 MALE + FEMALE + ALL AGES): Strongly prefer universally captivating topics — "
-            "India pride / ISRO / Space discoveries (our highest like-rate category!), mind-blowing human psychology / life facts, "
-            "amazing nature / animals / rare weather / plants, wholesome viral stories, useful tech/AI tricks, and big anime/sports/gaming moments. "
-            "Avoid narrow niche jargon that only appeals to one gender!\n"
+            "3. Pick the SINGLE BIGGEST, most viral top news story across World & India "
+            "(no gender filtering — just pure top viral interest!). STRICTLY EXCLUDE Bangladesh & Pakistan news.\n"
         )
 
     prompt = (
@@ -335,11 +333,14 @@ def select_trending_topic(config: AgentConfig, history: TopicHistory) -> TrendCa
     raw.extend(_fetch_youtube_trending(config.youtube_api_key, config.trend_regions))
     raw.extend(_fetch_google_news_categories(max_per_cat=2))
 
+    blocked_regions = ("bangladesh", "pakistan", "dhaka", "karachi", "lahore", "islamabad", "sheikh hasina", "বাংলাদেশ", "পাকিস্তান")
     # Deduplicate in-batch and against past uploads
     seen: set[str] = set()
     fresh: list[TrendCandidate] = []
     for cand in raw:
         key = cand.title.strip().lower()
+        if any(b in key for b in blocked_regions):
+            continue
         if key in seen or history.is_covered(cand.title):
             continue
         seen.add(key)

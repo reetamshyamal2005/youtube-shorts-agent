@@ -54,7 +54,7 @@ class AgentConfig:
     trend_regions: list[str] = field(
         default_factory=lambda: [
             r.strip().upper()
-            for r in os.getenv("TREND_REGIONS", "IN,BD").split(",")
+            for r in os.getenv("TREND_REGIONS", "IN").split(",")
             if r.strip()
         ]
     )

@@ -43,8 +43,8 @@ EXTRA_GLOBAL_NEWS_FEEDS: list[tuple[str, str]] = [
 
 def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
     raw: list[TrendCandidate] = []
-    # 1. Live Google Trends across India, Bangladesh, US & UK
-    raw.extend(_fetch_google_trends(["IN", "BD", "US", "GB"], max_per_region=6))
+    # 1. Live Google Trends across India, US & UK (NO Bangladesh/Pakistan!)
+    raw.extend(_fetch_google_trends(["IN", "US", "GB"], max_per_region=6))
 
     headers = {"User-Agent": "Mozilla/5.0 (compatible; BanglaTrendzPlanner/1.0)"}
 
@@ -107,10 +107,13 @@ def run_nightly_plan() -> None:
     logger.info("Nightly planner scanning ALL World + India sources for %s...", target_date)
 
     raw = _fetch_all_sources(config)
+    blocked_regions = ("bangladesh", "pakistan", "dhaka", "karachi", "lahore", "islamabad", "sheikh hasina", "মুহাম্মদ ইউনূস", "বাংলাদেশ", "পাকিস্তান")
     seen: set[str] = set()
     fresh: list[TrendCandidate] = []
     for c in raw:
         k = c.title.strip().lower()
+        if any(b in k for b in blocked_regions):
+            continue
         if k in seen or history.is_covered(c.title):
             continue
         seen.add(k)
@@ -129,11 +132,14 @@ def run_nightly_plan() -> None:
     ]
 
     prompt = (
-        "You are the Chief Viral Strategist for 'Bangla Trendz' (Bengali YouTube Shorts, India/West Bengal).\n"
-        "From these live WORLD + INDIA headlines, pick the **TOP 2 DISTINCT** best stories for tomorrow:\n"
-        "- `morning_index`: Best inspiring, positive, broad 50/50 Male+Female story (Space, ISRO, Science, Amazing Fact, Tech, Nature).\n"
-        "- `evening_index`: Best high-curiosity, shareable evening story (DIFFERENT category from morning!).\n"
-        "Rules: Avoid graphic violence, hate speech, defamation, or partisan political fights. Pick safe, fascinating, high-CTR stories.\n"
+        "You are the Chief Viral Strategist for 'Bangla Trendz' (Bengali YouTube Shorts, India / West Bengal).\n"
+        "From these live WORLD + INDIA headlines, pick the **TOP 2 BIGGEST, MOST VIRAL, DISTINCT** stories for tomorrow:\n"
+        "- `morning_index`: The #1 biggest, highest-curiosity top viral news story.\n"
+        "- `evening_index`: The #2 biggest viral news story (from a DIFFERENT category/topic than morning!).\n"
+        "Rules:\n"
+        "- NO gender filtering — just pick the strongest top news everyone will watch!\n"
+        "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
+        "- Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
         "Return STRICT JSON ONLY:\n"
         '{"morning_index": 0, "morning_reason": "...", "evening_index": 1, "evening_reason": "..."}\n\n'
         f"Candidates:\n{json.dumps(payload, ensure_ascii=False, indent=2)}"
