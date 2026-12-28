@@ -76,6 +76,11 @@ jobs:
           git add data/daily_queue.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: nightly global+india top 2 news queue"
-            git pull --rebase origin main || true
-            git push
+            for i in 1 2 3; do
+              if git push; then
+                break
+              fi
+              git pull --rebase -X theirs origin main || git rebase --abort || true
+              sleep 3
+            done
           fi

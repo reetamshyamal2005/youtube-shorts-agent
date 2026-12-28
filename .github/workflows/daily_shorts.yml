@@ -164,6 +164,11 @@ jobs:
           git add -A data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json data/strategy_config.json data/error_memory.json data/next_topic.json data/daily_queue.json 2>/dev/null || git add -A data/history.json data/run_log.jsonl data/learnings.json data/agent_brain.json data/strategy_config.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update uploaded Shorts topic history"
-            git pull --rebase origin main || true
-            git push
+            for i in 1 2 3; do
+              if git push; then
+                break
+              fi
+              git pull --rebase -X theirs origin main || git rebase --abort || true
+              sleep 3
+            done
           fi
