@@ -1,44 +1,41 @@
 {
   "date": "2026-12-29",
-  "generated_at_ist": "2026-12-29T02:01:48.621088+05:30",
-  "candidates_scanned": 71,
+  "generated_at_ist": "2026-12-29T02:23:26.865281+05:30",
+  "candidates_scanned": 87,
   "morning": {
-    "topic": "29 wins, 439 sixes, World Cup glory! Ishan Kishan, Vaibhav Sooryavanshi headline India's historic T20I ye - The Times of India",
+    "topic": "V Pranav Creates History, Becomes World Rapid Chess Champion; Beats Praggnanandhaa - NDTV Profit",
     "source": "news_sports",
     "region": "IN",
-    "reason": "Cricket and sports records have massive mass appeal in India and West Bengal. A major celebratory retrospective on India's T20I achievements featuring explosive batting stats guarantees high engagement and national pride.",
-    "research_facts": "['India achieved a historic T20I year with 29 wins in total.', 'Indian batters smashed a massive 439 sixes throughout the matches.', \"Ishan Kishan and young prodigy Vaibhav Sooryavanshi headlined India's spectacular T20I achievements.\"]",
+    "reason": "V Pranav winning the World Rapid Chess Championship by beating Praggnanandhaa is a massive historic sports achievement for India that will generate high national pride and strong engagement on YouTube Shorts.",
+    "research_facts": "['V Pranav has made history by winning the World Rapid Chess Championship, defeating fellow Indian prodigy R. Praggnanandhaa.', 'The tournament victory in Istanbul also saw Pranav edge past chess legend Magnus Carlsen to claim the prestigious title.', \"Twenty-year-old V Pranav becomes India's second-ever FIDE Rapid World Champion through this remarkable triumph.\"]",
     "related_headlines": [
-      "India vs Zimbabwe 2027: IND vs ZIM ODI Series, Squads, Live Scores & News - The Times of India",
-      "India vs Ireland T20 Series 2026: Schedule, Squads & Results - The Times of India",
-      "IND vs AUS 2024-25: Border Gavaskar Trophy News, Streaming, Venue and Teams Squad - The Times of India"
+      "V Pranav Creates History, Becomes World Rapid Chess Champion; Beats Praggnanandhaa - NDTV Profit",
+      "V Pranav, 20, Beats Praggnanandhaa To Win World Rapid Chess Title, Edges Magnus Carlsen - Rediff.com",
+      "Meet Pranav Venkatesh - India's second-ever FIDE Rapid World Champion - ESPN India",
+      "Miracle of Istanbul: 45th seed Pranav beats Pragg, ends Magnus Carlsen’s reign to become World Rapid Champion - The Indian Express"
     ],
     "visual_keywords": [
-      "Ishan Kishan batting",
-      "Vaibhav Sooryavanshi cricket",
-      "India T20 cricket celebration"
+      "V Pranav chess champion",
+      "Praggnanandhaa chess tournament"
     ],
-    "researched_at_ist": "2026-12-29T02:02:02.628607+05:30",
+    "researched_at_ist": "2026-12-29T02:23:37.248041+05:30",
     "posted": false
   },
   "evening": {
-    "topic": "Vivo Y32 5G With 8,000mAh Battery, 120Hz Display Launched In India: Check Price And Specs - NDTV Profit",
-    "source": "news_tech_ai",
+    "topic": "My Hero Academia organizers face backlash after AI-edited official artwork sparks fan outrage and forces - The Times of India",
+    "source": "news_anime",
     "region": "IN",
-    "reason": "Tech and smartphone launches always attract immense curiosity among young Indian viewers on YouTube Shorts. The launch of a new budget-friendly 5G device with a massive battery provides great visual gadget content for the evening slot.",
-    "research_facts": "['Vivo has launched the new Vivo Y32 5G smartphone in the Indian market.', 'The device comes packed with a massive 8,000mAh battery and a 120Hz display.', 'Key highlights include a 50MP camera and IP68 plus IP69 rated design.', 'The smartphone is priced in India starting at ₹28,999.']",
+    "reason": "The fan outrage over My Hero Academia using AI-edited official artwork is a huge global pop-culture and anime trend with high curiosity value for young audiences and creators.",
+    "research_facts": "My Hero Academia organizers faced major fan backlash after using AI-edited official artwork. The incident sparked intense outrage among the anime community. The widespread fan anger ultimately forced organizers to address the controversy.",
     "related_headlines": [
-      "Vivo Y32 5G With 8,000mAh Battery, 120Hz Display Launched In India: Check Price And Specs - NDTV Profit",
-      "Vivo Y32 5G launched in India with 8,000mAh battery, 120Hz display: Check price and specifications - Livemint",
-      "vivo Y32 5G launched in India at ₹28,999 with 8000mAh battery and IP68 + IP69 rated design - MobiGyaan",
-      "Vivo Y32 5G launched in India with 8,000mAh battery, 50MP camera, 120Hz display and more - Zee Business"
+      "My Hero Academia organizers face backlash after AI-edited official artwork sparks fan outrage and forces - The Times of India"
     ],
     "visual_keywords": [
-      "Vivo Y32 5G smartphone",
-      "mobile phone battery display",
-      "Vivo tech launch India"
+      "My Hero Academia anime artwork",
+      "AI art controversy protest",
+      "manga fan outrage"
     ],
-    "researched_at_ist": "2026-12-29T02:02:04.592330+05:30",
+    "researched_at_ist": "2026-12-29T02:23:39.868229+05:30",
     "posted": false
   }
 }
