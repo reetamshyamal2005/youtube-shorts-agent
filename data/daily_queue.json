@@ -1,19 +1,45 @@
 {
   "date": "2026-12-28",
-  "generated_at_ist": "2026-12-27T23:49:28.567211+05:30",
-  "candidates_scanned": 78,
+  "generated_at_ist": "2026-12-28T19:56:57.318580+05:30",
+  "candidates_scanned": 88,
   "morning": {
-    "topic": "Indian researchers discover new bacterium in Maharashtra’s Lonar Lake with potential for space science - The Tribune",
-    "source": "science_top",
-    "region": "IN",
-    "reason": "Indian researchers discovering a new bacterium in Lonar Lake with potential for space science is an inspiring, positive, and locally relevant science story that appeals broadly to both male and female viewers in West Bengal.",
-    "posted": true
-  },
-  "evening": {
     "topic": "Stanford scientists discover the human brain may actually be two separate organs - Science Daily",
     "source": "news_psychology_facts",
     "region": "IN",
-    "reason": "Stanford scientists discovering that the human brain may actually be two separate organs is a mind-blowing, high-curiosity fact that drives massive engagement and shareability for evening shorts.",
+    "reason": "Stanford scientists discovering the human brain may be two separate organs is a massive psychological and scientific curiosity that will trigger high viewer engagement and retention on YouTube Shorts.",
+    "research_facts": "Stanford scientists discovered that the human brain may actually function as two separate organs fused together. Research indicates the human brain arose from two distinct ancient nervous systems that got squished together over time. This new finding provides groundbreaking insight into how the human brain develops and challenges traditional views of neurology.",
+    "related_headlines": [
+      "Stanford scientists discover the human brain may actually be two separate organs - Science Daily",
+      "Human brain arose from two ancient nervous systems, Stanford Medicine-led research finds - Stanford Medicine",
+      "Scientists Say the Human Brain Might Be Made of Two Distinct Nervous Systems That Got Squished Together - Smithsonian Magazine",
+      "Stanford Scientists Find That the Human Brain Is Actually Two Separate Organs - Futurism"
+    ],
+    "visual_keywords": [
+      "Stanford brain research split organs",
+      "ancient nervous systems human brain",
+      "two separate human brains science"
+    ],
+    "researched_at_ist": "2026-12-28T19:57:14.736667+05:30",
+    "posted": false
+  },
+  "evening": {
+    "topic": "Motor Vehicles Amendment Bill 2026: What could change for drivers and vehicle owners - The Times of India",
+    "source": "india_top",
+    "region": "IN",
+    "reason": "The Motor Vehicles Amendment Bill 2026 directly impacts drivers and vehicle owners across India, making it a high-utility, relatable topic that drives strong local viewership and comments.",
+    "research_facts": "['The Motor Vehicles Amendment Bill 2026 proposes tougher traffic rules, licence points for repeat violations, and warnings for speeding up to 20 percent over the limit.', 'Vehicle owners moving to a different state will not need to pay road tax for 5 years under the proposed updates.', 'Vehicle registration plates are compulsory for motor vehicles used on public roads, a system that has existed since 1904.']",
+    "related_headlines": [
+      "Motor Vehicles Amendment Bill 2026: What could change for drivers and vehicle owners - The Times of India",
+      "Motor Vehicles Bill Proposes Warnings for Speeding Up to 20% Over Limit, Licence Points for Repeat Violations - The Policy Edge",
+      "Motor Vehicles Amendment Bill 2026: From licence points to speeding fines, key changes explained - CNBC TV18",
+      "Driving Licence at Risk! Gadkari's New Bill Proposes Tougher Traffic Rules - Dynamite News"
+    ],
+    "visual_keywords": [
+      "Indian traffic police checking license",
+      "Car speeding on Indian highway",
+      "New number plate vehicle registration"
+    ],
+    "researched_at_ist": "2026-12-28T19:57:18.462938+05:30",
     "posted": false
   }
 }
