@@ -201,14 +201,27 @@ def _fetch_google_news_categories(
     headers = {"User-Agent": "Mozilla/5.0 (compatible; YouTubeShortsAgent/1.0)"}
 
     for category, query in (queries or NEWS_CATEGORY_QUERIES):
-        encoded = urllib.parse.quote(query)
+        encoded = urllib.parse.quote(f"{query} when:2d")
         url = f"https://news.google.com/rss/search?q={encoded}&hl=en-IN&gl=IN&ceid=IN:en"
         try:
             resp = requests.get(url, headers=headers, timeout=10)
             if resp.status_code != 200:
                 continue
             feed = feedparser.parse(resp.text)
-            for entry in feed.entries[:max_per_cat]:
+            added = 0
+            for entry in feed.entries[: max(max_per_cat * 3, 6)]:
+                if added >= max_per_cat:
+                    break
+                pub = entry.get("published_parsed") or entry.get("updated_parsed")
+                if pub:
+                    try:
+                        from datetime import datetime, timezone
+
+                        pub_dt = datetime(*pub[:6], tzinfo=timezone.utc)
+                        if (datetime.now(timezone.utc) - pub_dt).total_seconds() / 3600.0 > 48.0:
+                            continue
+                    except Exception:
+                        pass
                 title = (entry.get("title") or "").strip()
                 if not title:
                     continue
@@ -218,11 +231,12 @@ def _fetch_google_news_categories(
                         title=title[:140],
                         source=f"news_{category}",
                         region="IN",
-                        context=f"[{category}] Latest Google News headline",
+                        context=f"[{category}] Latest Google News headline (last 48h)",
                         traffic="breaking",
                         article_url=article_url,
                     )
                 )
+                added += 1
         except Exception as exc:
             logger.debug("Google News fetch skipped for %s: %s", category, exc)
 
