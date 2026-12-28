@@ -118,6 +118,7 @@ def run_agent(args: argparse.Namespace) -> None:
         except Exception:
             pass
 
+    used_queue_slot: str | None = None
     if not args.topic.strip() and not scheduled_topic and daily_queue_file.exists():
         try:
             from datetime import timedelta, timezone
@@ -135,16 +136,15 @@ def run_agent(args: argparse.Namespace) -> None:
             if dq.get("date") == now_ist.strftime("%Y-%m-%d") and slot_data.get("topic") and not slot_data.get("posted"):
                 scheduled_topic = str(slot_data["topic"]).strip()
                 scheduled_source = str(slot_data.get("source") or "daily_queue").strip()
+                research_facts = str(slot_data.get("research_facts") or "").strip()
+                extra_kws = slot_data.get("visual_keywords") or []
                 ctx_parts = [f"Nightly TOP-2 {slot} pick: {slot_data.get('reason', '')}"]
-                if slot_data.get("research_brief"):
-                    ctx_parts.append(f"Verified research brief: {slot_data['research_brief']}")
-                if slot_data.get("related_headlines"):
-                    ctx_parts.append("Related headlines: " + " | ".join(slot_data["related_headlines"][:4]))
-                if slot_data.get("photo_queries"):
-                    ctx_parts.append("Suggested accurate visual queries: " + ", ".join(slot_data["photo_queries"][:4]))
+                if research_facts:
+                    ctx_parts.append(f"Pre-researched verified facts:\n{research_facts}")
+                if extra_kws:
+                    ctx_parts.append(f"Suggested photo keywords: {', '.join(str(k) for k in extra_kws[:4])}")
                 scheduled_context = "\n".join(ctx_parts)
-                dq[slot]["posted"] = True
-                daily_queue_file.write_text(json.dumps(dq, ensure_ascii=False, indent=2), encoding="utf-8")
+                used_queue_slot = slot
         except Exception:
             pass
 
@@ -244,7 +244,6 @@ def run_agent(args: argparse.Namespace) -> None:
         work_dir / "render",
         output_video,
         hook_headline=script.hook_headline,
-        topic=script.topic,
     )
     export_srt_from_audios(audios, output_srt, xfade_overlap=0.28 if config.enable_xfade else 0.0)
 
@@ -287,6 +286,23 @@ def run_agent(args: argparse.Namespace) -> None:
             privacy=effective_privacy,
             topic_entity=script.topic_entity,
         )
+        # Mark daily_queue slot as posted ONLY after real upload succeeds;
+        # once BOTH daily slots are posted, wipe daily_queue.json so tonight's 12AM IST planner starts fresh!
+        if used_queue_slot and daily_queue_file.exists():
+            try:
+                dq = json.loads(daily_queue_file.read_text(encoding="utf-8"))
+                if used_queue_slot in dq and isinstance(dq[used_queue_slot], dict):
+                    dq[used_queue_slot]["posted"] = True
+                morning_done = bool((dq.get("morning") or {}).get("posted"))
+                evening_done = bool((dq.get("evening") or {}).get("posted"))
+                if morning_done and evening_done:
+                    daily_queue_file.unlink(missing_ok=True)
+                    logger.info("Both daily posts completed! Cleared daily_queue.json for tonight's fresh 12AM IST research cycle.")
+                else:
+                    daily_queue_file.write_text(json.dumps(dq, ensure_ascii=False, indent=2), encoding="utf-8")
+                    logger.info("Marked daily_queue slot '%s' as posted.", used_queue_slot)
+            except Exception as exc:
+                logger.warning("Could not update daily_queue.json: %s", exc)
         # Auto-cleanup uploaded video, .srt & metadata to save disk space
         for fpath in (output_video, output_srt, metadata_path):
             if fpath.exists():
