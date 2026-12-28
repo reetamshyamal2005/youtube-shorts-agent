@@ -2,12 +2,18 @@ name: Nightly 12AM IST Global + India Viral News Planner
 
 on:
   schedule:
-    # Off-peak 18:19 UTC = 11:49 PM IST (prepares TOP 2 news queue for tomorrow morning & evening!)
+    # Off-peak retries around 12:00 AM IST (18:19 UTC = 11:49 PM IST, 18:47 UTC = 12:17 AM IST)
+    # Smart guard below ensures MAX 1 fresh TOP 2 queue + email per upcoming day!
     - cron: "19 18 * * *"
+    - cron: "47 18 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: nightly-planner
+  cancel-in-progress: false
 
 jobs:
   plan-top-2:
@@ -18,16 +24,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Skip if tonight's TOP 2 queue already exists
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          from datetime import datetime, timedelta, timezone
+
+          IST = timezone(timedelta(hours=5, minutes=30))
+          target_date = (datetime.now(IST) + timedelta(hours=2)).strftime("%Y-%m-%d")
+          q_path = pathlib.Path("data/daily_queue.json")
+          if q_path.exists():
+              try:
+                  q = json.loads(q_path.read_text(encoding="utf-8"))
+                  if q.get("date") == target_date and q.get("morning") and q.get("evening"):
+                      print(f"Queue for {target_date} already generated -> skipping duplicate retry.")
+                      with open(os.environ["GITHUB_ENV"], "a") as f:
+                          f.write("SKIP_PLAN=true\n")
+              except Exception as exc:
+                  print(f"Queue check warning: {exc}")
+          PY
+
       - name: Set up Python 3.12
+        if: env.SKIP_PLAN != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
 
       - name: Install dependencies
+        if: env.SKIP_PLAN != 'true'
         run: pip install -r requirements.txt
 
       - name: Scan ALL World + India sources and pick TOP 2
+        if: env.SKIP_PLAN != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -37,6 +67,7 @@ jobs:
         run: python -m agent.daily_planner
 
       - name: Commit daily TOP 2 queue
+        if: env.SKIP_PLAN != 'true'
         run: |
           git config user.name "youtube-shorts-agent"
           git config user.email "actions@users.noreply.github.com"
