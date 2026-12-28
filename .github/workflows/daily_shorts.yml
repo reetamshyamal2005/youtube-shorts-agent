@@ -10,11 +10,13 @@ on:
     - cron: "53 3 * * *"
     - cron: "41 4 * * *"
     - cron: "39 5 * * *"
-    # Evening retries (IST): ~06:11, ~06:53, ~07:41, ~08:23 PM
+    # Evening retries (IST): ~06:11, ~06:53, ~07:41, ~08:23, ~08:59, ~09:43 PM
     - cron: "41 12 * * *"
     - cron: "23 13 * * *"
     - cron: "11 14 * * *"
     - cron: "53 14 * * *"
+    - cron: "29 15 * * *"
+    - cron: "13 16 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -131,6 +133,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
           ENABLE_AUTO_COMMENT: ${{ vars.ENABLE_AUTO_COMMENT || 'false' }}
         run: |
           ARGS=""

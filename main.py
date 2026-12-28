@@ -12,7 +12,7 @@ from pathlib import Path
 from agent.config import AgentConfig
 from agent.history import TopicHistory
 from agent.media_fetcher import fetch_scene_media
-from agent.notifier import send_alert
+from agent.notifier import send_alert, send_email_alert
 from agent.qa_agent import inspect_short_before_upload
 from agent.script_writer import fact_check_script, generate_short_script
 from agent.self_healer import retry_step
@@ -117,6 +117,29 @@ def run_agent(args: argparse.Namespace) -> None:
                 next_topic_file.unlink(missing_ok=True)
         except Exception:
             pass
+
+    # Self-healing queue check: if tonight's 12AM IST planner was skipped by GitHub cron,
+    # run it automatically right now so today still gets TOP-2 pre-researched stories + email!
+    if not args.topic.strip() and not scheduled_topic and not args.skip_upload:
+        from datetime import timedelta, timezone
+
+        _today_ist = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+        _needs_plan = True
+        if daily_queue_file.exists():
+            try:
+                _dq_check = json.loads(daily_queue_file.read_text(encoding="utf-8"))
+                if _dq_check.get("date") == _today_ist and (_dq_check.get("morning") or _dq_check.get("evening")):
+                    _needs_plan = False
+            except Exception:
+                _needs_plan = True
+        if _needs_plan:
+            try:
+                logger.info("daily_queue.json missing/stale for %s — auto-running nightly planner (self-heal)...", _today_ist)
+                from agent.daily_planner import run_nightly_plan
+
+                run_nightly_plan()
+            except Exception as exc:
+                logger.warning("Auto-planner self-heal skipped: %s", str(exc)[:120])
 
     used_queue_slot: str | None = None
     if not args.topic.strip() and not scheduled_topic and daily_queue_file.exists():
@@ -344,14 +367,22 @@ def run_agent(args: argparse.Namespace) -> None:
     if video_id:
         watch_url = f"https://youtube.com/shorts/{video_id}"
         logger.info("Watch URL: %s", watch_url)
-        send_alert(
+        summary_msg = (
             f"✅ Bangla Trendz Uploaded!\n"
             f"Title: {script.title}\n"
             f"URL: {watch_url}\n"
             f"Duration: {qa_report.duration:.1f}s | Exact media: {real_media_count}/{len(medias)}\n"
             f"Pin comment idea: {script.pinned_comment_text or 'N/A'}"
         )
+        send_alert(summary_msg)
+        send_email_alert(f"[Bangla Trendz] Posted: {script.title[:65]}", summary_msg)
 
 
 if __name__ == "__main__":
-    run_agent(parse_args())
+    try:
+        run_agent(parse_args())
+    except Exception as exc:
+        err_msg = f"❌ Bangla Trendz Error: {type(exc).__name__}: {str(exc)[:400]}"
+        send_alert(err_msg)
+        send_email_alert("[Bangla Trendz] Agent Error Alert", err_msg)
+        raise
