@@ -97,7 +97,7 @@ class AgentConfig:
         default_factory=lambda: os.getenv("ENABLE_GLOW_OVERLAY", "false").strip().lower() in {"1", "true", "yes"}
     )
     enable_mascot: bool = field(
-        default_factory=lambda: os.getenv("ENABLE_MASCOT", "true").strip().lower() in {"1", "true", "yes"}
+        default_factory=lambda: os.getenv("ENABLE_MASCOT", "false").strip().lower() in {"1", "true", "yes"}
     )
     enable_waveform: bool = field(
         default_factory=lambda: os.getenv("ENABLE_WAVEFORM", "true").strip().lower() in {"1", "true", "yes"}
