@@ -22,6 +22,7 @@ from google.genai import types
 
 from agent.config import AgentConfig
 from agent.history import TopicHistory
+from agent.notifier import send_email_alert
 from agent.trend_analyzer import NEWS_CATEGORY_QUERIES, TrendCandidate, _fetch_google_trends
 
 logging.basicConfig(
@@ -314,6 +315,30 @@ def run_nightly_plan() -> None:
     logger.info("Saved researched TOP 2 queue to %s:", q_path.name)
     logger.info("  MORNING: %s (%s)", queue["morning"]["topic"], queue["morning"]["source"])
     logger.info("  EVENING: %s (%s)", queue["evening"]["topic"], queue["evening"]["source"])
+
+    # Optional 100% free Gmail SMTP summary (activates once SMTP_USER + SMTP_PASS secrets are set)
+    m = queue["morning"]
+    e = queue["evening"]
+    email_subject = f"[Bangla Trendz] {target_date} TOP 2 Shorts Plan (Morning + Evening)"
+    email_body = (
+        f"নমস্কার! আগামী {target_date}-এর জন্য এজেন্টের সিলেক্ট করা TOP 2 নিউজ:\n"
+        f"(মোট স্ক্যান করা হয়েছে: {len(raw)}টি খবর | বাংলাদেশ ও পাকিস্তান বাদ)\n\n"
+        f"🌅 ১) সকালের পোস্ট (~08:47 AM IST)\n"
+        f"Title: {m['topic']}\n"
+        f"Source: {m['source']} | Region: {m['region']}\n"
+        f"Description / Why Viral: {m['reason']}\n"
+        f"Research Facts:\n{m.get('research_facts', 'N/A')}\n"
+        f"Photo Keywords: {', '.join(m.get('visual_keywords') or []) or 'Auto'}\n\n"
+        f"🌆 ২) সন্ধ্যার পোস্ট (~06:47 PM IST)\n"
+        f"Title: {e['topic']}\n"
+        f"Source: {e['source']} | Region: {e['region']}\n"
+        f"Description / Why Viral: {e['reason']}\n"
+        f"Research Facts:\n{e.get('research_facts', 'N/A')}\n"
+        f"Photo Keywords: {', '.join(e.get('visual_keywords') or []) or 'Auto'}\n\n"
+        f"পোস্ট দুটো হয়ে গেলে কিউ ফাইল অটোমেটিক মুছে পরের রাতের নতুন রিসার্চ শুরু হবে।\n"
+        f"— Bangla Trendz Super Agent"
+    )
+    send_email_alert(email_subject, email_body)
 
 
 if __name__ == "__main__":
