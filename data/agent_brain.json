@@ -1,8 +1,8 @@
 {
   "agent_name": "Bangla Trendz Super Agent",
   "brain_version": "1.0-safe-free",
-  "evolution_count": 10,
-  "last_learned_utc": "2026-12-28T05:51:10.895739+00:00",
+  "evolution_count": 11,
+  "last_learned_utc": "2026-12-28T15:49:18.852147+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -12,22 +12,31 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 1678,
-    "likes": 17,
+    "views": 2850,
+    "likes": 19,
     "comments": 0
   },
   "category_performance_avg": {
+    "scheduled_special": 1197.0,
     "manual_override": 417.0,
-    "news_gaming": 263.4,
+    "news_gaming": 264.4,
     "google_trends": 192.0,
     "news_nature": 7.0
   },
   "top_winning_shorts": [
     {
+      "video_id": "qEYI1i6Y7l0",
+      "source": "scheduled_special",
+      "title": "মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Shorts",
+      "views": 1167,
+      "likes": 2,
+      "comments": 0
+    },
+    {
       "video_id": "G8hhynOqykw",
       "source": "news_gaming",
       "title": "GTA VI-র এই গোপন সেটিংস জানলে চমকে যাবেন! #Shorts",
-      "views": 453,
+      "views": 455,
       "likes": 3,
       "comments": 0
     },
@@ -43,7 +52,7 @@
       "video_id": "o_gE1GQfNqE",
       "source": "news_gaming",
       "title": "প্লেস্টেশন ভেঙে দিল গিনেস ওয়ার্ল্ড রেকর্ড! #Shorts",
-      "views": 368,
+      "views": 369,
       "likes": 0,
       "comments": 0
     },
@@ -52,14 +61,6 @@
       "source": "news_gaming",
       "title": "সুইচ ২ গড়ল রেকর্ড, ধূলিস্যাৎ প্লেস্টেশন! অবাক কাণ্ড #Shorts",
       "views": 275,
-      "likes": 1,
-      "comments": 0
-    },
-    {
-      "video_id": "4cDi2l0DEt8",
-      "source": "google_trends",
-      "title": "IND vs SL ম্যাচে অক্ষর প্যাটেলের ম্যাজিক! কেন এত চর্চা? #Shorts",
-      "views": 177,
       "likes": 1,
       "comments": 0
     }
