@@ -208,7 +208,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def _pick_character_host(characters_dir: Path, topic: str = "", narration: str = "") -> Path | None:
-    """Pick a topic-matched 2D cartoon HUMAN host character (space, science, tech, news)."""
+    """Pick a topic-matched 2D cartoon HUMAN host character (up to 8 topic modes)."""
     if not characters_dir.exists():
         return None
     available = {p.stem.lower(): p for p in characters_dir.iterdir() if p.suffix.lower() == ".png"}
@@ -216,15 +216,18 @@ def _pick_character_host(characters_dir: Path, topic: str = "", narration: str =
         return None
 
     text = f"{topic} {narration}".lower()
-    if any(k in text for k in ("space", "isro", "nasa", "iss", "astronaut", "moon", "mars", "rocket", "orbit", "মহাকাশ", "ইসরো", "নাসা", "নভোচারী", "রকেট", "গগনযান")):
-        if "space" in available:
-            return available["space"]
-    if any(k in text for k in ("science", "scientist", "brain", "research", "study", "dna", "biology", "physics", "bacteria", "nature", "animal", "health", "বিজ্ঞান", "বিজ্ঞানী", "মস্তিষ্ক", "গবেষণা", "আবিষ্কার")):
-        if "science" in available:
-            return available["science"]
-    if any(k in text for k in ("tech", "ai", "robot", "apple", "google", "iphone", "game", "gaming", "ps5", "xbox", "switch", "software", "chip", "টেক", "গেম", "রোবট", "স্মার্টফোন")):
-        if "tech" in available:
-            return available["tech"]
+    mode_keywords: list[tuple[str, tuple[str, ...]]] = [
+        ("space", ("space", "isro", "nasa", "iss", "astronaut", "moon", "mars", "rocket", "orbit", "galaxy", "chandrayaan", "gaganyaan", "মহাকাশ", "ইসরো", "নাসা", "নভোচারী", "রকেট", "গগনযান", "চন্দ্রযান")),
+        ("science", ("science", "scientist", "brain", "research", "study", "dna", "biology", "physics", "bacteria", "health", "medicine", "doctor", "psychology", "বিজ্ঞান", "বিজ্ঞানী", "মস্তিষ্ক", "গবেষণা", "আবিষ্কার", "স্বাস্থ্য")),
+        ("tech", ("tech", "ai", "robot", "apple", "google", "iphone", "game", "gaming", "ps5", "xbox", "switch", "fortnite", "minecraft", "gta", "software", "chip", "টেক", "গেম", "রোবট", "স্মার্টফোন")),
+        ("sports", ("cricket", "football", "ipl", "fifa", "olympic", "virat", "rohit", "messi", "ronaldo", "match", "world cup", "stadium", "player", "sport", "ক্রিকেট", "ফুটবল", "খেলা", "ম্যাচ", "বিশ্বকাপ", "চ্যাম্পিয়ন")),
+        ("nature", ("nature", "animal", "wildlife", "ocean", "sea", "forest", "cyclone", "weather", "rain", "earthquake", "volcano", "plant", "river", "bird", "catfish", "shark", "প্রকৃতি", "প্রাণী", "সমুদ্র", "ঘূর্ণিঝড়", "বৃষ্টি", "আবহাওয়া", "জঙ্গল")),
+        ("history", ("history", "ancient", "temple", "heritage", "myth", "empire", "king", "archaeology", "pyramid", "museum", "culture", "festival", "anime", "movie", "cinema", "ইতিহাস", "প্রাচীন", "মন্দির", "ঐতিহ্য", "রহস্য", "রাজা", "সিনেমা")),
+        ("finance", ("gold", "silver", "stock", "market", "sensex", "nifty", "economy", "bank", "money", "rupee", "price", "sebi", "tax", "business", "investment", "সোনা", "টাকা", "বাজার", "ব্যাংক", "অর্থনীতি", "শেয়ার", "দাম")),
+    ]
+    for mode, keywords in mode_keywords:
+        if mode in available and any(k in text for k in keywords):
+            return available[mode]
     if "news" in available:
         return available["news"]
     return sorted(available.values())[0]
