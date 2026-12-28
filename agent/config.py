@@ -38,6 +38,7 @@ class AgentConfig:
     music_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "music")
     animations_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "animations")
     mascot_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "mascot")
+    characters_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "characters")
     sfx_dir: Path = field(default_factory=lambda: ROOT_DIR / "assets" / "sfx")
     history_file: Path = field(default_factory=lambda: ROOT_DIR / "data" / "history.json")
     client_secrets_file: Path = field(default_factory=lambda: ROOT_DIR / "client_secrets.json")
@@ -98,6 +99,9 @@ class AgentConfig:
     )
     enable_mascot: bool = field(
         default_factory=lambda: os.getenv("ENABLE_MASCOT", "false").strip().lower() in {"1", "true", "yes"}
+    )
+    enable_character_host: bool = field(
+        default_factory=lambda: os.getenv("ENABLE_CHARACTER_HOST", "true").strip().lower() in {"1", "true", "yes"}
     )
     enable_waveform: bool = field(
         default_factory=lambda: os.getenv("ENABLE_WAVEFORM", "true").strip().lower() in {"1", "true", "yes"}

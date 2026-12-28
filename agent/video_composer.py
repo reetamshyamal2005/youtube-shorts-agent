@@ -207,50 +207,32 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return ass_path
 
 
+def _pick_character_host(characters_dir: Path, topic: str = "", narration: str = "") -> Path | None:
+    """Pick a topic-matched 2D cartoon HUMAN host character (space, science, tech, news)."""
+    if not characters_dir.exists():
+        return None
+    available = {p.stem.lower(): p for p in characters_dir.iterdir() if p.suffix.lower() == ".png"}
+    if not available:
+        return None
+
+    text = f"{topic} {narration}".lower()
+    if any(k in text for k in ("space", "isro", "nasa", "iss", "astronaut", "moon", "mars", "rocket", "orbit", "মহাকাশ", "ইসরো", "নাসা", "নভোচারী", "রকেট", "গগনযান")):
+        if "space" in available:
+            return available["space"]
+    if any(k in text for k in ("science", "scientist", "brain", "research", "study", "dna", "biology", "physics", "bacteria", "nature", "animal", "health", "বিজ্ঞান", "বিজ্ঞানী", "মস্তিষ্ক", "গবেষণা", "আবিষ্কার")):
+        if "science" in available:
+            return available["science"]
+    if any(k in text for k in ("tech", "ai", "robot", "apple", "google", "iphone", "game", "gaming", "ps5", "xbox", "switch", "software", "chip", "টেক", "গেম", "রোবট", "স্মার্টফোন")):
+        if "tech" in available:
+            return available["tech"]
+    if "news" in available:
+        return available["news"]
+    return sorted(available.values())[0]
+
+
 def _pick_mascot(mascot_dir: Path, idx: int, narration: str = "") -> Path | None:
-    """Pick the mascot pose (up to 10 expressive moods) matching what this scene is saying."""
-    if not mascot_dir.exists():
-        return None
-    poses = {p.name: p for p in mascot_dir.iterdir() if p.suffix.lower() == ".png"}
-    if not poses:
-        return None
-
-    text = narration or ""
-
-    def _use(name: str) -> Path | None:
-        return poses.get(name)
-
-    # Mood-matched 10-pose selection (hook, twist, pride, humor, question, CTA)
-    if any(w in text for w in ("সাবস্ক্রাইব", "Subscribe", "কমেন্টে", "দেখা হবে", "আসছি")):
-        if p := _use("mascot_09_waving.png"):
-            return p
-    if any(w in text for w in ("গর্ব", "গর্বিত", "ইতিহাস", "ইসরো", "ভারত", "বিজয়", "চ্যাম্পিয়ন")):
-        if p := _use("mascot_10_proud.png"):
-            return p
-    if any(w in text for w in ("লাইক দিন", "একটা লাইক", "দারুণ লাগলে", "পছন্দ হলে")):
-        if p := _use("mascot_06_thumbsup.png"):
-            return p
-    if any(w in text for w in ("মজার", "হাস", "কমেডি", "হেসে", "ফানি")):
-        if p := _use("mascot_07_laughing.png"):
-            return p
-    if any(w in text for w in ("অবিশ্বাস্য", "চমকে", "মাথা ঘুরে", "মস্তিষ্ক", "বিজ্ঞান", "আবিষ্কার", "চমক")):
-        if p := _use("mascot_08_mindblown.png"):
-            return p
-    if any(w in text for w in ("?", "কেন", "কীভাবে", "কিভাবে", "জানেন", "রহস্য")):
-        if p := _use("mascot_04_thinking.png"):
-            return p
-    if idx == 0:
-        if p := _use("mascot_05_pointing.png"):
-            return p
-    if any(w in text for w in ("অবাক", "ভয়ঙ্কর", "বিরাট", "রেকর্ড", "ফাঁস", "!")):
-        if p := _use("mascot_03_shocked.png"):
-            return p
-    if any(w in text for w in ("সেরা", "দারুণ", "সুপার", "অসাধারণ")):
-        if p := _use("mascot_02_excited.png"):
-            return p
-
-    ordered = sorted(poses.values())
-    return ordered[idx % len(ordered)]
+    """Legacy stick-figure mascot selector (kept unused when ENABLE_MASCOT=false)."""
+    return None
 
 
 def _render_scene_clip(
@@ -258,6 +240,7 @@ def _render_scene_clip(
     media: SceneMedia,
     audio: SceneAudio,
     clip_path: Path,
+    topic: str = "",
 ) -> Path:
     """Render a single 1080x1920 scene segment synced with its Bengali narration audio."""
     w, h, fps = config.video_width, config.video_height, config.video_fps
@@ -265,7 +248,9 @@ def _render_scene_clip(
     frames = max(1, int(round(dur * fps)))
 
     mascot_path = (
-        _pick_mascot(config.mascot_dir, media.index, audio.narration) if config.enable_mascot else None
+        _pick_character_host(config.characters_dir, topic, audio.narration)
+        if config.enable_character_host
+        else (_pick_mascot(config.mascot_dir, media.index, audio.narration) if config.enable_mascot else None)
     )
 
     if media.kind == "video":
@@ -506,6 +491,7 @@ def compose_short_video(
     work_dir: Path,
     output_path: Path,
     hook_headline: str = "",
+    topic: str = "",
 ) -> Path:
     """Combine all scene clips, burn Bengali subtitles, mix optional BGM, and save final MP4."""
     ensure_ffmpeg_available()
@@ -516,7 +502,7 @@ def compose_short_video(
     clip_paths: list[Path] = []
     for media, audio in zip(medias, audios):
         clip_path = work_dir / f"clip_{media.index:02d}.mp4"
-        _render_scene_clip(config, media, audio, clip_path)
+        _render_scene_clip(config, media, audio, clip_path, topic=topic)
         clip_paths.append(clip_path)
         logger.info("Rendered clip %s (%.2fs)", clip_path.name, audio.duration)
 

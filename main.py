@@ -244,6 +244,7 @@ def run_agent(args: argparse.Namespace) -> None:
         work_dir / "render",
         output_video,
         hook_headline=script.hook_headline,
+        topic=script.topic,
     )
     export_srt_from_audios(audios, output_srt, xfade_overlap=0.28 if config.enable_xfade else 0.0)
 
