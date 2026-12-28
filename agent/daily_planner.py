@@ -42,6 +42,19 @@ EXTRA_GLOBAL_NEWS_FEEDS: list[tuple[str, str]] = [
 ]
 
 
+def _is_fresh_entry(entry: Any, max_age_hours: int = 48) -> bool:
+    """Return True if an RSS entry was published within `max_age_hours` (or has no timestamp)."""
+    pub = entry.get("published_parsed") or entry.get("updated_parsed")
+    if not pub:
+        return True
+    try:
+        pub_dt = datetime(*pub[:6], tzinfo=timezone.utc)
+        age_hours = (datetime.now(timezone.utc) - pub_dt).total_seconds() / 3600.0
+        return -2.0 <= age_hours <= max_age_hours
+    except Exception:
+        return True
+
+
 def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
     raw: list[TrendCandidate] = []
     # 1. Live Google Trends across major countries worldwide (strictly excluding BD & PK!)
@@ -49,14 +62,19 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
 
     headers = {"User-Agent": "Mozilla/5.0 (compatible; BanglaTrendzPlanner/1.0)"}
 
-    # 2. Top World, India, Science & Tech RSS headlines
+    # 2. Top World, India, Science & Tech RSS headlines (fresh last 48h only!)
     for source, url in EXTRA_GLOBAL_NEWS_FEEDS:
         try:
             resp = requests.get(url, headers=headers, timeout=12)
             if resp.status_code != 200:
                 continue
             feed = feedparser.parse(resp.text)
-            for entry in feed.entries[:6]:
+            added = 0
+            for entry in feed.entries[:10]:
+                if added >= 6:
+                    break
+                if not _is_fresh_entry(entry, max_age_hours=48):
+                    continue
                 title = (entry.get("title") or "").strip()
                 if title:
                     raw.append(
@@ -64,22 +82,29 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                             title=title[:140],
                             source=source,
                             region="GLOBAL" if source == "world_top" else "IN",
-                            context=f"[{source}] Top breaking headline",
+                            context=f"[{source}] Top breaking headline (last 48h)",
                             traffic="breaking",
                         )
                     )
+                    added += 1
         except Exception as exc:
             logger.debug("Skipped %s: %s", source, exc)
 
-    # 3. All 10 universal 50/50 categories
+    # 3. All 10 universal 50/50 categories — enforce `when:2d` + <=48h recency check!
     for category, query in NEWS_CATEGORY_QUERIES:
-        url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=en-IN&gl=IN&ceid=IN:en"
+        recent_query = f"{query} when:2d"
+        url = f"https://news.google.com/rss/search?q={urllib.parse.quote(recent_query)}&hl=en-IN&gl=IN&ceid=IN:en"
         try:
             resp = requests.get(url, headers=headers, timeout=12)
             if resp.status_code != 200:
                 continue
             feed = feedparser.parse(resp.text)
-            for entry in feed.entries[:3]:
+            added = 0
+            for entry in feed.entries[:8]:
+                if added >= 3:
+                    break
+                if not _is_fresh_entry(entry, max_age_hours=48):
+                    continue
                 title = (entry.get("title") or "").strip()
                 if title:
                     raw.append(
@@ -87,10 +112,11 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                             title=title[:140],
                             source=f"news_{category}",
                             region="IN",
-                            context=f"[{category}] Latest trend",
+                            context=f"[{category}] Latest trend (last 48h)",
                             traffic="trending",
                         )
                     )
+                    added += 1
         except Exception as exc:
             logger.debug("Skipped %s: %s", category, exc)
 
