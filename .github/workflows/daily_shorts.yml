@@ -2,10 +2,19 @@ name: Daily Bengali YouTube Shorts Agent
 
 on:
   schedule:
-    # Peak India / West Bengal Shorts times (off-peak minutes avoid GitHub :00/:30 queue skips!)
-    # 03:17 UTC = 08:47 AM IST (Morning peak) | 13:17 UTC = 06:47 PM IST (Evening peak)
-    - cron: "17 3 * * *"
-    - cron: "17 13 * * *"
+    # Self-healing multi-retry schedule (off-peak minutes avoid GitHub queue drops!)
+    # Smart Slot Guard below ensures MAX 1 Morning post & MAX 1 Evening post per day.
+    # Morning retries (IST): ~07:53, ~08:41, ~09:23, ~10:11, ~11:09 AM
+    - cron: "23 2 * * *"
+    - cron: "11 3 * * *"
+    - cron: "53 3 * * *"
+    - cron: "41 4 * * *"
+    - cron: "39 5 * * *"
+    # Evening retries (IST): ~06:11, ~06:53, ~07:41, ~08:23 PM
+    - cron: "41 12 * * *"
+    - cron: "23 13 * * *"
+    - cron: "11 14 * * *"
+    - cron: "53 14 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -21,25 +30,70 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-youtube-shorts
+  cancel-in-progress: false
+
 jobs:
   create-and-upload-short:
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
     steps:
-      - name: Prevent delayed midnight off-peak posts
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Smart slot guard (no double posts, no midnight posts)
         if: github.event_name == 'schedule'
         run: |
-          HOUR_IST=$(TZ=Asia/Kolkata date +%H)
-          echo "Current IST hour: $HOUR_IST"
-          if [ "$HOUR_IST" -ge 23 ] || [ "$HOUR_IST" -lt 7 ]; then
-            echo "Off-peak night window (11 PM - 7 AM IST) due to GitHub cron delay. Skipping post safely."
-            echo "SKIP_POST=true" >> "$GITHUB_ENV"
-          fi
+          python3 - <<'PY'
+          import json, os, pathlib
+          from datetime import datetime, timedelta, timezone
 
-      - name: Checkout repository
-        if: env.SKIP_POST != 'true'
-        uses: actions/checkout@v4
+          IST = timezone(timedelta(hours=5, minutes=30))
+          now = datetime.now(IST)
+          hour = now.hour
+          today = now.strftime("%Y-%m-%d")
+
+          if 7 <= hour < 14:
+              slot = "morning"
+              lo, hi = 7, 14
+          elif 17 <= hour < 23:
+              slot = "evening"
+              lo, hi = 17, 23
+          else:
+              print(f"Off-peak IST hour {hour:02d}:{now.minute:02d} -> skipping safely.")
+              with open(os.environ["GITHUB_ENV"], "a") as f:
+                  f.write("SKIP_POST=true\n")
+              raise SystemExit(0)
+
+          hist_path = pathlib.Path("data/history.json")
+          already_posted = False
+          if hist_path.exists():
+              try:
+                  items = json.loads(hist_path.read_text(encoding="utf-8"))
+                  for item in items:
+                      ts = str(item.get("timestamp", ""))
+                      vid = item.get("video_id")
+                      if not ts or not vid:
+                          continue
+                      dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                      if dt.tzinfo is None:
+                          dt = dt.replace(tzinfo=timezone.utc)
+                      dt_ist = dt.astimezone(IST)
+                      if dt_ist.strftime("%Y-%m-%d") == today and lo <= dt_ist.hour < hi:
+                          already_posted = True
+                          print(f"Slot '{slot}' already posted today at {dt_ist.strftime('%H:%M IST')} (video_id={vid}). Skipping duplicate.")
+                          break
+              except Exception as e:
+                  print(f"History check warning: {e}")
+
+          if already_posted:
+              with open(os.environ["GITHUB_ENV"], "a") as f:
+                  f.write("SKIP_POST=true\n")
+          else:
+              print(f"Slot '{slot}' open for {today} ({now.strftime('%H:%M IST')}). Proceeding to post!")
+          PY
 
       - name: Set up Python 3.12
         if: env.SKIP_POST != 'true'
