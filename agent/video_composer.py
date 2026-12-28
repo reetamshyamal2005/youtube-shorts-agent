@@ -208,7 +208,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def _pick_mascot(mascot_dir: Path, idx: int, narration: str = "") -> Path | None:
-    """Pick the mascot pose that matches the mood of what this scene is actually saying."""
+    """Pick the mascot pose (up to 10 expressive moods) matching what this scene is saying."""
     if not mascot_dir.exists():
         return None
     poses = {p.name: p for p in mascot_dir.iterdir() if p.suffix.lower() == ".png"}
@@ -216,16 +216,38 @@ def _pick_mascot(mascot_dir: Path, idx: int, narration: str = "") -> Path | None
         return None
 
     text = narration or ""
-    # Mood-matched pose selection
-    if idx == 0 or any(w in text for w in ("অবাক", "চমকে", "ভয়ঙ্কর", "বিরাট", "রেকর্ড", "ফাঁস", "!")):
-        if "mascot_03_shocked.png" in poses and idx % 2 == 0:
-            return poses["mascot_03_shocked.png"]
+
+    def _use(name: str) -> Path | None:
+        return poses.get(name)
+
+    # Mood-matched 10-pose selection (hook, twist, pride, humor, question, CTA)
+    if any(w in text for w in ("সাবস্ক্রাইব", "Subscribe", "কমেন্টে", "দেখা হবে", "আসছি")):
+        if p := _use("mascot_09_waving.png"):
+            return p
+    if any(w in text for w in ("গর্ব", "গর্বিত", "ইতিহাস", "ইসরো", "ভারত", "বিজয়", "চ্যাম্পিয়ন")):
+        if p := _use("mascot_10_proud.png"):
+            return p
+    if any(w in text for w in ("লাইক দিন", "একটা লাইক", "দারুণ লাগলে", "পছন্দ হলে")):
+        if p := _use("mascot_06_thumbsup.png"):
+            return p
+    if any(w in text for w in ("মজার", "হাস", "কমেডি", "হেসে", "ফানি")):
+        if p := _use("mascot_07_laughing.png"):
+            return p
+    if any(w in text for w in ("অবিশ্বাস্য", "চমকে", "মাথা ঘুরে", "মস্তিষ্ক", "বিজ্ঞান", "আবিষ্কার", "চমক")):
+        if p := _use("mascot_08_mindblown.png"):
+            return p
     if any(w in text for w in ("?", "কেন", "কীভাবে", "কিভাবে", "জানেন", "রহস্য")):
-        if "mascot_04_thinking.png" in poses:
-            return poses["mascot_04_thinking.png"]
-    if any(w in text for w in ("সাবস্ক্রাইব", "কমেন্ট", "সেরা", "দারুণ", "বিজয়", "সুপার")):
-        if "mascot_02_excited.png" in poses:
-            return poses["mascot_02_excited.png"]
+        if p := _use("mascot_04_thinking.png"):
+            return p
+    if idx == 0:
+        if p := _use("mascot_05_pointing.png"):
+            return p
+    if any(w in text for w in ("অবাক", "ভয়ঙ্কর", "বিরাট", "রেকর্ড", "ফাঁস", "!")):
+        if p := _use("mascot_03_shocked.png"):
+            return p
+    if any(w in text for w in ("সেরা", "দারুণ", "সুপার", "অসাধারণ")):
+        if p := _use("mascot_02_excited.png"):
+            return p
 
     ordered = sorted(poses.values())
     return ordered[idx % len(ordered)]
