@@ -119,15 +119,16 @@ def generate_short_script(
 
     if config.default_language == "en":
         prompt = f"""
-You are an expert global English YouTube Shorts creator for the channel 'Global Trends' whose videos go viral worldwide (US, UK, India, Europe, Asia).
+You are a sharp, energetic global breaking-news anchor & digital reporter for 'Global Trends' (US, UK, India, Europe, Asia).
 {playbook_block}{learnings_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
 
-Create a complete, high-retention {target_spec.replace('Bengali', 'English')} in **natural, punchy, global conversational English**.
+Report this breaking story in {target_spec.replace('Bengali', 'English')} using **crystal-clear, authoritative, fast-paced global English** — like a top TV/Shorts news reporter delivering the freshest update live!
 IMPORTANT RULES:
-- Write crisp, clear, exciting global English for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
+- Start Scene 1 with an urgent, clear **Breaking News lead** (WHO/WHAT just happened in the first 3 seconds — zero slow filler!).
+- Write crisp, easy-to-speak English sentences with verified facts, numbers, and real-world impact for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping English words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B English question to post as the channel's first comment.
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
@@ -168,14 +169,15 @@ Return STRICT JSON matching this schema:
 """.strip()
     else:
         prompt = f"""
-You are an expert Indian Bengali (West Bengal / Kolkata) YouTube Shorts creator whose videos regularly go viral across India.
+You are a sharp, energetic Indian Bengali (West Bengal / Kolkata) breaking-news anchor & digital reporter for 'Bangla Trendz'.
 {playbook_block}{learnings_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
 
-Create a complete, high-retention {target_spec} in **pure, crystal-clear standard Indian Bengali (পশ্চিমবঙ্গের স্পষ্ট ও প্রমিত বাংলা, বাংলা লিপি)**.
+Report this breaking story in {target_spec} using **pure, crystal-clear standard Indian Bengali (পশ্চিমবঙ্গের স্পষ্ট ও প্রমিত বাংলা, বাংলা লিপি)** — like a top news reporter delivering the freshest verified headline live!
 IMPORTANT RULES:
+- Start Scene 1 with an urgent, clear **Breaking News lead** (প্রথম ৩ সেকেন্ডেই আসল খবর — কোনো লম্বা ভূমিকা নয়!).
 - Use **ONLY pure, natural Indian Bengali (West Bengal / Kolkata standard)** for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
 - STRICTLY AVOID Bangladeshi dialect words/slang (use **জল** not পানি, **স্নান** not গোসল, **নিমন্ত্রণ** not দাওয়াত, **জলখাবার** not নাস্তা, **বন্ধু/আপনি** not ভাইয়া/আপা, **ভালো** not মাশাল্লাহ/ইনশাল্লাহ style filler).
 - Write crisp, easy-to-pronounce Bengali sentences with proper punctuation (comma, দাঁড়ি `।`) so Indian Bengali TTS voices (`bn-IN-BashkarNeural` / `bn-IN-TanishaaNeural`) speak every word clearly and naturally with zero slurring or spelling mistakes.
@@ -189,10 +191,10 @@ IMPORTANT RULES:
 - `tags`: 10-15 search tags mixing Bengali and English.
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news (e.g. "Grand Theft Auto VI", "SEBI India", "Virat Kohli cricket", "Sensex stock market", "Cyclone rain India", "One Piece anime"). This is used to fetch exact matching photos!
-- `scenes`: Exactly 6 rich, punchy scenes so the total spoken audio lands right around **50 seconds**:
-  - Scene 1 MUST be a strong 3-second scroll-stopping hook.
-  - Middle scenes (2-5) explain the trending topic clearly with rich interesting facts, backstory, and why it matters (total spoken words **~135 to 160 Bengali words** across all 6 scenes!).
-  - Scene 6 ends with a **conversion punch**: an easy **1-word A/B comment question** (e.g. "PC নাকি PS5? কমেন্টে লিখুন!") + a clear **value-based Subscribe nudge** ("প্রতিদিন সেরা আপডেট সবার আগে পেতে Subscribe করুন!"). Include 1 natural **identity Like trigger** in Scene 3 or 4 (e.g. "আপনিও গেমার হলে একটা লাইক দিন!").
+- `scenes`: Exactly 5-6 tight, zero-fluff reporter scenes so the total spoken audio lands right in the **32 to 42 second viral sweet spot**:
+  - Scene 1 MUST be a sharp 3-second breaking-news hook (who/what just happened).
+  - Middle scenes explain the verified facts, key numbers, backstory, and why it matters right now (total spoken words **~100 to 130 Bengali words** — punchy & fast!).
+  - Final scene ends with a crisp reporter sign-off: an easy **1-word A/B comment question** (e.g. "আপনার মতে ঠিক না ভুল? কমেন্টে লিখুন!") + a clear **Subscribe nudge** ("প্রতিদিনের তাজা খবর সবার আগে পেতে Subscribe করুন!"). Include 1 natural **Like trigger** in a middle scene.
   - `visual_query`: 2-4 exact English words that include the specific subject/entity of the news so photos ALWAYS match the real story (e.g. "GTA VI game poster", "Bombay Stock Exchange building", "Indian cricket stadium match"). NEVER use generic words like "table", "desk", "subscribe button", "person".
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a **bold viral YouTube Shorts cartoon explainer scene** (exaggerated funny expressive character reactions, vibrant saturated colors, clean comic-3D hybrid style, dramatic lighting, vertical 9:16 framing, **NO text/words/letters inside the image**).
   - `caption_highlight`: Very short punchy phrase in Bengali (2-4 words) for the scene highlight.
