@@ -28,7 +28,7 @@ from agent.media_fetcher import _fetch_wikipedia_lead_image, _search_wikimedia_c
 from agent.notifier import send_alert, send_email_alert
 from agent.script_writer import Scene, ShortScript
 from agent.voice_generator import _synthesize_one, _trim_silence, probe_duration
-from agent.youtube_uploader import upload_short_to_youtube
+from agent.youtube_uploader import upload_short_to_youtube, upload_thumbnail
 
 logging.basicConfig(
     level=logging.INFO,
@@ -237,6 +237,54 @@ def _make_placeholder_card(out_path: Path, channel: str, label: str) -> Path:
     return out_path
 
 
+def _build_weekly_thumbnail(out_path: Path, bg_image: Path | None, channel: str, headline: str) -> Path:
+    """Build a crisp 1280x720 high-CTR YouTube thumbnail with Pillow (100% free)."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+    tw, th = 1280, 720
+    if bg_image and bg_image.exists():
+        try:
+            base = Image.open(bg_image).convert("RGB")
+            img = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS)
+        except Exception:
+            img = Image.new("RGB", (tw, th), (10, 22, 48))
+    else:
+        img = Image.new("RGB", (tw, th), (10, 22, 48))
+
+    overlay = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.rectangle((0, 0, tw, th), fill=(6, 12, 28, 125))
+    od.rectangle((0, th - 260, tw, th), fill=(6, 12, 28, 210))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, tw, 12), fill=(0, 229, 255))
+    d.rectangle((0, th - 12, tw, th), fill=(255, 64, 129))
+    d.rounded_rectangle((46, 44, 370, 118), radius=16, fill=(255, 213, 79))
+
+    def _font(sz: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+        for p in (
+            "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",
+            "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ):
+            if Path(p).exists():
+                return ImageFont.truetype(p, sz)
+        return ImageFont.load_default()
+
+    f_badge = _font(44, True)
+    f_ch = _font(36, True)
+    f_title = _font(64, True)
+    d.text((70, 56), "TOP 5 NEWS", font=f_badge, fill=(10, 16, 30))
+    d.text((400, 62), channel.upper(), font=f_ch, fill=(0, 229, 255))
+
+    short_head = headline.split("#")[0].strip()[:44]
+    d.text((52, th - 200), short_head, font=f_title, fill=(255, 255, 255))
+    d.text((52, th - 102), "WEEKLY BREAKING ROUNDUP", font=f_ch, fill=(255, 213, 79))
+    img.save(out_path, quality=93, optimize=True)
+    return out_path
+
+
 def _write_segment_ass(ass_path: Path, channel: str, seg: LongSegment, font_name: str) -> None:
     dur = max(1.0, seg.duration)
     # Show short clean subtitle lines (split narration into 3-4 readable lower-third chunks)
@@ -438,6 +486,14 @@ def run_weekly_long_video(lang: str = "bn", skip_upload: bool = False, privacy: 
 
     logger.info("Weekly Long Video ready: %s (%.1fs = %.2f min)", out_video, total_dur, total_dur / 60.0)
 
+    thumb_path = config.output_dir / f"weekly_top5_{lang}_{run_id}_thumb.jpg"
+    hero_img = next((s.image_path for s in segments if s.label.startswith("NEWS 1") and s.image_path), segments[0].image_path)
+    try:
+        _build_weekly_thumbnail(thumb_path, hero_img, config.channel_name, title)
+        logger.info("Custom 1280x720 thumbnail ready: %s", thumb_path.name)
+    except Exception as exc:
+        logger.warning("Thumbnail generation skipped: %s", str(exc)[:80])
+
     if skip_upload:
         logger.info("Upload skipped (--skip-upload). Saved at: %s", out_video)
         return
@@ -451,6 +507,9 @@ def run_weekly_long_video(lang: str = "bn", skip_upload: bool = False, privacy: 
         scenes=[Scene(narration=s.narration, visual_query=s.visual_query) for s in segments],
     )
     vid = upload_short_to_youtube(config, out_video, script_obj, privacy_status=privacy)
+    if thumb_path.exists():
+        upload_thumbnail(config, vid, thumb_path)
+        thumb_path.unlink(missing_ok=True)
     watch_url = f"https://youtu.be/{vid}"
     msg = (
         f"📺 [{config.channel_name}] Sunday Weekly Top 5 Uploaded!\n"

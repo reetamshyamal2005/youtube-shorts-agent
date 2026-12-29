@@ -175,3 +175,20 @@ def upload_srt_caption(config: AgentConfig, video_id: str, srt_path: Path, langu
     except Exception as exc:
         logger.debug("SRT caption upload skipped safely: %s", str(exc)[:100])
         return False
+
+
+def upload_thumbnail(config: AgentConfig, video_id: str, thumb_path: Path) -> bool:
+    """Upload a custom 1280x720 thumbnail image via YouTube Data API v3 (100% free quota)."""
+    if not thumb_path.exists():
+        return False
+    try:
+        creds = _load_credentials(config, allow_interactive=False)
+        youtube = build("youtube", "v3", credentials=creds)
+        mime = "image/png" if thumb_path.suffix.lower() == ".png" else "image/jpeg"
+        media = MediaFileUpload(str(thumb_path), mimetype=mime, resumable=False)
+        youtube.thumbnails().set(videoId=video_id, media_body=media).execute()
+        logger.info("Uploaded custom thumbnail for %s!", video_id)
+        return True
+    except Exception as exc:
+        logger.debug("Custom thumbnail upload skipped safely: %s", str(exc)[:100])
+        return False
