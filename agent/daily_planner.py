@@ -284,7 +284,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
         return 0
 
     fresh.sort(key=_breaking_first, reverse=True)
-    pool = fresh[:45]
+    pool = fresh[:60]
     payload = [
         {"index": i, "title": c.title, "source": c.source, "region": c.region}
         for i, c in enumerate(pool)

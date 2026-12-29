@@ -130,16 +130,26 @@ SOCIAL_CATEGORY_SUBREDDITS: list[tuple[str, str]] = [
 ]
 
 NEWS_CATEGORY_QUERIES: list[tuple[str, str]] = [
-    ("space_science", "ISRO space science discovery India"),
+    ("space_science", "ISRO NASA SpaceX space science discovery"),
     ("psychology_facts", "amazing human psychology brain facts discovery"),
     ("nature_wildlife", "amazing nature wildlife rare animal discovery"),
-    ("tech_ai", "AI technology smartphone useful update India"),
-    ("weather_earth", "rare weather phenomenon earth science India"),
+    ("tech_ai", "AI technology smartphone gadget launch news"),
+    ("weather_earth", "rare weather cyclone earthquake earth science"),
     ("plants_health", "amazing plants nature facts gardening"),
     ("anime", "anime trending movie release news"),
-    ("sports", "India sports milestone cricket football news"),
-    ("gaming", "popular gaming trending news"),
-    ("money_facts", "share market gold economy simple news India"),
+    ("sports", "cricket football chess F1 sports milestone news"),
+    ("gaming", "popular gaming esports GTA Minecraft Valorant news"),
+    ("money_facts", "stock market gold silver economy finance news"),
+    ("movies_ott", "movie trailer box office OTT web series trending"),
+    ("music_celebs", "music concert celebrity viral pop culture news"),
+    ("health_medicine", "health medical breakthrough sleep nutrition study"),
+    ("history_mystery", "ancient history archaeology unsolved mystery discovery"),
+    ("cars_ev_aviation", "electric car EV superbike aviation flight innovation"),
+    ("engineering_infra", "mega engineering bullet train bridge architecture world"),
+    ("travel_places", "travel hidden destination tourism record wonder"),
+    ("education_jobs", "education exam scholarship career tech jobs news"),
+    ("food_lifestyle", "food science nutrition lifestyle viral trend"),
+    ("world_records", "Guinness World Record extraordinary human story"),
 ]
 
 # Gaming-only focus ended per user request -> MAX broad Male+Female viral growth mode!
