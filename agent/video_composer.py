@@ -40,6 +40,10 @@ def ensure_ffmpeg_available() -> None:
 def _pick_font_name(config: AgentConfig) -> str:
     if config.subtitle_font_name:
         return config.subtitle_font_name
+    if config.default_language == "en":
+        if platform.system().lower() == "windows":
+            return "Segoe UI"
+        return "Noto Sans"
     if platform.system().lower() == "windows":
         # Built into Windows 10/11 with full Bengali conjunct support
         return "Nirmala UI"
