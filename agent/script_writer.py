@@ -103,7 +103,7 @@ def generate_short_script(
     try:
         from agent.self_learner import update_and_load_learnings
 
-        learned = update_and_load_learnings(config.data_dir)
+        learned = update_and_load_learnings(config.data_dir, config=config, lang=config.default_language)
         if learned:
             learnings_block = f"\nSELF-IMPROVEMENT LESSONS FROM YOUR PAST UPLOADS:\n{learned}\n"
     except Exception:

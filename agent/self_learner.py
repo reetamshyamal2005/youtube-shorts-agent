@@ -14,10 +14,10 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
-def _fetch_youtube_performance_lessons(history: list[dict[str, Any]]) -> list[str]:
+def _fetch_youtube_performance_lessons(history: list[dict[str, Any]], config: Any = None) -> list[str]:
     """Read real views/likes/comments of our recent uploads (1 free API quota unit!).
 
-    Gracefully returns [] if token.json doesn't yet have `youtube.readonly` scope.
+    Gracefully returns [] if token doesn't yet have `youtube.readonly` scope.
     """
     video_map = {
         str(e["video_id"]): str(e.get("title") or e.get("topic") or "")
@@ -32,7 +32,7 @@ def _fetch_youtube_performance_lessons(history: list[dict[str, Any]]) -> list[st
         from agent.config import AgentConfig
         from agent.youtube_uploader import _load_credentials
 
-        cfg = AgentConfig()
+        cfg = config if config is not None else AgentConfig()
         creds = _load_credentials(cfg, allow_interactive=False)
         if not creds or not creds.valid:
             return []
@@ -85,11 +85,12 @@ def _fetch_youtube_performance_lessons(history: list[dict[str, Any]]) -> list[st
         return []
 
 
-def update_and_load_learnings(data_dir: Path) -> str:
-    """Analyze run_log.jsonl + history.json and return concise improvement notes for the next Short."""
-    history_file = data_dir / "history.json"
+def update_and_load_learnings(data_dir: Path, config: Any = None, lang: str = "bn") -> str:
+    """Analyze run_log.jsonl + channel history and return concise improvement notes for the next Short."""
+    is_en = (lang or "bn").strip().lower() == "en"
+    history_file = data_dir / ("history_en.json" if is_en else "history.json")
     log_file = data_dir / "run_log.jsonl"
-    learnings_file = data_dir / "learnings.json"
+    learnings_file = data_dir / ("learnings_en.json" if is_en else "learnings.json")
 
     history: list[dict[str, Any]] = []
     if history_file.exists():
@@ -140,7 +141,7 @@ def update_and_load_learnings(data_dir: Path) -> str:
         lessons.append(f"Most used recent source is `{top_src}` ({top_cnt}x) — bring a fresh twist so every Short feels new.")
 
     # Pull REAL views, likes & comments from YouTube Data API v3 when `youtube.readonly` is authorized!
-    lessons.extend(_fetch_youtube_performance_lessons(history))
+    lessons.extend(_fetch_youtube_performance_lessons(history, config=config))
 
     summary = "\n".join(f"- {l}" for l in lessons) if lessons else ""
 
