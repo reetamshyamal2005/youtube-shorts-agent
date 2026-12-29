@@ -305,9 +305,9 @@ def run_nightly_plan(lang: str = "bn") -> None:
             r_data = radar_all.get(r_key) or {}
             radar_block = (
                 f"\nAudience Interest Radar for {channel_label} (soft context — do NOT ignore bigger breaking news!):\n"
-                f"- Popular People: {', '.join(r_data.get('top_people', [])[:18])}\n"
-                f"- Popular Games / Esports: {', '.join(r_data.get('top_games_esports', [])[:12])}\n"
-                f"- High-Interest Themes: {'; '.join(r_data.get('high_engagement_themes', [])[:6])}\n"
+                f"- Popular People: {', '.join(r_data.get('top_people', [])[:35])}\n"
+                f"- Popular Games / Esports: {', '.join(r_data.get('top_games_esports', [])[:20])}\n"
+                f"- High-Interest Themes: {'; '.join(r_data.get('high_engagement_themes', [])[:10])}\n"
             )
         except Exception:
             radar_block = ""

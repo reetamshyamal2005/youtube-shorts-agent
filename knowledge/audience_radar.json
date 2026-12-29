@@ -1,51 +1,59 @@
 {
-  "description": "Free updatable audience-interest radar for Bangla Trendz (India/West Bengal) and Global Trends (Worldwide). Used as soft relevance context so the agent recognizes high-fanbase people, games, esports, science, tech, sports, and viral topics — without locking out any breaking world news.",
+  "description": "Comprehensive, 100% free audience-interest & high-search YouTube radar for Bangla Trendz (India/West Bengal) and Global Trends (Worldwide). Soft relevance context — never blocks any bigger breaking world news, excludes BD & PK, stays safe & advertiser-friendly.",
   "india_bangla": {
-    "audience": "India & West Bengal Bengali-speaking Shorts viewers",
+    "audience": "India & West Bengal Bengali-speaking YouTube Shorts viewers",
     "top_people": [
-      "Virat Kohli", "Rohit Sharma", "MS Dhoni", "Jasprit Bumrah", "Sourav Ganguly",
-      "Cristiano Ronaldo", "Lionel Messi", "Neeraj Chopra", "Saina Nehwal", "PV Sindhu",
+      "Virat Kohli", "Rohit Sharma", "MS Dhoni", "Jasprit Bumrah", "Shubman Gill", "Sourav Ganguly",
+      "Cristiano Ronaldo", "Lionel Messi", "Kylian Mbappe", "Neeraj Chopra", "PV Sindhu",
       "D Gukesh", "R Praggnanandhaa", "Viswanathan Anand",
-      "S Somanath", "ISRO scientists", "Anil Menon", "Shubhanshu Shukla",
-      "Mukesh Ambani", "Ratan Tata", "Sundar Pichai", "Satya Nadella", "Elon Musk",
-      "Shah Rukh Khan", "Salman Khan", "Arijit Singh", "Satyajit Ray", "Prabhas", "Allu Arjun",
-      "CarryMinati", "Total Gaming", "Techno Gamerz", "Mortal", "Jonathan Gaming", "ScoutOP"
+      "ISRO scientists", "Anil Menon", "Shubhanshu Shukla", "NASA astronauts",
+      "Mukesh Ambani", "Ratan Tata", "Gautam Adani", "Sundar Pichai", "Satya Nadella", "Elon Musk", "Sam Altman",
+      "Shah Rukh Khan", "Salman Khan", "Arijit Singh", "Prabhas", "Allu Arjun", "Rajamouli", "Nolan",
+      "CarryMinati", "Total Gaming", "Techno Gamerz", "Mortal", "Jonathan Gaming", "ScoutOP", "MrBeast"
     ],
     "top_games_esports": [
-      "BGMI", "Free Fire MAX", "GTA VI", "Minecraft", "Valorant", "FIFA / EA FC",
-      "Call of Duty Mobile", "Clash of Clans", "Fortnite", "PUBG", "EWC Esports",
-      "PlayStation 5", "Xbox", "Nintendo Switch 2"
+      "BGMI", "Free Fire MAX", "GTA VI", "Minecraft", "Valorant", "EA FC / FIFA",
+      "Call of Duty Mobile", "Clash of Clans", "Fortnite", "PUBG", "Roblox",
+      "PlayStation 5", "Xbox", "Nintendo Switch 2", "Steam", "Esports World Cup"
     ],
     "high_engagement_themes": [
-      "ISRO / Chandrayaan / Gaganyaan / NASA space discoveries",
-      "India world records & proud global achievements",
-      "Big cricket, football & chess tournaments (IPL, ICC, World Cup, UCL)",
-      "Major smartphones, AI tools, gadgets & tech launches (Apple, Google, Samsung, OnePlus, OpenAI)",
-      "Mind-blowing science, brain, ocean, Earth & ancient mystery facts",
-      "Huge cinema, anime & pop-culture moments (Marvel, One Piece, Demon Slayer, Bollywood, Tollywood)"
+      "ISRO / Chandrayaan / Gaganyaan / NASA / SpaceX space discoveries & launches",
+      "India world records, proud global achievements & mega engineering (bullet trains, bridges, metro)",
+      "Cricket, football, chess, Olympics, kabaddi, badminton & viral sports records (IPL, ICC, World Cup, UCL)",
+      "Smartphones, AI tools, gadgets, cybersecurity, apps, EVs, bikes & cars (Apple, Samsung, Google, OnePlus, Tesla, OpenAI)",
+      "Money, gold/silver prices, stock market (Sensex/Nifty), UPI, RBI, new traffic/govt rules, jobs & exams",
+      "Mind-blowing science, human brain, psychology, health, sleep, nutrition & medical breakthroughs",
+      "History, ancient India, archaeology, temples, heritage, unsolved mysteries & weird Earth facts",
+      "Wildlife, rare animals, deep ocean, volcanoes, cyclones, weather & extraordinary nature events",
+      "Travel, hidden places, aviation, railways, world records & inspiring real-life human stories",
+      "Cinema, trailers, OTT/web series, music, anime, manga & pop culture (Marvel, One Piece, Demon Slayer, Bollywood, Tollywood)"
     ]
   },
   "global": {
-    "audience": "Worldwide English-speaking Shorts viewers (US, UK, Europe, Asia, India)",
+    "audience": "Worldwide English-speaking YouTube Shorts viewers (US, UK, Europe, Asia, India)",
     "top_people": [
-      "Elon Musk", "Sam Altman", "Jensen Huang", "Tim Cook", "Sundar Pichai", "Mark Zuckerberg",
-      "Cristiano Ronaldo", "Lionel Messi", "Kylian Mbappe", "Erling Haaland", "Lamine Yamal",
-      "LeBron James", "Stephen Curry", "Max Verstappen", "Lewis Hamilton", "Novak Djokovic",
-      "MrBeast", "IShowSpeed", "PewDiePie", "Kai Cenat", "Faker", "TenZ", "s1mple",
-      "Taylor Swift", "BTS", "Christopher Nolan", "NASA astronauts"
+      "Elon Musk", "Sam Altman", "Jensen Huang", "Tim Cook", "Sundar Pichai", "Mark Zuckerberg", "Jeff Bezos", "Bill Gates",
+      "Cristiano Ronaldo", "Lionel Messi", "Kylian Mbappe", "Erling Haaland", "Lamine Yamal", "Neymar",
+      "LeBron James", "Stephen Curry", "Max Verstappen", "Lewis Hamilton", "Novak Djokovic", "Carlos Alcaraz",
+      "MrBeast", "IShowSpeed", "PewDiePie", "Kai Cenat", "Faker", "TenZ", "s1mple", "Shroud",
+      "Taylor Swift", "BTS", "Christopher Nolan", "James Cameron", "NASA & SpaceX astronauts"
     ],
     "top_games_esports": [
       "GTA VI", "Minecraft", "Fortnite", "Valorant", "League of Legends", "Counter-Strike 2",
-      "Dota 2", "Roblox", "Call of Duty", "EA FC", "Apex Legends", "Elden Ring",
-      "PlayStation", "Nintendo Switch 2", "Steam", "Esports World Cup"
+      "Dota 2", "Roblox", "Call of Duty", "EA FC", "Apex Legends", "Elden Ring", "Cyberpunk",
+      "PlayStation", "Nintendo Switch 2", "Xbox", "Steam", "Esports World Cup", "The Game Awards"
     ],
     "high_engagement_themes": [
-      "Global breaking news & historic world milestones",
-      "AI, robotics, quantum computing & Silicon Valley breakthroughs (OpenAI, NVIDIA, Google, Apple, Tesla, Meta)",
-      "SpaceX, NASA, James Webb Telescope, Mars, Moon & astronomy discoveries",
-      "Viral sports moments (Football/UCL/World Cup, F1, NBA, Olympics, UFC, Cricket)",
-      "Major gaming releases, esports championships & Guinness World Records",
-      "Jaw-dropping science, medicine, ocean, climate & archaeological discoveries"
+      "Global breaking news, historic milestones & major world economy / market shifts",
+      "AI, robotics, quantum computing, cybersecurity, smartphones, EVs & Silicon Valley launches (OpenAI, NVIDIA, Google, Apple, Tesla, Meta)",
+      "SpaceX, NASA, James Webb Telescope, Mars, Moon, asteroids & astronomy discoveries",
+      "Viral sports moments & world records (Football/UCL/World Cup, F1, NBA, NFL, UFC, Tennis, Olympics, Cricket)",
+      "Major gaming releases, esports championships, streamers & Guinness World Records",
+      "Jaw-dropping science, human brain, psychology, longevity, medicine, health & nutrition breakthroughs",
+      "Ancient history, lost cities, archaeology, pyramids, deep ocean & unsolved mysteries",
+      "Extreme weather, rare wildlife, volcanoes, climate records & astonishing nature stories",
+      "Mega engineering, aviation, hyperloop/trains, architecture, travel & unbelievable real-life human stories",
+      "Movies, trailers, anime, music, streaming hits, celebrity news & viral global pop-culture moments"
     ]
   }
 }
