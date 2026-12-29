@@ -1,0 +1,79 @@
+name: Sunday Weekly Top 5 Long Video (16:9)
+
+on:
+  schedule:
+    # Every Sunday:
+    # 04:17 UTC = 09:47 AM IST (Bangla Trendz)
+    # 05:47 UTC = 11:17 AM IST (Global Trends)
+    - cron: "17 4 * * 0"
+    - cron: "47 5 * * 0"
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Channel language: bn (Bangla Trendz) or en (Global Trends)"
+        required: false
+        default: "bn"
+        type: choice
+        options:
+          - bn
+          - en
+      skip_upload:
+        description: "Render only without uploading"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-top-5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine channel language
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "lang=${{ github.event.inputs.lang }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "47 5 * * 0" ]; then
+            echo "lang=en" >> "$GITHUB_OUTPUT"
+          else
+            echo "lang=bn" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fontconfig
+          fc-cache -fv
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Render & Upload Sunday Weekly Top 5 Long Video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_TOKEN_JSON_EN: ${{ secrets.YOUTUBE_TOKEN_JSON_EN }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'public' }}
+        run: |
+          EXTRA=""
+          if [ "${{ github.event.inputs.skip_upload }}" = "true" ]; then
+            EXTRA="--skip-upload"
+          fi
+          python -m agent.long_video --lang "${{ steps.pick.outputs.lang }}" --privacy "${{ vars.UPLOAD_PRIVACY || 'public' }}" $EXTRA
