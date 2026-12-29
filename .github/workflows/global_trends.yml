@@ -86,7 +86,11 @@ jobs:
         run: |
           git config user.name "youtube-shorts-agent"
           git config user.email "actions@users.noreply.github.com"
-          git add -A data/history_en.json data/daily_queue_en.json data/run_log.jsonl 2>/dev/null || true
+          for f in data/history_en.json data/daily_queue_en.json data/run_log.jsonl; do
+            if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+              git add -A "$f"
+            fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore: update Global Trends English history/queue"
             for i in 1 2 3; do
