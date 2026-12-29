@@ -295,14 +295,33 @@ def run_nightly_plan(lang: str = "bn") -> None:
         if is_en
         else "Indian Bengali YouTube Shorts viewers (West Bengal / India)"
     )
+
+    radar_block = ""
+    radar_path = config.root_dir / "knowledge" / "audience_radar.json"
+    if radar_path.exists():
+        try:
+            radar_all = json.loads(radar_path.read_text(encoding="utf-8"))
+            r_key = "global" if is_en else "india_bangla"
+            r_data = radar_all.get(r_key) or {}
+            radar_block = (
+                f"\nAudience Interest Radar for {channel_label} (soft context — do NOT ignore bigger breaking news!):\n"
+                f"- Popular People: {', '.join(r_data.get('top_people', [])[:18])}\n"
+                f"- Popular Games / Esports: {', '.join(r_data.get('top_games_esports', [])[:12])}\n"
+                f"- High-Interest Themes: {'; '.join(r_data.get('high_engagement_themes', [])[:6])}\n"
+            )
+        except Exception:
+            radar_block = ""
+
     prompt = (
         f"You are the Chief Editor for '{channel_label}' ({audience_desc}).\n"
-        "Put aside any fixed category preferences. From these live fresh 48h WORLD + INDIA headlines, "
+        f"{radar_block}"
+        "From these live fresh 48h WORLD + INDIA headlines, "
         "pick the **WORLD'S ABSOLUTE BEST TOP 2 BIGGEST, NEWEST, MOST TALKED-ABOUT** news stories right now:\n"
-        "- `morning_index`: The #1 biggest, highest-interest breaking/trending news story in the world today.\n"
+        "- `morning_index`: The #1 biggest, highest-interest breaking/trending news story today.\n"
         "- `evening_index`: The #2 biggest breaking/trending news story (from a DIFFERENT story/topic than morning!).\n"
         "Rules:\n"
-        "- Pure news value & global viral interest — NO fixed category bias, NO gender filtering.\n"
+        "- Prioritize pure breaking news value & high audience interest (use the radar above to recognize massive fanbases, games, esports, stars & themes, while NEVER skipping a bigger front-page world story!).\n"
+        "- NO gender filtering.\n"
         "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
         "- Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
         "Return STRICT JSON ONLY:\n"

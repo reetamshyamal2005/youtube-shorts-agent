@@ -1,0 +1,51 @@
+{
+  "description": "Free updatable audience-interest radar for Bangla Trendz (India/West Bengal) and Global Trends (Worldwide). Used as soft relevance context so the agent recognizes high-fanbase people, games, esports, science, tech, sports, and viral topics — without locking out any breaking world news.",
+  "india_bangla": {
+    "audience": "India & West Bengal Bengali-speaking Shorts viewers",
+    "top_people": [
+      "Virat Kohli", "Rohit Sharma", "MS Dhoni", "Jasprit Bumrah", "Sourav Ganguly",
+      "Cristiano Ronaldo", "Lionel Messi", "Neeraj Chopra", "Saina Nehwal", "PV Sindhu",
+      "D Gukesh", "R Praggnanandhaa", "Viswanathan Anand",
+      "S Somanath", "ISRO scientists", "Anil Menon", "Shubhanshu Shukla",
+      "Mukesh Ambani", "Ratan Tata", "Sundar Pichai", "Satya Nadella", "Elon Musk",
+      "Shah Rukh Khan", "Salman Khan", "Arijit Singh", "Satyajit Ray", "Prabhas", "Allu Arjun",
+      "CarryMinati", "Total Gaming", "Techno Gamerz", "Mortal", "Jonathan Gaming", "ScoutOP"
+    ],
+    "top_games_esports": [
+      "BGMI", "Free Fire MAX", "GTA VI", "Minecraft", "Valorant", "FIFA / EA FC",
+      "Call of Duty Mobile", "Clash of Clans", "Fortnite", "PUBG", "EWC Esports",
+      "PlayStation 5", "Xbox", "Nintendo Switch 2"
+    ],
+    "high_engagement_themes": [
+      "ISRO / Chandrayaan / Gaganyaan / NASA space discoveries",
+      "India world records & proud global achievements",
+      "Big cricket, football & chess tournaments (IPL, ICC, World Cup, UCL)",
+      "Major smartphones, AI tools, gadgets & tech launches (Apple, Google, Samsung, OnePlus, OpenAI)",
+      "Mind-blowing science, brain, ocean, Earth & ancient mystery facts",
+      "Huge cinema, anime & pop-culture moments (Marvel, One Piece, Demon Slayer, Bollywood, Tollywood)"
+    ]
+  },
+  "global": {
+    "audience": "Worldwide English-speaking Shorts viewers (US, UK, Europe, Asia, India)",
+    "top_people": [
+      "Elon Musk", "Sam Altman", "Jensen Huang", "Tim Cook", "Sundar Pichai", "Mark Zuckerberg",
+      "Cristiano Ronaldo", "Lionel Messi", "Kylian Mbappe", "Erling Haaland", "Lamine Yamal",
+      "LeBron James", "Stephen Curry", "Max Verstappen", "Lewis Hamilton", "Novak Djokovic",
+      "MrBeast", "IShowSpeed", "PewDiePie", "Kai Cenat", "Faker", "TenZ", "s1mple",
+      "Taylor Swift", "BTS", "Christopher Nolan", "NASA astronauts"
+    ],
+    "top_games_esports": [
+      "GTA VI", "Minecraft", "Fortnite", "Valorant", "League of Legends", "Counter-Strike 2",
+      "Dota 2", "Roblox", "Call of Duty", "EA FC", "Apex Legends", "Elden Ring",
+      "PlayStation", "Nintendo Switch 2", "Steam", "Esports World Cup"
+    ],
+    "high_engagement_themes": [
+      "Global breaking news & historic world milestones",
+      "AI, robotics, quantum computing & Silicon Valley breakthroughs (OpenAI, NVIDIA, Google, Apple, Tesla, Meta)",
+      "SpaceX, NASA, James Webb Telescope, Mars, Moon & astronomy discoveries",
+      "Viral sports moments (Football/UCL/World Cup, F1, NBA, Olympics, UFC, Cricket)",
+      "Major gaming releases, esports championships & Guinness World Records",
+      "Jaw-dropping science, medicine, ocean, climate & archaeological discoveries"
+    ]
+  }
+}
