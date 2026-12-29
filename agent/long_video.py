@@ -378,17 +378,52 @@ def run_weekly_long_video(lang: str = "bn", skip_upload: bool = False, privacy: 
     )
 
     out_video = config.output_dir / f"weekly_top5_{lang}_{run_id}.mp4"
-    subprocess.run(
-        [
-            ffmpeg, "-y", "-i", str(raw_out),
-            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
-            str(out_video),
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    )
+    bgm_candidates = [
+        config.music_dir / "soft_news_bed.mp3",
+        config.music_dir / "ambient_tech_pulse.mp3",
+    ]
+    bgm_file = next((p for p in bgm_candidates if p.exists()), None)
+    mixed_ok = False
+    if bgm_file is not None:
+        try:
+            logger.info("Mixing broadcast news BGM (%s) with sidechain ducking + -14 LUFS...", bgm_file.name)
+            fc = (
+                "[1:a]volume=0.06,aloop=loop=-1:size=2e+09[bg];"
+                "[bg][0:a]sidechaincompress=threshold=0.025:ratio=6:attack=40:release=350[ducked];"
+                "[0:a][ducked]amix=inputs=2:duration=first:dropout_transition=2,"
+                "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+            )
+            subprocess.run(
+                [
+                    ffmpeg, "-y",
+                    "-i", str(raw_out),
+                    "-i", str(bgm_file),
+                    "-filter_complex", fc,
+                    "-map", "0:v", "-map", "[aout]",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                    "-shortest",
+                    str(out_video),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+            )
+            mixed_ok = out_video.exists() and out_video.stat().st_size > 10000
+        except Exception as exc:
+            logger.warning("BGM ducking fallback to voice-only loudnorm: %s", str(exc)[:80])
+            out_video.unlink(missing_ok=True)
+    if not mixed_ok:
+        subprocess.run(
+            [
+                ffmpeg, "-y", "-i", str(raw_out),
+                "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                str(out_video),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
     total_dur = probe_duration(out_video)
 
     # Build exact YouTube Chapters
