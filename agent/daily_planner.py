@@ -272,28 +272,18 @@ def run_nightly_plan(lang: str = "bn") -> None:
         logger.warning("Too few fresh candidates to build queue; keeping existing queue.")
         return
 
-    # Data-driven priority sort (proven highest views & likes on our channels!):
-    # Space/ISRO/NASA (1,171v, 3.7% likes) + Mega Tech/Gaming (275-455v) + Shocking Science/Discovery
-    high_impact_kws = (
-        "isro", "nasa", "space", "astronaut", "iss", "moon", "mars", "rocket", "meteor",
-        "galaxy", "black hole", "chandrayaan", "gaganyaan", "satellite", "telescope",
-        "scientist", "discover", "brain", "dna", "ocean", "earth", "mystery", "ancient",
-        "ai ", "openai", "gemini", "robot", "apple", "iphone", "google", "tesla", "meta",
-        "gta", "playstation", "xbox", "switch 2", "gaming", "guinness", "world record",
-        "record", "historic", "first ever", "million", "billion",
-    )
+    # Pure unbiased global-news selection: prioritize breaking top-headline feeds & recency,
+    # NO forced category bias — let Gemini pick the world's absolute BIGGEST fresh TOP 2 stories!
     random.shuffle(fresh)
 
-    def _viral_prior_score(c: TrendCandidate) -> int:
-        tl = c.title.lower()
-        score = sum(2 for kw in high_impact_kws if kw in tl)
-        if c.source in ("science_top", "tech_top", "world_top", "india_top"):
-            score += 2
+    def _breaking_first(c: TrendCandidate) -> int:
+        if c.source in ("world_top", "india_top", "science_top", "tech_top"):
+            return 2
         if c.traffic == "breaking":
-            score += 1
-        return score
+            return 1
+        return 0
 
-    fresh.sort(key=_viral_prior_score, reverse=True)
+    fresh.sort(key=_breaking_first, reverse=True)
     pool = fresh[:45]
     payload = [
         {"index": i, "title": c.title, "source": c.source, "region": c.region}
@@ -306,16 +296,15 @@ def run_nightly_plan(lang: str = "bn") -> None:
         else "Indian Bengali YouTube Shorts viewers (West Bengal / India)"
     )
     prompt = (
-        f"You are the Chief Viral Strategist for '{channel_label}' ({audience_desc}).\n"
-        "From these live fresh 48h WORLD + INDIA headlines, pick the **TOP 2 BIGGEST, MOST VIRAL, DISTINCT** stories:\n"
-        "- `morning_index`: The #1 biggest, highest-curiosity, mass-appeal viral story.\n"
-        "- `evening_index`: The #2 biggest viral story (from a DIFFERENT category/topic than morning!).\n"
-        "Data-driven selection priorities (proven highest views & likes):\n"
-        "1. STRONGLY PREFER universally recognizable, high-curiosity topics: Space / NASA / ISRO / ISS missions, mind-blowing Science / Brain / Earth discoveries, Mega Tech / AI / Gaming breakthroughs (GTA, Apple, Google, Tesla, PlayStation, robots), or jaw-dropping World Records.\n"
-        "2. AVOID ultra-niche low-retention stories (minor local tournament results, obscure anime organizer disputes, routine minor bills) unless truly front-page global breaking news.\n"
-        "3. NO gender filtering — pick stories with broad mass curiosity & strong Like/Comment potential.\n"
-        "4. STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
-        "5. Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
+        f"You are the Chief Editor for '{channel_label}' ({audience_desc}).\n"
+        "Put aside any fixed category preferences. From these live fresh 48h WORLD + INDIA headlines, "
+        "pick the **WORLD'S ABSOLUTE BEST TOP 2 BIGGEST, NEWEST, MOST TALKED-ABOUT** news stories right now:\n"
+        "- `morning_index`: The #1 biggest, highest-interest breaking/trending news story in the world today.\n"
+        "- `evening_index`: The #2 biggest breaking/trending news story (from a DIFFERENT story/topic than morning!).\n"
+        "Rules:\n"
+        "- Pure news value & global viral interest — NO fixed category bias, NO gender filtering.\n"
+        "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
+        "- Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
         "Return STRICT JSON ONLY:\n"
         '{"morning_index": 0, "morning_reason": "...", "evening_index": 1, "evening_reason": "..."}\n\n'
         f"Candidates:\n{json.dumps(payload, ensure_ascii=False, indent=2)}"
