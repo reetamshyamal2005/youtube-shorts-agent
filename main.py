@@ -393,10 +393,12 @@ def run_agent(args: argparse.Namespace) -> None:
 
 
 if __name__ == "__main__":
+    _args = parse_args()
+    _ch = "Global Trends" if getattr(_args, "lang", "bn") == "en" else "Bangla Trendz"
     try:
-        run_agent(parse_args())
+        run_agent(_args)
     except Exception as exc:
-        err_msg = f"❌ Bangla Trendz Error: {type(exc).__name__}: {str(exc)[:400]}"
+        err_msg = f"❌ {_ch} Error: {type(exc).__name__}: {str(exc)[:400]}"
         send_alert(err_msg)
-        send_email_alert("[Bangla Trendz] Agent Error Alert", err_msg)
+        send_email_alert(f"[{_ch}] Agent Error Alert", err_msg)
         raise

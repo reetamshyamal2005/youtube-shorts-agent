@@ -57,30 +57,65 @@ def probe_duration(media_path: Path) -> float:
 
 
 async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> list[WordTiming]:
-    """Synthesize speech to MP3 and capture exact WordBoundary timestamps for synced captions."""
-    word_timings: list[WordTiming] = []
-    try:
-        communicate = edge_tts.Communicate(
-            text=text, voice=voice, rate=rate, boundary="WordBoundary"
-        )
-        with out_path.open("wb") as audio_file:
-            async for chunk in communicate.stream():
-                ctype = chunk.get("type")
-                if ctype == "audio":
-                    audio_file.write(chunk["data"])
-                elif ctype == "WordBoundary":
-                    w_text = str(chunk.get("text", "")).strip()
-                    offset_s = float(chunk.get("offset", 0)) / 10_000_000.0
-                    dur_s = max(0.08, float(chunk.get("duration", 0)) / 10_000_000.0)
-                    if w_text:
-                        word_timings.append(
-                            WordTiming(text=w_text, start=offset_s, end=offset_s + dur_s)
-                        )
-    except TypeError:
-        # Fallback for older edge-tts without `boundary=` kwarg
-        communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-        await communicate.save(str(out_path))
-    return word_timings
+    """Synthesize speech to MP3 with WordBoundary timings, retries, and alternate free voice fallback."""
+    if voice.startswith("en-"):
+        voice_candidates = [voice, "en-US-GuyNeural", "en-US-JennyNeural", "en-IN-PrabhatNeural", "en-US-AvaNeural"]
+    else:
+        voice_candidates = [voice, "bn-IN-BashkarNeural", "bn-IN-TanishaaNeural"]
+
+    # Deduplicate while preserving order
+    unique_voices: list[str] = []
+    for v in voice_candidates:
+        if v not in unique_voices:
+            unique_voices.append(v)
+
+    last_exc: Exception | None = None
+    for v_idx, candidate_voice in enumerate(unique_voices):
+        max_attempts = 2 if v_idx == 0 else 1
+        for attempt in range(max_attempts):
+            word_timings: list[WordTiming] = []
+            try:
+                communicate = edge_tts.Communicate(
+                    text=text, voice=candidate_voice, rate=rate, boundary="WordBoundary"
+                )
+                with out_path.open("wb") as audio_file:
+                    async for chunk in communicate.stream():
+                        ctype = chunk.get("type")
+                        if ctype == "audio":
+                            audio_file.write(chunk["data"])
+                        elif ctype == "WordBoundary":
+                            w_text = str(chunk.get("text", "")).strip()
+                            offset_s = float(chunk.get("offset", 0)) / 10_000_000.0
+                            dur_s = max(0.08, float(chunk.get("duration", 0)) / 10_000_000.0)
+                            if w_text:
+                                word_timings.append(
+                                    WordTiming(text=w_text, start=offset_s, end=offset_s + dur_s)
+                                )
+                if out_path.exists() and out_path.stat().st_size > 1000:
+                    if candidate_voice != voice:
+                        logger.info("Voice fallback succeeded using %s (primary %s failed).", candidate_voice, voice)
+                    return word_timings
+                raise RuntimeError("edge-tts returned empty audio stream.")
+            except TypeError:
+                # Fallback for older edge-tts without `boundary=` kwarg
+                communicate = edge_tts.Communicate(text=text, voice=candidate_voice, rate=rate)
+                await communicate.save(str(out_path))
+                if out_path.exists() and out_path.stat().st_size > 1000:
+                    return word_timings
+            except Exception as exc:
+                last_exc = exc
+                out_path.unlink(missing_ok=True)
+                wait_s = 2 * (attempt + v_idx + 1)
+                logger.warning(
+                    "edge-tts drop on %s (attempt %d, %s) — retrying in %ds...",
+                    candidate_voice,
+                    attempt + 1,
+                    type(exc).__name__,
+                    wait_s,
+                )
+                await asyncio.sleep(wait_s)
+
+    raise last_exc or RuntimeError(f"All edge-tts retries failed for voice {voice}")
 
 
 def _trim_silence(audio_path: Path) -> None:
