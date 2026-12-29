@@ -209,10 +209,25 @@ def run_agent(args: argparse.Namespace) -> None:
     logger.info("Step 2/5: Writing Bengali Shorts script & SEO metadata with Gemini...")
     script = generate_short_script(config, trend, short_mode=args.short_mode)
 
-    # 2.5 Fact-check script against source context (safe pass on transient 503)
+    # 2.5 Fact-check script against source context (auto-regenerate once if flagged!)
     fc_ok, fc_reason = fact_check_script(config, script, f"{trend.title}\n{trend.context}")
     if not fc_ok and not args.dry_run and not args.skip_upload:
-        logger.error("Upload blocked by Fact-Checker: %s", fc_reason)
+        logger.warning("Fact-Checker flagged attempt 1 (%s) — regenerating stricter factual script...", fc_reason)
+        strict_trend = TrendCandidate(
+            title=trend.title,
+            source=trend.source,
+            region=trend.region,
+            context=f"{trend.context}\n\nSTRICT FACT-CHECK FEEDBACK: Fix this issue and stick 100% strictly to facts in the source above: {fc_reason}",
+            traffic=trend.traffic,
+            article_url=trend.article_url,
+        )
+        script = generate_short_script(config, strict_trend, short_mode=args.short_mode)
+        fc_ok, fc_reason = fact_check_script(config, script, f"{trend.title}\n{trend.context}")
+    if not fc_ok and not args.dry_run and not args.skip_upload:
+        msg = f"⚠️ {config.channel_name} upload stopped by Fact-Checker: {fc_reason}\nTopic: {trend.title}"
+        logger.error("%s", msg)
+        send_alert(msg)
+        send_email_alert(f"[{config.channel_name}] Fact-Check Stopped Upload", msg)
         return
 
     metadata_path = config.output_dir / f"short_{run_id}_meta.json"
