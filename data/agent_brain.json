@@ -1,8 +1,8 @@
 {
   "agent_name": "Bangla Trendz Super Agent",
   "brain_version": "1.0-safe-free",
-  "evolution_count": 13,
-  "last_learned_utc": "2026-12-29T03:06:43.622057+00:00",
+  "evolution_count": 14,
+  "last_learned_utc": "2026-12-29T11:46:54.976516+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -12,16 +12,17 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 3005,
+    "views": 3021,
     "likes": 20,
     "comments": 0
   },
   "category_performance_avg": {
-    "scheduled_special": 1200.0,
+    "scheduled_special": 1201.0,
     "manual_override": 417.0,
     "news_gaming": 265.6,
     "google_trends": 192.0,
-    "news_psychology_facts": 161.0,
+    "news_psychology_facts": 162.0,
+    "news_sports": 14.0,
     "news_nature": 7.0
   },
   "top_winning_shorts": [
@@ -29,7 +30,7 @@
       "video_id": "qEYI1i6Y7l0",
       "source": "scheduled_special",
       "title": "মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Shorts",
-      "views": 1170,
+      "views": 1171,
       "likes": 2,
       "comments": 0
     },
