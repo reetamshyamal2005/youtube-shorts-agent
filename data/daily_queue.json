@@ -1,41 +1,40 @@
 {
-  "date": "2026-12-29",
-  "generated_at_ist": "2026-12-29T02:23:26.865281+05:30",
-  "candidates_scanned": 87,
+  "date": "2026-12-30",
+  "generated_at_ist": "2026-12-30T00:00:56.591127+05:30",
+  "candidates_scanned": 71,
   "morning": {
-    "topic": "V Pranav Creates History, Becomes World Rapid Chess Champion; Beats Praggnanandhaa - NDTV Profit",
-    "source": "news_sports",
-    "region": "IN",
-    "reason": "V Pranav winning the World Rapid Chess Championship by beating Praggnanandhaa is a massive historic sports achievement for India that will generate high national pride and strong engagement on YouTube Shorts.",
-    "research_facts": "['V Pranav has made history by winning the World Rapid Chess Championship, defeating fellow Indian prodigy R. Praggnanandhaa.', 'The tournament victory in Istanbul also saw Pranav edge past chess legend Magnus Carlsen to claim the prestigious title.', \"Twenty-year-old V Pranav becomes India's second-ever FIDE Rapid World Champion through this remarkable triumph.\"]",
+    "topic": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba - The Hindu",
+    "source": "world_top",
+    "region": "GLOBAL",
+    "reason": "Major breaking global geopolitical news regarding US actions involving Cuba and international reactions from figures like Putin, commanding massive worldwide interest.",
+    "research_facts": "['The Kremlin stated that Donald Trump did not inform Vladimir Putin of plans regarding a U.S. attack on Cuba.', 'This development marks a major geopolitical event involving the United States, Cuba, and Russia.', 'International attention is heavily focused on the reactions from world leaders following the reported U.S. actions.']",
     "related_headlines": [
-      "V Pranav Creates History, Becomes World Rapid Chess Champion; Beats Praggnanandhaa - NDTV Profit",
-      "V Pranav, 20, Beats Praggnanandhaa To Win World Rapid Chess Title, Edges Magnus Carlsen - Rediff.com",
-      "Meet Pranav Venkatesh - India's second-ever FIDE Rapid World Champion - ESPN India",
-      "Miracle of Istanbul: 45th seed Pranav beats Pragg, ends Magnus Carlsen’s reign to become World Rapid Champion - The Indian Express"
+      "How Russia Began Thinking the Unthinkable Again - The Atlantic",
+      "New Airstrikes Batter Tehran - The New York Times",
+      "Iran calls U.S. response \"insufficient\" amid stalled talks to end the war - CBS News",
+      "Trump Says No Iran Deal: 5 Scenarios for What Happens Next - Newsweek"
     ],
     "visual_keywords": [
-      "V Pranav chess champion",
-      "Praggnanandhaa chess tournament"
+      "US Cuba relations",
+      "Kremlin Vladimir Putin",
+      "Donald Trump press conference"
     ],
-    "researched_at_ist": "2026-12-29T02:23:37.248041+05:30",
+    "researched_at_ist": "2026-12-30T00:01:11.732385+05:30",
     "posted": false
   },
   "evening": {
-    "topic": "My Hero Academia organizers face backlash after AI-edited official artwork sparks fan outrage and forces - The Times of India",
-    "source": "news_anime",
+    "topic": "Video: Truck Driver Pulled Out Alive 4 Days After Avalanche In J&K's Minamar - NDTV",
+    "source": "india_top",
     "region": "IN",
-    "reason": "The fan outrage over My Hero Academia using AI-edited official artwork is a huge global pop-culture and anime trend with high curiosity value for young audiences and creators.",
-    "research_facts": "My Hero Academia organizers faced major fan backlash after using AI-edited official artwork. The incident sparked intense outrage among the anime community. The widespread fan anger ultimately forced organizers to address the controversy.",
-    "related_headlines": [
-      "My Hero Academia organizers face backlash after AI-edited official artwork sparks fan outrage and forces - The Times of India"
-    ],
+    "reason": "An incredible dramatic survival story of a truck driver pulled out alive 4 days after an avalanche in J&K, perfect for high emotional engagement on short-form video.",
+    "research_facts": "['A truck driver was successfully pulled out alive four days after an avalanche struck Minamar in Jammu and Kashmir.', 'The dramatic rescue operation saved the driver despite him being trapped under the debris for nearly 96 hours.', 'This incredible survival story highlights extreme rescue efforts in the avalanche-prone region.']",
+    "related_headlines": [],
     "visual_keywords": [
-      "My Hero Academia anime artwork",
-      "AI art controversy protest",
-      "manga fan outrage"
+      "JK avalanche rescue",
+      "truck driver rescued snow",
+      "Minamar avalanche Jammu Kashmir"
     ],
-    "researched_at_ist": "2026-12-29T02:23:39.868229+05:30",
+    "researched_at_ist": "2026-12-30T00:01:13.505653+05:30",
     "posted": false
   }
 }
