@@ -129,13 +129,18 @@ Report this breaking story in {target_spec.replace('Bengali', 'English')} using 
 IMPORTANT RULES:
 - Start Scene 1 with an urgent, clear **Breaking News lead** (WHO/WHAT just happened in the first 3 seconds — zero slow filler!).
 - Write crisp, easy-to-speak English sentences with verified facts, numbers, and real-world impact for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
+- **Open-Loop Retention:** Before closing one fact/scene, open a quick curiosity bridge to the next scene so viewers stay until the final second!
+- **Zero-Fluff Start:** NO greeting, NO channel name, NO "in this video" — start right in the middle of the breaking moment!
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping English words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B English question to post as the channel's first comment.
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
-- `title_candidates`: Generate EXACTLY 5 distinct catchy English Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR.
+- `title_candidates`: Generate EXACTLY 5 distinct high-CTR English Shorts titles (vary styles: open question, real number/result, warning, contrast, plain promise), each scored 1-100:
+  - **45–60 characters ideal** (put the STRONGEST words FIRST — mobile cuts off the end!), max 72 chars including `#Shorts`.
+  - One idea per title, NO repeated words, at most ONE word in ALL CAPS.
+  - Simple words a 14-year-old understands. 100% truthful — NO fake "shocking" or "gone wrong"!
 - `title`: Copy your #1 highest-scoring title here.
-- `description`: 3-4 engaging lines in English with a call-to-action ("Subscribe to Global Trends for daily world updates in 40 seconds!") and 6-8 relevant hashtags including `#Shorts #WorldNews #GlobalTrends #Trending`.
-- `tags`: 10-15 high-volume English search tags.
+- `description`: First 2 lines (~150 chars, visible before "more") = crisp summary with main search words; then 1 short CTA line ("Subscribe to Global Trends for daily world updates in 40 seconds!") + 3–5 tightly relevant hashtags including `#Shorts #WorldNews #GlobalTrends`.
+- `tags`: 8-12 clean English search tags (include alternate spellings people type in search).
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news for accurate photo search.
 - `scenes`: Exactly 6 crisp, punchy scenes:
@@ -182,13 +187,17 @@ IMPORTANT RULES:
 - STRICTLY AVOID Bangladeshi dialect words/slang (use **জল** not পানি, **স্নান** not গোসল, **নিমন্ত্রণ** not দাওয়াত, **জলখাবার** not নাস্তা, **বন্ধু/আপনি** not ভাইয়া/আপা, **ভালো** not মাশাল্লাহ/ইনশাল্লাহ style filler).
 - Write crisp, easy-to-pronounce Bengali sentences with proper punctuation (comma, দাঁড়ি `।`) so Indian Bengali TTS voices (`bn-IN-BashkarNeural` / `bn-IN-TanishaaNeural`) speak every word clearly and naturally with zero slurring or spelling mistakes.
 - Avoid unnecessary English words inside Bengali narration (transliterate well-known names/brands cleanly into accurate Bengali, e.g., `ইসরো`, `গগনযান`, `নাসা`, `গুগল`).
+- **Open-Loop Retention:** প্রতিটি সিন শেষ হওয়ার আগেই পরের সিনের জন্য ছোট একটা কৌতূহল-প্রশ্ন ছুঁড়ে দিন, যাতে দর্শক শেষ সেকেন্ড পর্যন্ত দেখে!
+- **Zero-Fluff Start:** কোনো হ্যালো/নমস্কার, চ্যানেলের নাম বা "আজকের ভিডিওতে" বলবেন না—সরাসরি আসল ব্রেকিং খবর দিয়ে শুরু!
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping Bengali words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B Bengali question to post as the channel's first comment (e.g. "আপনার মতে কোনটা সেরা—A নাকি B? কমেন্টে লিখুন!").
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
-- `title_candidates`: Generate EXACTLY 5 distinct catchy Bengali Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR. The agent will pick the highest-scoring one!
+- `title_candidates`: Generate EXACTLY 5 distinct high-CTR Bengali Shorts titles (vary styles: open question, real number/result, warning, contrast, plain promise), each scored 1-100:
+  - **45–60 characters ideal** (সবচেয়ে শক্তিশালী শব্দ শুরুতে — মোবাইলে শেষের অংশ কেটে যায়!), max 72 chars including `#Shorts`.
+  - One idea per title, NO repeated words, simple everyday Bengali words. 100% truthful — NO fake clickbait!
 - `title`: Copy your #1 highest-scoring title here.
-- `description`: 3-4 engaging lines in Bengali with a call-to-action ("এরকম আরও ট্রেন্ডিং আপডেটের জন্য Subscribe করুন!") and 6-8 relevant hashtags including `#Shorts #BanglaFacts #Trending`.
-- `tags`: 10-15 search tags mixing Bengali and English.
+- `description`: First 2 lines (~150 chars, visible before "more") = crisp summary with main search words; then 1 short CTA line ("এরকম আরও তাজা খবরের জন্য Subscribe করুন!") + 3–5 tightly relevant hashtags including `#Shorts #BanglaFacts #Trending`.
+- `tags`: 8-12 clean search tags mixing Bengali and English (include alternate spellings people type in search).
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news (e.g. "Grand Theft Auto VI", "SEBI India", "Virat Kohli cricket", "Sensex stock market", "Cyclone rain India", "One Piece anime"). This is used to fetch exact matching photos!
 - `scenes`: Exactly 5-6 tight, zero-fluff reporter scenes so the total spoken audio lands right in the **32 to 42 second viral sweet spot**:
