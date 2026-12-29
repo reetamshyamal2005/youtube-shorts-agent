@@ -117,7 +117,57 @@ def generate_short_script(
         else "**32 to 40 second (high-retention viral sweet spot!)** YouTube Short (**5 fast punchy scenes**, ~95 to 120 Bengali words total)"
     )
 
-    prompt = f"""
+    if config.default_language == "en":
+        prompt = f"""
+You are an expert global English YouTube Shorts creator for the channel 'Global Trends' whose videos go viral worldwide (US, UK, India, Europe, Asia).
+{playbook_block}{learnings_block}
+Trending Topic: {trend.title}
+Context: {trend.context}
+Region: {trend.region}
+
+Create a complete, high-retention {target_spec.replace('Bengali', 'English')} in **natural, punchy, global conversational English**.
+IMPORTANT RULES:
+- Write crisp, clear, exciting global English for `narration`, `caption_highlight`, `hook_headline`, `pinned_comment_text`, and `description`.
+- `hook_headline`: 3-5 ULTRA-punchy scroll-stopping English words shown as a giant badge from 0.0s to 2.5s!
+- `pinned_comment_text`: A super short, friendly 1-word A/B English question to post as the channel's first comment.
+- Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
+- `title_candidates`: Generate EXACTLY 5 distinct catchy English Shorts titles (each max 82 chars, ending with `#Shorts`) with an integer `score` (1-100) for curiosity, clarity & CTR.
+- `title`: Copy your #1 highest-scoring title here.
+- `description`: 3-4 engaging lines in English with a call-to-action ("Subscribe to Global Trends for daily world updates in 40 seconds!") and 6-8 relevant hashtags including `#Shorts #WorldNews #GlobalTrends #Trending`.
+- `tags`: 10-15 high-volume English search tags.
+- `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
+- `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news for accurate photo search.
+- `scenes`: Exactly 6 crisp, punchy scenes:
+  - Scene 1 MUST be a strong 3-second scroll-stopping hook.
+  - Middle scenes (2-5) explain the global trending topic clearly with verified facts, backstory, and why it matters.
+  - Scene 6 ends with an easy 1-word A/B comment question + clear Subscribe nudge. Include 1 natural Like trigger in Scene 3 or 4.
+  - `visual_query`: 2-4 exact English words naming the real subject/entity.
+  - `cartoon_prompt`: Vivid 15-25 word English prompt describing a bold vertical 9:16 cartoon explainer scene, NO text inside image.
+  - `caption_highlight`: Very short punchy English phrase (2-4 words).
+- Do NOT make up fake statistics or defamatory claims. Stick strictly to verified context.
+
+Return STRICT JSON matching this schema:
+{{
+  "title": "...",
+  "title_candidates": [{{"title": "...", "score": 90}}],
+  "hook_headline": "...",
+  "pinned_comment_text": "...",
+  "description": "...",
+  "tags": ["...", "..."],
+  "category_id": "25",
+  "topic_entity": "...",
+  "scenes": [
+    {{
+      "narration": "...",
+      "visual_query": "...",
+      "cartoon_prompt": "...",
+      "caption_highlight": "..."
+    }}
+  ]
+}}
+""".strip()
+    else:
+        prompt = f"""
 You are an expert Indian Bengali (West Bengal / Kolkata) YouTube Shorts creator whose videos regularly go viral across India.
 {playbook_block}{learnings_block}
 Trending Topic: {trend.title}

@@ -1,0 +1,99 @@
+name: Global Trends English YouTube Shorts Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "post (create & upload English Short) or plan (nightly TOP 2 global research + email)"
+        required: false
+        default: "post"
+        type: choice
+        options:
+          - post
+          - plan
+      topic:
+        description: "Optional manual topic override"
+        required: false
+        default: ""
+      skip_upload:
+        description: "Generate video only without uploading"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: global-trends-shorts
+  cancel-in-progress: false
+
+jobs:
+  run-global-trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fontconfig
+          fc-cache -fv
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Global Trends Agent (English)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_TOKEN_JSON_EN: ${{ secrets.YOUTUBE_TOKEN_JSON_EN }}
+          DEFAULT_LANGUAGE: "en"
+          CHANNEL_NAME: "Global Trends"
+          YOUTUBE_TOKEN_ENV: "YOUTUBE_TOKEN_JSON_EN"
+          VOICE_NAME: "en-US-AndrewNeural"
+          VOICE_NAMES: "en-US-AndrewNeural,en-US-AvaNeural"
+          VOICE_RATE: "+10%"
+          UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'public' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "plan" ]; then
+            python -m agent.daily_planner --lang en
+          else
+            ARGS="--lang en"
+            if [ -n "${{ github.event.inputs.topic }}" ]; then
+              ARGS="$ARGS --topic \"${{ github.event.inputs.topic }}\""
+            fi
+            if [ "${{ github.event.inputs.skip_upload }}" = "true" ]; then
+              ARGS="$ARGS --skip-upload"
+            fi
+            eval python main.py $ARGS
+          fi
+
+      - name: Commit Global Trends history & queue
+        run: |
+          git config user.name "youtube-shorts-agent"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/history_en.json data/daily_queue_en.json data/run_log.jsonl 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Global Trends English history/queue"
+            for i in 1 2 3; do
+              if git push; then
+                break
+              fi
+              git pull --rebase -X theirs origin main || git rebase --abort || true
+              sleep 3
+            done
+          fi

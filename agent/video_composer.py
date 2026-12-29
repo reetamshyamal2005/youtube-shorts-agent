@@ -103,7 +103,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     # Consistent top-left channel watermark HUD (matches style-sheet.md)
     if total_est > 0:
         lines.append(
-            f"Dialogue: 2,{_ass_timestamp(0.0)},{_ass_timestamp(total_est)},BrandHUD,,0,0,0,,Bangla Trendz"
+            f"Dialogue: 2,{_ass_timestamp(0.0)},{_ass_timestamp(total_est)},BrandHUD,,0,0,0,,{config.channel_name}"
         )
 
     # Golden 3-second scroll-stopping Hook Headline badge (0.0s -> 2.5s, centered inside 9:16 Safe Zone!)

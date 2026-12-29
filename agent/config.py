@@ -137,6 +137,8 @@ class AgentConfig:
     # Upload Settings
     upload_privacy: str = field(default_factory=lambda: os.getenv("UPLOAD_PRIVACY", "private").strip().lower())
     default_language: str = field(default_factory=lambda: os.getenv("DEFAULT_LANGUAGE", "bn").strip().lower())
+    channel_name: str = field(default_factory=lambda: os.getenv("CHANNEL_NAME", "Bangla Trendz").strip() or "Bangla Trendz")
+    token_env_var: str = field(default_factory=lambda: os.getenv("YOUTUBE_TOKEN_ENV", "YOUTUBE_TOKEN_JSON").strip() or "YOUTUBE_TOKEN_JSON")
 
     def ensure_dirs(self) -> None:
         for path in (self.data_dir, self.output_dir, self.tmp_dir, self.music_dir):

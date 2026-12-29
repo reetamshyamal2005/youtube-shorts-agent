@@ -29,7 +29,8 @@ def _load_credentials(config: AgentConfig, allow_interactive: bool = False) -> C
     creds: Credentials | None = None
 
     # 1. Prefer GitHub Actions / environment secret if present (keep token's own scopes so old tokens never break!)
-    env_token = os.getenv("YOUTUBE_TOKEN_JSON", "").strip()
+    env_var = getattr(config, "token_env_var", "YOUTUBE_TOKEN_JSON") or "YOUTUBE_TOKEN_JSON"
+    env_token = os.getenv(env_var, "").strip()
     if env_token:
         info = json.loads(env_token)
         token_scopes = info.get("scopes") or SCOPES

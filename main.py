@@ -66,6 +66,12 @@ def parse_args() -> argparse.Namespace:
         help="Target 22-28s punchy fast Short (3-4 scenes) instead of default ~50s (6 scenes).",
     )
     parser.add_argument(
+        "--lang",
+        choices=["bn", "en"],
+        default="bn",
+        help="Channel language/profile: 'bn' (Bangla Trendz) or 'en' (Global Trends).",
+    )
+    parser.add_argument(
         "--keep-tmp",
         action="store_true",
         help="Keep intermediate scene clips and audio files inside tmp/.",
@@ -75,6 +81,14 @@ def parse_args() -> argparse.Namespace:
 
 def run_agent(args: argparse.Namespace) -> None:
     config = AgentConfig()
+    if getattr(args, "lang", "bn") == "en":
+        config.default_language = "en"
+        config.channel_name = "Global Trends"
+        config.history_file = config.data_dir / "history_en.json"
+        config.token_file = config.root_dir / "token_en.json"
+        config.token_env_var = "YOUTUBE_TOKEN_JSON_EN"
+        config.voice_name = "en-US-AndrewNeural"
+        config.voice_names = ["en-US-AndrewNeural", "en-US-AvaNeural"]
     config.ensure_dirs()
     # Note: runtime pip auto-update is disabled for stability (requirements.txt is pinned).
     # Safe 10x self-tuning: evolve bounded editing & pacing params from real YouTube metrics!
@@ -102,7 +116,7 @@ def run_agent(args: argparse.Namespace) -> None:
 
     # 1. Trend Analysis (Priority: --topic -> next_topic.json -> nightly daily_queue.json -> live search!)
     next_topic_file = config.data_dir / "next_topic.json"
-    daily_queue_file = config.data_dir / "daily_queue.json"
+    daily_queue_file = config.data_dir / ("daily_queue_en.json" if config.default_language == "en" else "daily_queue.json")
     scheduled_topic = ""
     scheduled_source = "scheduled_special"
     scheduled_context = "User-scheduled top viral topic for today"
@@ -137,7 +151,7 @@ def run_agent(args: argparse.Namespace) -> None:
                 logger.info("daily_queue.json missing/stale for %s — auto-running nightly planner (self-heal)...", _today_ist)
                 from agent.daily_planner import run_nightly_plan
 
-                run_nightly_plan()
+                run_nightly_plan(lang=config.default_language)
             except Exception as exc:
                 logger.warning("Auto-planner self-heal skipped: %s", str(exc)[:120])
 
@@ -368,14 +382,14 @@ def run_agent(args: argparse.Namespace) -> None:
         watch_url = f"https://youtube.com/shorts/{video_id}"
         logger.info("Watch URL: %s", watch_url)
         summary_msg = (
-            f"✅ Bangla Trendz Uploaded!\n"
+            f"✅ {config.channel_name} Uploaded!\n"
             f"Title: {script.title}\n"
             f"URL: {watch_url}\n"
             f"Duration: {qa_report.duration:.1f}s | Exact media: {real_media_count}/{len(medias)}\n"
             f"Pin comment idea: {script.pinned_comment_text or 'N/A'}"
         )
         send_alert(summary_msg)
-        send_email_alert(f"[Bangla Trendz] Posted: {script.title[:65]}", summary_msg)
+        send_email_alert(f"[{config.channel_name}] Posted: {script.title[:65]}", summary_msg)
 
 
 if __name__ == "__main__":
