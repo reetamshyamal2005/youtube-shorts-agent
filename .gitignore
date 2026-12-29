@@ -2,6 +2,7 @@
 .env
 client_secrets.json
 token.json
+token_*.json
 
 # Python
 __pycache__/
