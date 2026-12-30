@@ -20,21 +20,27 @@
       "Donald Trump press conference"
     ],
     "researched_at_ist": "2026-12-30T00:01:11.732385+05:30",
-    "posted": false
+    "posted": true
   },
   "evening": {
-    "topic": "Video: Truck Driver Pulled Out Alive 4 Days After Avalanche In J&K's Minamar - NDTV",
-    "source": "india_top",
-    "region": "IN",
-    "reason": "An incredible dramatic survival story of a truck driver pulled out alive 4 days after an avalanche in J&K, perfect for high emotional engagement on short-form video.",
-    "research_facts": "['A truck driver was successfully pulled out alive four days after an avalanche struck Minamar in Jammu and Kashmir.', 'The dramatic rescue operation saved the driver despite him being trapped under the debris for nearly 96 hours.', 'This incredible survival story highlights extreme rescue efforts in the avalanche-prone region.']",
-    "related_headlines": [],
-    "visual_keywords": [
-      "JK avalanche rescue",
-      "truck driver rescued snow",
-      "Minamar avalanche Jammu Kashmir"
+    "topic": "Cristiano Ronaldo hits 20 Globe Soccer Awards in Dubai, opens huge gap over Lionel Messi - World Soccer Talk",
+    "source": "news_sports",
+    "region": "GLOBAL",
+    "reason": "Massive fresh 30 Dec 2026 Ronaldo vs Messi viral football story with huge West Bengal & India fanbase — drives high Likes, Comments & Shares.",
+    "research_facts": "At the 2026 Globe Soccer Awards in Dubai, Cristiano Ronaldo took his 15-year Globe Soccer Awards tally to 20 trophies. He also urged world leaders to stop the wars and said the world needs peace (reported by Al Jazeera, CNN, BBC and DW News). He also hinted at possible future plans after football including Hollywood/acting.",
+    "related_headlines": [
+      "Cristiano Ronaldo 15-year Globe Soccer Awards collection reaches 20 - World Soccer Talk",
+      "Cristiano Ronaldo makes plea for world peace: Stop the wars - Al Jazeera",
+      "Cristiano Ronaldo calls for world leaders to stop the wars - CNN",
+      "James Bond or Hollywood blockbusters? Ronaldo clues about future after football - Times of India"
     ],
-    "researched_at_ist": "2026-12-30T00:01:13.505653+05:30",
+    "visual_keywords": [
+      "Cristiano Ronaldo trophy awards",
+      "Cristiano Ronaldo Dubai stage",
+      "Lionel Messi football match",
+      "Cristiano Ronaldo Portugal stadium"
+    ],
+    "researched_at_ist": "2026-12-30T12:14:00+05:30",
     "posted": false
   }
 }
