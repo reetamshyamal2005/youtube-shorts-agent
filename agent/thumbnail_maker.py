@@ -1,7 +1,10 @@
-"""100% FREE High-CTR Thumbnail Maker for Shorts (9:16) & Weekly Long Videos (16:9).
+"""100% FREE Broadcast-Grade High-CTR Thumbnail Maker for Shorts (9:16) & Weekly Long Videos (16:9).
 
-Uses only Pillow (zero new packages, ~0.15s CPU). Automatically uses clean ASCII/English
-headlines on platforms where Pillow lacks HarfBuzz (`raqm`) so broken Bengali boxes never appear.
+Uses only Pillow (zero new packages, ~0.2s CPU). Features:
+- Smooth vertical gradient vignette (no harsh flat boxes!)
+- Live-TV red BREAKING dot badge + glowing cyan/gold newsroom accent bars
+- Image sharpness, contrast & vibrancy boost so hero photos POP on mobile
+- Multi-layer drop-shadow headlines + safe English fallback when Pillow lacks HarfBuzz (`raqm`)
 """
 
 from __future__ import annotations
@@ -43,7 +46,7 @@ def _load_font(size: int, bold: bool = True, unicode_bn: bool = False) -> ImageF
     return ImageFont.load_default()
 
 
-def _wrap_words(text: str, max_chars_per_line: int = 18, max_lines: int = 2) -> list[str]:
+def _wrap_words(text: str, max_chars_per_line: int = 15, max_lines: int = 2) -> list[str]:
     words = text.strip().split()
     lines: list[str] = []
     cur = ""
@@ -67,12 +70,84 @@ def _pick_safe_headline(headline: str, fallback_entity: str, lang: str) -> tuple
     h = headline.split("#")[0].strip()
     is_ascii = all(ord(c) < 128 for c in h)
     if lang == "en" or is_ascii:
-        return h or fallback_entity or "BREAKING NEWS", False
+        return (h or fallback_entity or "BREAKING NEWS").upper(), False
     if _has_raqm():
         return h, True
-    # Safe clean English fallback (never broken dotted circles!)
     clean_fb = "".join(c for c in (fallback_entity or "") if ord(c) < 128).strip()
     return (clean_fb or "BREAKING NEWS").upper(), False
+
+
+def _enhance_hero_photo(bg_image: Path | None, tw: int, th: int) -> Image.Image:
+    if bg_image and bg_image.exists():
+        try:
+            base = Image.open(bg_image).convert("RGB")
+            base = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS)
+            base = ImageEnhance.Contrast(base).enhance(1.18)
+            base = ImageEnhance.Color(base).enhance(1.22)
+            base = ImageEnhance.Sharpness(base).enhance(1.30)
+            return base
+        except Exception:
+            pass
+    return Image.new("RGB", (tw, th), (8, 16, 38))
+
+
+def _apply_smooth_gradient(img: Image.Image, top_alpha: int = 165, top_h: float = 0.24, bot_alpha: int = 235, bot_h: float = 0.42) -> Image.Image:
+    """Apply smooth top + bottom cinema gradients so center photo stays bright & vibrant."""
+    tw, th = img.size
+    overlay = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    top_px = int(th * top_h)
+    bot_px = int(th * bot_h)
+    step = 4
+    for y in range(0, top_px, step):
+        t = 1.0 - (y / max(1, top_px))
+        a = int(top_alpha * (t ** 1.45))
+        od.rectangle((0, y, tw, min(th, y + step)), fill=(6, 12, 28, a))
+    for i in range(0, bot_px, step):
+        y = th - bot_px + i
+        t = i / max(1, bot_px)
+        a = int(bot_alpha * (t ** 1.25))
+        od.rectangle((0, y, tw, min(th, y + step)), fill=(6, 11, 24, a))
+    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+
+
+def _draw_outlined_text(
+    draw: ImageDraw.ImageDraw,
+    pos: tuple[int, int],
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    fill: tuple[int, int, int],
+    outline_px: int = 4,
+) -> None:
+    x, y = pos
+    # Deep shadow + crisp outline for instant mobile legibility
+    draw.text((x + outline_px + 2, y + outline_px + 4), text, font=font, fill=(0, 0, 0))
+    for ox in (-outline_px, 0, outline_px):
+        for oy in (-outline_px, 0, outline_px):
+            if ox != 0 or oy != 0:
+                draw.text((x + ox, y + oy), text, font=font, fill=(4, 8, 18))
+    draw.text((x, y), text, font=font, fill=fill)
+
+
+def _draw_live_breaking_pill(
+    draw: ImageDraw.ImageDraw,
+    x: int,
+    y: int,
+    label: str = "BREAKING",
+    height: int = 76,
+) -> int:
+    """Draw a sharp TV-newsroom red pill with white live dot; returns right edge x."""
+    font = _load_font(int(height * 0.56), bold=True)
+    bb = draw.textbbox((0, 0), label, font=font)
+    tw = bb[2] - bb[0]
+    pill_w = tw + int(height * 1.15)
+    draw.rounded_rectangle((x, y, x + pill_w, y + height), radius=16, fill=(220, 38, 38))
+    dot_r = int(height * 0.16)
+    cx = x + int(height * 0.42)
+    cy = y + height // 2
+    draw.ellipse((cx - dot_r, cy - dot_r, cx + dot_r, cy + dot_r), fill=(255, 255, 255))
+    draw.text((x + int(height * 0.76), y + int(height * 0.16)), label, font=font, fill=(255, 255, 255))
+    return x + pill_w
 
 
 def make_short_thumbnail(
@@ -83,61 +158,43 @@ def make_short_thumbnail(
     fallback_entity: str = "",
     lang: str = "bn",
 ) -> Path:
-    """Create a punchy 1080x1920 high-CTR Shorts cover/thumbnail."""
+    """Create a broadcast-grade 1080x1920 high-CTR Shorts cover/thumbnail."""
     tw, th = 1080, 1920
-    if bg_image and bg_image.exists():
-        try:
-            base = Image.open(bg_image).convert("RGB")
-            base = ImageEnhance.Contrast(base).enhance(1.14)
-            base = ImageEnhance.Color(base).enhance(1.18)
-            img = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS)
-        except Exception:
-            img = Image.new("RGB", (tw, th), (10, 18, 42))
-    else:
-        img = Image.new("RGB", (tw, th), (10, 18, 42))
-
-    overlay = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    # Dark top & bottom readability bands (keep center photo vibrant!)
-    od.rectangle((0, 0, tw, 360), fill=(6, 12, 28, 165))
-    od.rectangle((0, th - 640, tw, th), fill=(6, 12, 28, 220))
-    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-
+    img = _enhance_hero_photo(bg_image, tw, th)
+    img = _apply_smooth_gradient(img, top_alpha=175, top_h=0.22, bot_alpha=242, bot_h=0.44)
     d = ImageDraw.Draw(img)
-    # Vibrant framing bars
-    d.rectangle((0, 0, tw, 18), fill=(0, 229, 255))
-    d.rectangle((0, th - 18, tw, th), fill=(255, 64, 129))
 
-    # Top pill badge
-    f_badge = _load_font(46, bold=True)
-    f_ch = _load_font(40, bold=True)
-    d.rounded_rectangle((56, 120, 420, 208), radius=22, fill=(255, 213, 79))
-    d.text((88, 136), "BREAKING", font=f_badge, fill=(10, 16, 30))
-    d.text((448, 140), channel.upper()[:18], font=f_ch, fill=(0, 229, 255))
+    # Crisp neon top/bottom broadcast framing lines
+    d.rectangle((0, 0, tw, 16), fill=(0, 229, 255))
+    d.rectangle((0, th - 16, tw, th), fill=(255, 213, 79))
 
-    # Big high-contrast headline in lower safe zone
+    # Top LIVE red BREAKING pill + channel tag
+    right_x = _draw_live_breaking_pill(d, 56, 118, label="BREAKING", height=82)
+    f_ch = _load_font(42, bold=True)
+    d.text((right_x + 28, 134), channel.upper()[:18], font=f_ch, fill=(0, 229, 255))
+
+    # Bold centered headline in lower safe zone with alternating white/gold highlight line!
     safe_text, use_bn = _pick_safe_headline(headline, fallback_entity, lang)
-    lines = _wrap_words(safe_text, max_chars_per_line=15 if not use_bn else 18, max_lines=2)
-    f_head = _load_font(96 if len(lines) <= 1 else 84, bold=True, unicode_bn=use_bn)
-    y = th - 500
-    for ln in lines:
+    lines = _wrap_words(safe_text, max_chars_per_line=14 if not use_bn else 18, max_lines=2)
+    f_head = _load_font(102 if len(lines) <= 1 else 90, bold=True, unicode_bn=use_bn)
+    y = th - 510 if len(lines) == 2 else th - 445
+    for idx, ln in enumerate(lines):
         bb = d.textbbox((0, 0), ln, font=f_head)
         lw = bb[2] - bb[0]
         x = (tw - lw) // 2
-        # Crisp black outline shadow for instant readability on phones
-        for ox, oy in ((-4, 4), (4, 4), (-4, -4), (4, -4)):
-            d.text((x + ox, y + oy), ln, font=f_head, fill=(0, 0, 0))
-        d.text((x, y), ln, font=f_head, fill=(255, 255, 255))
-        y += 116
+        color = (255, 213, 79) if idx == 1 else (255, 255, 255)
+        _draw_outlined_text(d, (x, y), ln, f_head, fill=color, outline_px=5)
+        y += 120
 
-    # Bottom accent CTA line
-    f_cta = _load_font(40, bold=True)
-    cta = "WATCH NOW  •  40 SEC UPDATE"
+    # Bottom yellow TV-news ticker accent strip
+    d.rounded_rectangle((170, th - 220, tw - 170, th - 144), radius=18, fill=(255, 213, 79))
+    f_cta = _load_font(38, bold=True)
+    cta = "WATCH FULL REPORT  •  40 SEC"
     bb = d.textbbox((0, 0), cta, font=f_cta)
-    d.text(((tw - (bb[2] - bb[0])) // 2, th - 210), cta, font=f_cta, fill=(255, 213, 79))
+    d.text(((tw - (bb[2] - bb[0])) // 2, th - 204), cta, font=f_cta, fill=(10, 16, 30))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, quality=92, optimize=True)
+    img.save(out_path, quality=93, optimize=True)
     return out_path
 
 
@@ -149,43 +206,29 @@ def make_long_thumbnail(
     fallback_entity: str = "",
     lang: str = "bn",
 ) -> Path:
-    """Create a punchy 1280x720 high-CTR YouTube Long Video thumbnail."""
+    """Create a broadcast-grade 1280x720 high-CTR YouTube Long Video thumbnail."""
     tw, th = 1280, 720
-    if bg_image and bg_image.exists():
-        try:
-            base = Image.open(bg_image).convert("RGB")
-            base = ImageEnhance.Contrast(base).enhance(1.15)
-            base = ImageEnhance.Color(base).enhance(1.20)
-            img = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS)
-        except Exception:
-            img = Image.new("RGB", (tw, th), (10, 22, 48))
-    else:
-        img = Image.new("RGB", (tw, th), (10, 22, 48))
-
-    overlay = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    od.rectangle((0, 0, tw, th), fill=(6, 12, 28, 120))
-    od.rectangle((0, th - 270, tw, th), fill=(6, 12, 28, 215))
-    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-
+    img = _enhance_hero_photo(bg_image, tw, th)
+    img = _apply_smooth_gradient(img, top_alpha=145, top_h=0.28, bot_alpha=242, bot_h=0.52)
     d = ImageDraw.Draw(img)
+
+    # Top/bottom broadcast bars
     d.rectangle((0, 0, tw, 12), fill=(0, 229, 255))
-    d.rectangle((0, th - 12, tw, th), fill=(255, 64, 129))
-    d.rounded_rectangle((46, 44, 374, 118), radius=16, fill=(255, 213, 79))
+    d.rectangle((0, th - 12, tw, th), fill=(255, 213, 79))
 
-    f_badge = _load_font(44, True)
+    # Top LIVE red TOP 5 pill + channel tag
+    right_x = _draw_live_breaking_pill(d, 48, 42, label="TOP 5 NEWS", height=72)
     f_ch = _load_font(36, True)
-    d.text((70, 56), "TOP 5 NEWS", font=f_badge, fill=(10, 16, 30))
-    d.text((402, 62), channel.upper(), font=f_ch, fill=(0, 229, 255))
+    d.text((right_x + 26, 56), channel.upper(), font=f_ch, fill=(0, 229, 255))
 
+    # Sharp vertical accent slash + bold headline
+    d.rectangle((48, th - 224, 64, th - 72), fill=(255, 213, 79))
     safe_text, use_bn = _pick_safe_headline(headline, fallback_entity or "WEEKLY TOP 5 NEWS", lang)
-    f_title = _load_font(66, True, unicode_bn=use_bn)
-    short_head = safe_text[:34]
-    for ox, oy in ((-3, 3), (3, 3)):
-        d.text((52 + ox, th - 208 + oy), short_head, font=f_title, fill=(0, 0, 0))
-    d.text((52, th - 208), short_head, font=f_title, fill=(255, 255, 255))
-    d.text((52, th - 104), "WEEKLY BREAKING ROUNDUP", font=f_ch, fill=(255, 213, 79))
+    f_title = _load_font(72, True, unicode_bn=use_bn)
+    short_head = safe_text[:30]
+    _draw_outlined_text(d, (84, th - 224), short_head, f_title, fill=(255, 255, 255), outline_px=4)
+    d.text((86, th - 124), "WEEKLY BREAKING REPORT  •  FULL ROUNDUP", font=f_ch, fill=(255, 213, 79))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, quality=93, optimize=True)
+    img.save(out_path, quality=94, optimize=True)
     return out_path
