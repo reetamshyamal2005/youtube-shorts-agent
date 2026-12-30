@@ -1,15 +1,24 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 12,
+  "tuning_cycle": 13,
   "active_editing_preset": "energetic_viral",
   "preferred_voice_rate": "+14%",
   "preferred_bgm_volume": 0.085,
   "preferred_sfx_volume": 0.2,
   "preferred_hook_style": "secret_or_shock_reveal",
-  "preferred_cta_style": "identity_like_plus_ab_comment",
+  "preferred_cta_style": "direct_1_word_debate_question",
+  "preferred_duration_sec": 34,
+  "top_categories": [
+    "scheduled_special",
+    "manual_override",
+    "news_gaming",
+    "google_trends"
+  ],
+  "low_categories": [],
   "notes": [
     "Top performer uses a shock/secret angle — favoring reveal hooks.",
-    "High views but low comments — boosting energetic_viral pacing + A/B CTA."
+    "Good views but low comments — boosting energetic_viral + 1-word debate CTA."
   ],
-  "last_tuned_utc": "2026-12-30T03:01:12.776574+00:00"
+  "last_tuned_utc": "2026-12-30T12:14:05.903862+00:00",
+  "lang": "bn"
 }
