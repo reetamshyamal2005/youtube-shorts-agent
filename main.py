@@ -19,7 +19,8 @@ from agent.self_healer import retry_step
 from agent.trend_analyzer import TrendCandidate, select_trending_topic
 from agent.video_composer import compose_short_video
 from agent.voice_generator import export_srt_from_audios, generate_scene_voiceovers
-from agent.youtube_uploader import post_first_comment, upload_short_to_youtube, upload_srt_caption
+from agent.thumbnail_maker import make_short_thumbnail
+from agent.youtube_uploader import post_first_comment, upload_short_to_youtube, upload_srt_caption, upload_thumbnail
 
 logging.basicConfig(
     level=logging.INFO,
@@ -327,6 +328,24 @@ def run_agent(args: argparse.Namespace) -> None:
             attempts=2,
             base_delay=4.0,
         )
+        # Auto-generate & upload a crisp 1080x1920 high-CTR Shorts cover/thumbnail (100% free Pillow)
+        thumb_path = config.output_dir / f"short_{run_id}_thumb.jpg"
+        try:
+            hero_media = next((m.path for m in medias if m.media_type == "image" and m.path.exists()), None)
+            make_short_thumbnail(
+                thumb_path,
+                hero_media,
+                config.channel_name,
+                script.hook_headline or script.title,
+                fallback_entity=script.topic_entity,
+                lang=config.default_language,
+            )
+            upload_thumbnail(config, video_id, thumb_path)
+            thumb_path.unlink(missing_ok=True)
+        except Exception as exc:
+            logger.debug("Shorts thumbnail skipped safely: %s", str(exc)[:80])
+            thumb_path.unlink(missing_ok=True)
+
         # Optional auto first comment & .srt captions (auto-activates when youtube.force-ssl scope exists!)
         post_first_comment(config, video_id, script.pinned_comment_text)
         upload_srt_caption(config, video_id, output_srt, language=config.default_language)

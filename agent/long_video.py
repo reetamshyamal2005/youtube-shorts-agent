@@ -28,6 +28,7 @@ from agent.media_fetcher import _fetch_wikipedia_lead_image, _search_wikimedia_c
 from agent.notifier import send_alert, send_email_alert
 from agent.script_writer import Scene, ShortScript
 from agent.voice_generator import _synthesize_one, _trim_silence, probe_duration
+from agent.thumbnail_maker import make_long_thumbnail
 from agent.youtube_uploader import upload_short_to_youtube, upload_thumbnail
 
 logging.basicConfig(
@@ -489,7 +490,14 @@ def run_weekly_long_video(lang: str = "bn", skip_upload: bool = False, privacy: 
     thumb_path = config.output_dir / f"weekly_top5_{lang}_{run_id}_thumb.jpg"
     hero_img = next((s.image_path for s in segments if s.label.startswith("NEWS 1") and s.image_path), segments[0].image_path)
     try:
-        _build_weekly_thumbnail(thumb_path, hero_img, config.channel_name, title)
+        make_long_thumbnail(
+            thumb_path,
+            hero_img,
+            config.channel_name,
+            title,
+            fallback_entity="WEEKLY TOP 5 NEWS",
+            lang=lang,
+        )
         logger.info("Custom 1280x720 thumbnail ready: %s", thumb_path.name)
     except Exception as exc:
         logger.warning("Thumbnail generation skipped: %s", str(exc)[:80])
