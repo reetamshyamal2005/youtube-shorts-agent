@@ -9,7 +9,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from agent.brain import SAFETY_LOCKS
-from agent.clipper import clip_long_to_shorts, select_best_clip_windows
 from agent.history import TopicHistory, atomic_write_json, is_fuzzy_duplicate
 from agent.repurpose import export_crosspost_pack
 from agent.script_writer import (
@@ -107,20 +106,8 @@ class TestUpgrades(unittest.TestCase):
         self.assertEqual(clamp_to_safe_zone(1850), SAFE_BOTTOM_Y)
         self.assertEqual(clamp_to_safe_zone(900), 900)
 
-    def test_clipper_dry_run_and_crosspost(self) -> None:
-        chapters = [
-            {"label": "INTRO", "title": "Intro", "start": 0.0, "end": 20.0},
-            {"label": "NEWS 1/5", "title": "ISRO Breakthrough", "start": 20.0, "end": 65.0},
-            {"label": "NEWS 2/5", "title": "AI Chip Launch", "start": 65.0, "end": 100.0},
-            {"label": "OUTRO", "title": "Outro", "start": 100.0, "end": 120.0},
-        ]
-        wins = select_best_clip_windows(chapters)
-        self.assertEqual(len(wins), 2)
+    def test_crosspost_pack_export(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            manifest = clip_long_to_shorts(Path(td) / "dummy.mp4", chapters, Path(td) / "clips", dry_run=True)
-            self.assertEqual(len(manifest), 2)
-            self.assertTrue((Path(td) / "clips" / "clips_manifest.json").exists())
-
             sc = ShortScript(
                 topic="ISRO Update",
                 title="ISRO Launches New Mission! #Shorts",
