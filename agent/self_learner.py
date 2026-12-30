@@ -21,55 +21,80 @@ logger = logging.getLogger(__name__)
 def _fetch_youtube_analytics_retention(creds: Any, video_ids: list[str]) -> dict[str, dict[str, float]]:
     """Fetch last-28-day per-video retention & conversion from free YouTube Analytics API v2.
 
-    Gracefully returns {} if `yt-analytics.readonly` scope isn't granted yet.
+    Logs clear actionable diagnostics if `yt-analytics.readonly` scope is missing or the
+    YouTube Analytics API is disabled in Google Cloud Console. Retries transient errors cleanly.
     """
+    import time
+
     scopes = set(getattr(creds, "scopes", None) or [])
     if "https://www.googleapis.com/auth/yt-analytics.readonly" not in scopes:
+        logger.info(
+            "YouTube Analytics retention skipped: token is missing scope "
+            "'https://www.googleapis.com/auth/yt-analytics.readonly'. "
+            "Run `python setup_auth.py` once on PC and update YOUTUBE_TOKEN_JSON / YOUTUBE_TOKEN_JSON_EN to enable!"
+        )
         return {}
     if not video_ids:
         return {}
 
-    try:
-        from googleapiclient.discovery import build
+    from googleapiclient.discovery import build
 
-        ya = build("youtubeAnalytics", "v2", credentials=creds)
-        end_d = datetime.now(timezone.utc).date()
-        start_d = end_d - timedelta(days=28)
-        ids_filter = ",".join(video_ids[:45])
-        resp = (
-            ya.reports()
-            .query(
-                ids="channel==MINE",
-                startDate=start_d.isoformat(),
-                endDate=end_d.isoformat(),
-                dimensions="video",
-                metrics="views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares,subscribersGained",
-                filters=f"video=={ids_filter}",
-                maxResults=50,
+    ya = build("youtubeAnalytics", "v2", credentials=creds)
+    end_d = datetime.now(timezone.utc).date()
+    start_d = end_d - timedelta(days=28)
+    ids_filter = ",".join(video_ids[:45])
+
+    for attempt in range(3):
+        try:
+            resp = (
+                ya.reports()
+                .query(
+                    ids="channel==MINE",
+                    startDate=start_d.isoformat(),
+                    endDate=end_d.isoformat(),
+                    dimensions="video",
+                    metrics="views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,shares,subscribersGained",
+                    filters=f"video=={ids_filter}",
+                    maxResults=50,
+                )
+                .execute()
             )
-            .execute()
-        )
-        out: dict[str, dict[str, float]] = {}
-        for row in resp.get("rows", []) or []:
-            if len(row) < 9:
-                continue
-            vid = str(row[0])
-            out[vid] = {
-                "views": float(row[1] or 0),
-                "minutes_watched": float(row[2] or 0),
-                "avg_view_duration": float(row[3] or 0),
-                "avg_view_pct": float(row[4] or 0),
-                "likes": float(row[5] or 0),
-                "comments": float(row[6] or 0),
-                "shares": float(row[7] or 0),
-                "subscribers_gained": float(row[8] or 0),
-            }
-        if out:
-            logger.info("Loaded real YouTube Analytics retention for %d videos!", len(out))
-        return out
-    except Exception as exc:
-        logger.debug("YouTube Analytics v2 skipped safely: %s", str(exc)[:100])
-        return {}
+            out: dict[str, dict[str, float]] = {}
+            for row in resp.get("rows", []) or []:
+                if len(row) < 9:
+                    continue
+                vid = str(row[0])
+                out[vid] = {
+                    "views": float(row[1] or 0),
+                    "minutes_watched": float(row[2] or 0),
+                    "avg_view_duration": float(row[3] or 0),
+                    "avg_view_pct": float(row[4] or 0),
+                    "likes": float(row[5] or 0),
+                    "comments": float(row[6] or 0),
+                    "shares": float(row[7] or 0),
+                    "subscribers_gained": float(row[8] or 0),
+                }
+            if out:
+                logger.info("Loaded real YouTube Analytics retention for %d videos!", len(out))
+            else:
+                logger.info("YouTube Analytics API reachable, but 0 rows returned for last 28d yet (normal for very new videos).")
+            return out
+        except Exception as exc:
+            err_s = str(exc)
+            if "accessNotConfigured" in err_s or "has not been used in project" in err_s or "disabled" in err_s.lower():
+                logger.warning(
+                    "YouTube Analytics API is disabled in your Google Cloud Console project. "
+                    "Enable 'YouTube Analytics API' (free) to unlock retention tracking! Details: %s",
+                    err_s[:140],
+                )
+                return {}
+            if attempt < 2:
+                wait_s = 2 * (attempt + 1)
+                logger.warning("YouTube Analytics transient error (attempt %d/3) — retrying in %ds: %s", attempt + 1, wait_s, err_s[:90])
+                time.sleep(wait_s)
+            else:
+                logger.warning("YouTube Analytics v2 skipped after retries: %s", err_s[:120])
+    return {}
 
 
 def _fetch_youtube_performance_lessons(
@@ -230,21 +255,19 @@ def update_and_load_learnings(data_dir: Path, config: Any = None, lang: str = "b
     summary = "\n".join(f"- {l}" for l in lessons) if lessons else ""
 
     try:
-        learnings_file.write_text(
-            json.dumps(
-                {
-                    "lang": "en" if is_en else "bn",
-                    "total_uploads": len(history),
-                    "analytics_videos_measured": sum(1 for r in yt_rows if r.get("avg_view_pct", 0) > 0),
-                    "recent_avg_duration_sec": round(avg_dur, 1),
-                    "recent_photo_match_pct": round(match_pct, 1),
-                    "top_recent_source": cat_counts.most_common(1)[0][0] if cat_counts else "",
-                    "lessons": lessons,
-                },
-                ensure_ascii=False,
-                indent=2,
-            ),
-            encoding="utf-8",
+        from agent.history import atomic_write_json
+
+        atomic_write_json(
+            learnings_file,
+            {
+                "lang": "en" if is_en else "bn",
+                "total_uploads": len(history),
+                "analytics_videos_measured": sum(1 for r in yt_rows if r.get("avg_view_pct", 0) > 0),
+                "recent_avg_duration_sec": round(avg_dur, 1),
+                "recent_photo_match_pct": round(match_pct, 1),
+                "top_recent_source": cat_counts.most_common(1)[0][0] if cat_counts else "",
+                "lessons": lessons,
+            },
         )
     except Exception as exc:
         logger.debug("Could not persist %s: %s", learnings_file.name, exc)

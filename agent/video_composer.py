@@ -15,6 +15,17 @@ from agent.voice_generator import SceneAudio
 
 logger = logging.getLogger(__name__)
 
+# Centralized YouTube Shorts 9:16 (1080x1920) UI Safe-Zone Constants
+SAFE_TOP_Y = 300
+SAFE_BOTTOM_Y = 1500
+SAFE_SIDE_MARGIN = 90
+
+
+def clamp_to_safe_zone(y: int, element_h: int = 0) -> int:
+    """Clamp a vertical Y coordinate strictly inside [SAFE_TOP_Y, SAFE_BOTTOM_Y]."""
+    hi = max(SAFE_TOP_Y, SAFE_BOTTOM_Y - max(0, element_h))
+    return max(SAFE_TOP_Y, min(hi, int(y)))
+
 
 def _ffmpeg_bin() -> str:
     binary = resolve_media_binary("ffmpeg")

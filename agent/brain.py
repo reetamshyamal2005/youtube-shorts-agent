@@ -193,8 +193,9 @@ def update_brain(
     }
 
     try:
-        data_dir.mkdir(parents=True, exist_ok=True)
-        brain_file.write_text(json.dumps(brain, ensure_ascii=False, indent=2), encoding="utf-8")
+        from agent.history import atomic_write_json
+
+        atomic_write_json(brain_file, brain)
         logger.info("Brain evolved (#%d, %s) -> %s", evolution, brain["lang"], brain_file.name)
     except Exception as exc:
         logger.debug("Could not write %s: %s", brain_file.name, exc)

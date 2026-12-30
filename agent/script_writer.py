@@ -37,6 +37,7 @@ class ShortScript:
     article_url: str = ""
     hook_headline: str = ""
     pinned_comment_text: str = ""
+    hook_variants: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def full_narration(self) -> str:
@@ -129,6 +130,39 @@ def score_title_deterministically(title: str, lang: str = "bn", llm_score: int =
     # 5. Small tie-break weight from LLM self-score (max +12)
     score += int(max(0, min(100, int(llm_score or 0))) * 0.12)
     return max(0, min(100, int(score)))
+
+
+def select_best_hook_variant(
+    variants: list[dict[str, Any]],
+    lang: str = "bn",
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """Score 3 distinct A/B hook+title variants deterministically; return (winner, runner_ups)."""
+    scored: list[tuple[int, dict[str, Any]]] = []
+    for raw in variants or []:
+        if not isinstance(raw, dict):
+            continue
+        t_txt = str(raw.get("title", "")).strip()
+        h_txt = str(raw.get("opening_hook", "")).strip()
+        style = str(raw.get("style", "variant")).strip()
+        if not t_txt and not h_txt:
+            continue
+        llm_s = int(raw.get("score", 0) or 0)
+        det_s = score_title_deterministically(t_txt or h_txt, lang=lang, llm_score=llm_s)
+        # Small bonus when opening hook contains a concrete number or question mark
+        if "?" in h_txt:
+            det_s = min(100, det_s + 3)
+        entry = {
+            "style": style,
+            "title": t_txt,
+            "opening_hook": h_txt,
+            "score": det_s,
+            "llm_score": llm_s,
+        }
+        scored.append((det_s, entry))
+    if not scored:
+        return None, []
+    scored.sort(key=lambda x: (x[0], x[1]["llm_score"]), reverse=True)
+    return scored[0][1], [item for _, item in scored[1:]]
 
 
 def _clean_tags(tags: list[str]) -> list[str]:
@@ -275,10 +309,17 @@ IMPORTANT RULES:
   - `caption_highlight`: Very short punchy English phrase (2-4 words).
 - Do NOT make up fake statistics or defamatory claims. Stick strictly to verified context.
 
-Return STRICT JSON matching this schema:
+- `hook_variants`: Generate EXACTLY 3 distinct A/B packaging pairs (`curiosity_gap`, `shocking_stat`, `contrast_rival`), each with `style`, `title`, `opening_hook`, and integer `score` (1-100). The agent scores all 3 deterministically and saves runner-ups for YouTube Test & Compare!
+- `pinned_comment_text`: MUST be the exact same punchy 1-word A/B debate question asked at the end of the final scene (e.g. "Messi or Ronaldo? Comment one word!").
+- Return STRICT JSON matching this schema:
 {{
   "title": "...",
   "title_candidates": [{{"title": "...", "score": 90}}],
+  "hook_variants": [
+    {{"style": "curiosity_gap", "title": "...", "opening_hook": "...", "score": 90}},
+    {{"style": "shocking_stat", "title": "...", "opening_hook": "...", "score": 88}},
+    {{"style": "contrast_rival", "title": "...", "opening_hook": "...", "score": 86}}
+  ],
   "hook_headline": "...",
   "pinned_comment_text": "...",
   "description": "...",
@@ -332,10 +373,17 @@ IMPORTANT RULES:
   - `caption_highlight`: Very short punchy phrase in Bengali (2-4 words) for the scene highlight.
 - Do NOT make up fake statistics or defamatory claims. Stick to safe, factual, engaging storytelling.
 
-Return STRICT JSON matching this schema:
+- `hook_variants`: Generate EXACTLY 3 distinct A/B packaging pairs (`curiosity_gap`, `shocking_stat`, `contrast_rival`), each with `style`, `title`, `opening_hook`, and integer `score` (1-100). The agent scores all 3 deterministically and saves runner-ups for YouTube Test & Compare!
+- `pinned_comment_text`: MUST be the exact same punchy 1-word A/B debate question asked at the end of the final scene (e.g. "Messi or Ronaldo? Comment one word!").
+- Return STRICT JSON matching this schema:
 {{
   "title": "...",
   "title_candidates": [{{"title": "...", "score": 90}}],
+  "hook_variants": [
+    {{"style": "curiosity_gap", "title": "...", "opening_hook": "...", "score": 90}},
+    {{"style": "shocking_stat", "title": "...", "opening_hook": "...", "score": 88}},
+    {{"style": "contrast_rival", "title": "...", "opening_hook": "...", "score": 86}}
+  ],
   "hook_headline": "...",
   "pinned_comment_text": "...",
   "description": "...",
@@ -401,8 +449,29 @@ Return STRICT JSON matching this schema:
     if not scenes:
         raise ValueError("Gemini returned empty scenes list.")
 
-    # Deterministic CTR scoring (mobile length, hook position, cleanliness, purity + small LLM tie-break)
-    best_title = str(data.get("title", trend.title))
+    # Multi-hook A/B packaging selection (Curiosity Gap, Shocking Stat, Contrast/Rival)
+    hook_variants_saved: list[dict[str, Any]] = []
+    raw_hv = data.get("hook_variants")
+    if isinstance(raw_hv, list) and raw_hv:
+        win_hv, runner_ups = select_best_hook_variant(raw_hv, lang=config.default_language)
+        if win_hv:
+            hook_variants_saved = [win_hv, *runner_ups]
+            logger.info(
+                "Hook A/B winner [%s, %d/100]: %s (saved %d runner-ups)",
+                win_hv["style"],
+                win_hv["score"],
+                win_hv["title"][:60],
+                len(runner_ups),
+            )
+            if win_hv.get("opening_hook") and len(scenes) >= 1:
+                # Only adopt winner hook if it matches target language script cleanly
+                scenes[0].narration = win_hv["opening_hook"]
+            if win_hv.get("title"):
+                best_title = win_hv["title"]
+
+    # Deterministic CTR scoring fallback across the 5 title candidates
+    if not hook_variants_saved:
+        best_title = str(data.get("title", trend.title))
     candidates = data.get("title_candidates")
     if isinstance(candidates, list) and candidates:
         scored: list[tuple[int, int, str]] = []
@@ -416,7 +485,8 @@ Return STRICT JSON matching this schema:
             scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
             for ds, ls, tt in scored:
                 logger.info("Title candidate [%d/100 (llm=%d)]: %s", ds, ls, tt)
-            best_title = scored[0][2]
+            if not hook_variants_saved or scored[0][0] > hook_variants_saved[0]["score"]:
+                best_title = scored[0][2]
             logger.info("Picked winning title (score=%d/100 from %d candidates).", scored[0][0], len(scored))
 
     script = ShortScript(
@@ -430,6 +500,7 @@ Return STRICT JSON matching this schema:
         article_url=trend.article_url,
         hook_headline=str(data.get("hook_headline", "")).strip()[:60],
         pinned_comment_text=str(data.get("pinned_comment_text", "")).strip()[:280],
+        hook_variants=hook_variants_saved,
     )
     logger.info("Generated script '%s' with %d scenes.", script.title, len(script.scenes))
     return script

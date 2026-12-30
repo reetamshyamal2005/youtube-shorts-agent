@@ -144,8 +144,9 @@ def load_and_tune_strategy(data_dir: Path, lang: str = "bn") -> dict[str, Any]:
     strategy["notes"] = notes
 
     try:
-        data_dir.mkdir(parents=True, exist_ok=True)
-        strategy_file.write_text(json.dumps(strategy, ensure_ascii=False, indent=2), encoding="utf-8")
+        from agent.history import atomic_write_json
+
+        atomic_write_json(strategy_file, strategy)
         logger.info(
             "Auto-tuner (%s) cycle #%d: preset=%s | voice=%s | dur=%ds | hook=%s",
             strategy["lang"],

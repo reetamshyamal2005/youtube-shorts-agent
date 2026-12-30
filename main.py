@@ -73,6 +73,12 @@ def parse_args() -> argparse.Namespace:
         help="Channel language/profile: 'bn' (Bangla Trendz) or 'en' (Global Trends).",
     )
     parser.add_argument(
+        "--publish-at",
+        type=str,
+        default="",
+        help="Optional RFC3339 UTC timestamp (e.g. 2027-01-01T03:00:00Z) for native YouTube scheduled publish.",
+    )
+    parser.add_argument(
         "--keep-tmp",
         action="store_true",
         help="Keep intermediate scene clips and audio files inside tmp/.",
@@ -242,6 +248,9 @@ def run_agent(args: argparse.Namespace) -> None:
                 "description": script.description,
                 "tags": script.tags,
                 "category_id": script.category_id,
+                "hook_headline": script.hook_headline,
+                "pinned_comment_text": script.pinned_comment_text,
+                "hook_variants": script.hook_variants,
                 "scenes": [s.__dict__ for s in script.scenes],
             },
             ensure_ascii=False,
@@ -300,21 +309,39 @@ def run_agent(args: argparse.Namespace) -> None:
     )
     export_srt_from_audios(audios, output_srt, xfade_overlap=0.28 if config.enable_xfade else 0.0)
 
+    # 5.2 Export zero-cost Cross-Platform Repurpose Pack (.crosspost.txt for Instagram & Facebook Reels)
+    crosspost_path = config.output_dir / f"short_{run_id}.crosspost.txt"
+    try:
+        from agent.repurpose import export_crosspost_pack
+
+        export_crosspost_pack(script, crosspost_path, lang=config.default_language)
+    except Exception as exc:
+        logger.debug("Crosspost pack skipped: %s", str(exc)[:80])
+
     # 5.5 QA Quality-Check Sub-Agent (blocks broken/silent videos from going public)
     qa_report = inspect_short_before_upload(output_video, script)
 
-    # 6. Upload to YouTube (optional)
+    # 6. Upload to YouTube (optional) — with final duplicate entity & 24h cooldown check!
     video_id: str | None = None
     effective_privacy = args.privacy or config.upload_privacy
     from agent.brain import can_upload_today
 
     allowed_24h, count_24h = can_upload_today(config.history_file)
+    dup_blocked = (
+        not args.topic.strip()
+        and (
+            history.is_covered(trend.title, topic_entity=script.topic_entity, title=script.title, days=14)
+            or history.is_entity_on_cooldown(script.topic_entity, cooldown_hours=24)
+        )
+    )
     if args.skip_upload:
         logger.info("Upload skipped (--skip-upload). Video saved at: %s", output_video)
     elif not qa_report.passed:
         logger.error("Upload aborted by QA Agent: %s", "; ".join(qa_report.issues))
     elif not allowed_24h:
         logger.warning("Safety Lock: 24h upload cap reached (%d uploads). Skipping upload to protect channel!", count_24h)
+    elif dup_blocked:
+        logger.warning("Duplicate Gate: '%s' (%s) already covered or on 24h cooldown. Skipping upload!", trend.title[:60], script.topic_entity)
     else:
         video_id = retry_step(
             "youtube_upload",
@@ -323,6 +350,7 @@ def run_agent(args: argparse.Namespace) -> None:
                 video_path=output_video,
                 script=script,
                 privacy_status=effective_privacy,
+                publish_at=(getattr(args, "publish_at", "") or None),
             ),
             config.data_dir,
             attempts=2,

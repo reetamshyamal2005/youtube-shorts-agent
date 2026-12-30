@@ -73,17 +73,50 @@ def _load_credentials(config: AgentConfig, allow_interactive: bool = False) -> C
     return creds
 
 
+def validate_publish_at(publish_at: str | None) -> str | None:
+    """Validate an RFC3339 UTC timestamp is in the future; return normalized ISO-UTC or None."""
+    from datetime import datetime, timezone
+
+    raw = str(publish_at or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        dt_utc = dt.astimezone(timezone.utc)
+        if dt_utc <= datetime.now(timezone.utc):
+            logger.warning("publishAt '%s' is not in the future; falling back to immediate publish.", raw)
+            return None
+        return dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        logger.warning("Invalid publishAt RFC3339 timestamp '%s'; falling back to immediate publish.", raw)
+        return None
+
+
 def upload_short_to_youtube(
     config: AgentConfig,
     video_path: Path,
     script: ShortScript,
     privacy_status: str | None = None,
     contains_synthetic_media: bool = False,
+    publish_at: str | None = None,
 ) -> str:
-    """Upload MP4 video to YouTube with title, description, tags, and Shorts metadata."""
+    """Upload MP4 video to YouTube with optional native `publishAt` scheduled publishing."""
     privacy = (privacy_status or config.upload_privacy or "private").lower()
     if privacy not in {"public", "unlisted", "private"}:
         privacy = "private"
+
+    status_body: dict[str, Any] = {
+        "privacyStatus": privacy,
+        "selfDeclaredMadeForKids": False,
+        "containsSyntheticMedia": bool(contains_synthetic_media),
+    }
+    scheduled_utc = validate_publish_at(publish_at)
+    if scheduled_utc:
+        status_body["privacyStatus"] = "private"
+        status_body["publishAt"] = scheduled_utc
+        logger.info("Scheduled native YouTube publishAt=%s (privacy=private until release).", scheduled_utc)
 
     creds = _load_credentials(config, allow_interactive=False)
     youtube = build("youtube", "v3", credentials=creds)
@@ -97,11 +130,7 @@ def upload_short_to_youtube(
             "defaultLanguage": config.default_language,
             "defaultAudioLanguage": config.default_language,
         },
-        "status": {
-            "privacyStatus": privacy,
-            "selfDeclaredMadeForKids": False,
-            "containsSyntheticMedia": bool(contains_synthetic_media),
-        },
+        "status": status_body,
     }
 
     media = MediaFileUpload(
