@@ -94,7 +94,7 @@ def run_agent(args: argparse.Namespace) -> None:
     # Safe 10x self-tuning: evolve bounded editing & pacing params from real YouTube metrics!
     from agent.auto_tuner import load_and_tune_strategy
 
-    tuned = load_and_tune_strategy(config.data_dir)
+    tuned = load_and_tune_strategy(config.data_dir, lang=config.default_language)
     if tuned.get("preferred_voice_rate"):
         config.voice_rate = str(tuned["preferred_voice_rate"])
     if isinstance(tuned.get("preferred_bgm_volume"), (int, float)):

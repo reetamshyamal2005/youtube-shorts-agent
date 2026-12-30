@@ -123,6 +123,28 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
     return raw
 
 
+def _normalize_research_facts(raw_val: Any, fallback: str = "") -> str:
+    """Always format research_facts as a clean multi-line bullet string (never raw list repr!)."""
+    if isinstance(raw_val, list):
+        items = [str(x).strip().lstrip("-• ").strip() for x in raw_val if str(x).strip()]
+        if items:
+            return "\n".join(f"- {it}" for it in items)[:1200]
+        return fallback
+    txt = str(raw_val or "").strip()
+    if not txt:
+        return fallback
+    if txt.startswith("[") and txt.endswith("]"):
+        try:
+            import ast
+
+            parsed = ast.literal_eval(txt)
+            if isinstance(parsed, list):
+                return _normalize_research_facts(parsed, fallback)
+        except Exception:
+            pass
+    return txt[:1200]
+
+
 def _research_topic_context(
     client: genai.Client,
     model_chain: tuple[str, ...],
@@ -206,10 +228,10 @@ def _research_topic_context(
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
             )
             parsed = json.loads(r.text)
-            facts = str(parsed.get("research_facts", "")).strip()
+            facts = _normalize_research_facts(parsed.get("research_facts"), "")
             kws = parsed.get("visual_keywords")
             if facts:
-                research_facts = facts[:1000]
+                research_facts = facts
             if isinstance(kws, list):
                 visual_keywords = [str(k).strip()[:60] for k in kws if str(k).strip()][:4]
             logger.info("Deep-researched '%s' (%d related headlines, %d keywords).", clean_query[:40], len(related_headlines), len(visual_keywords))
@@ -272,23 +294,78 @@ def run_nightly_plan(lang: str = "bn") -> None:
         logger.warning("Too few fresh candidates to build queue; keeping existing queue.")
         return
 
-    # Pure unbiased global-news selection: prioritize breaking top-headline feeds & recency,
-    # NO forced category bias — let Gemini pick the world's absolute BIGGEST fresh TOP 2 stories!
+    # Balanced diverse candidate pool (prevents world_top from starving science/tech/sports/gaming!)
+    from collections import defaultdict as _dd
+
     random.shuffle(fresh)
+    by_source: dict[str, list[TrendCandidate]] = _dd(list)
+    for c in fresh:
+        by_source[c.source].append(c)
 
-    def _breaking_first(c: TrendCandidate) -> int:
-        if c.source in ("world_top", "india_top", "science_top", "tech_top"):
-            return 2
-        if c.traffic == "breaking":
-            return 1
-        return 0
+    source_caps = {
+        "world_top": 12,
+        "india_top": 12,
+        "science_top": 8,
+        "tech_top": 8,
+        "google_trends": 12,
+    }
+    pool: list[TrendCandidate] = []
+    used_titles: set[str] = set()
 
-    fresh.sort(key=_breaking_first, reverse=True)
-    pool = fresh[:60]
+    def _add_candidate(cand: TrendCandidate) -> None:
+        tk = cand.title.strip().lower()
+        if tk not in used_titles:
+            used_titles.add(tk)
+            pool.append(cand)
+
+    for src, cap in source_caps.items():
+        for cand in by_source.get(src, [])[:cap]:
+            _add_candidate(cand)
+
+    # Round-robin across remaining NEWS_CATEGORY_QUERIES sources for maximum breadth
+    other_srcs = [s for s in by_source if s not in source_caps]
+    random.shuffle(other_srcs)
+    for depth in range(3):
+        for s in other_srcs:
+            if depth < len(by_source[s]):
+                _add_candidate(by_source[s][depth])
+            if len(pool) >= 72:
+                break
+        if len(pool) >= 72:
+            break
+
+    # Backfill if pool is smaller than 60
+    if len(pool) < 60:
+        for cand in fresh:
+            _add_candidate(cand)
+            if len(pool) >= 68:
+                break
+
     payload = [
         {"index": i, "title": c.title, "source": c.source, "region": c.region}
         for i, c in enumerate(pool)
     ]
+
+    # Inject REAL channel brain & strategy performance context into nightly planning
+    brain_path = config.data_dir / ("agent_brain_en.json" if is_en else "agent_brain.json")
+    strat_path = config.data_dir / ("strategy_config_en.json" if is_en else "strategy_config.json")
+    brain_block = ""
+    if brain_path.exists() or strat_path.exists():
+        try:
+            bd = json.loads(brain_path.read_text(encoding="utf-8")) if brain_path.exists() else {}
+            sd = json.loads(strat_path.read_text(encoding="utf-8")) if strat_path.exists() else {}
+            cat_avg = bd.get("category_performance_avg") or {}
+            avoid_low = bd.get("avoid_low_performers") or []
+            top_cats = sd.get("top_categories") or list(cat_avg.keys())[:4]
+            top_lines = [f"{k}={v}" for k, v in list(cat_avg.items())[:5]]
+            brain_block = (
+                f"\nReal Channel Performance Memory ({channel_label}):\n"
+                f"- Strongest categories: {', '.join(top_cats) if top_cats else 'building history'}\n"
+                f"- Category avg scores: {', '.join(top_lines) if top_lines else 'N/A'}\n"
+                f"- Lower-performing categories to avoid unless HUGE breaking news: {', '.join(avoid_low) if avoid_low else 'None yet'}\n"
+            )
+        except Exception:
+            brain_block = ""
 
     audience_desc = (
         "worldwide English YouTube Shorts viewers (US, UK, Europe, India, Asia)"
@@ -314,24 +391,27 @@ def run_nightly_plan(lang: str = "bn") -> None:
 
     prompt = (
         f"You are the Chief Editor & Audience-Retention Analyst for '{channel_label}' ({audience_desc}).\n"
-        f"{radar_block}"
-        "From these live fresh 48h WORLD + INDIA headlines, FIRST shortlist the top 6 most promising stories "
-        "and SCORE each one on 4 REAL Public-Interest signals (each 1-10, total out of 40):\n"
+        f"{brain_block}{radar_block}"
+        f"From these {len(pool)} balanced fresh 48h WORLD + INDIA headlines, FIRST shortlist the top 8 most promising stories "
+        "and SCORE each one on 5 REAL Audience signals (each 1-10, total out of 50):\n"
         "  1. `name_recognition` (1-10): Does an ordinary Shorts viewer instantly recognize the star/brand/subject? (e.g. Ronaldo, Messi, Kohli, ISRO, NASA, iPhone, GTA, Elon Musk = 9-10; obscure names/committees = 2-3)\n"
-        "  2. `emotion_curiosity` (1-10): Does it spark awe, pride, rivalry, shock, or urgent curiosity? (dry geopolitics/diplomatic statements = low)\n"
+        "  2. `emotion_curiosity` (1-10): Does it spark awe, pride, rivalry, shock, or urgent curiosity? (dry geopolitics/diplomatic/parliamentary statements = low unless directly impacting everyday viewers!)\n"
         "  3. `comment_debate` (1-10): Will viewers like, debate, pick a side, or share it with friends?\n"
         "  4. `visual_appeal` (1-10): Are crisp, recognizable real photos widely available for it?\n"
-        "Then pick the **TOP 2 DISTINCT stories with the HIGHEST total score (out of 40)**:\n"
-        "- `morning_index`: #1 highest public-interest score.\n"
-        "- `evening_index`: #2 highest public-interest score (DIFFERENT story/topic than morning!).\n"
+        "  5. `channel_fit_history` (1-10): How well does it match the channel's proven top-performing categories & real retention memory above?\n"
+        "Then pick the **TOP 2 DISTINCT stories (DIFFERENT categories!)**:\n"
+        "- `morning_index`: Highest curiosity & instant name recognition.\n"
+        "- `evening_index`: Highest debate, share & replay potential (MUST be a different category/source than morning!).\n"
         "Rules:\n"
-        "- NO fixed category lock, NO gender filtering.\n"
+        "- Penalize dry diplomatic/parliamentary geopolitics unless massive everyday impact.\n"
+        "- NO gender filtering.\n"
         "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
         "- Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
         "Return STRICT JSON ONLY:\n"
-        '{"shortlist": [{"index": 0, "total_score": 36, "why": "..."}], '
-        '"morning_index": 0, "morning_score": 36, "morning_reason": "...", '
-        '"evening_index": 1, "evening_score": 34, "evening_reason": "..."}\n\n'
+        '{"shortlist": [{"index": 0, "title": "...", "name_recognition": 9, "emotion_curiosity": 9, '
+        '"comment_debate": 8, "visual_appeal": 9, "channel_fit_history": 8, "total_score": 43, "why": "..."}], '
+        '"morning_index": 0, "morning_score": 43, "morning_reason": "...", '
+        '"evening_index": 1, "evening_score": 41, "evening_reason": "..."}\n\n'
         f"Candidates:\n{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
@@ -345,11 +425,12 @@ def run_nightly_plan(lang: str = "bn") -> None:
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.25),
             )
             result = json.loads(resp.text)
-            logger.info("Planner scored public interest & selected TOP 2 via %s!", model_name)
+            logger.info("Planner scored 5 signals (/50) & selected TOP 2 via %s!", model_name)
             break
         except Exception as exc:
             logger.warning("Planner model %s busy: %s", model_name, str(exc)[:80])
 
+    shortlist_saved: list[dict[str, Any]] = []
     if not result:
         m_idx, e_idx = 0, 1
         m_score, e_score = 0, 0
@@ -363,7 +444,28 @@ def run_nightly_plan(lang: str = "bn") -> None:
         e_score = int(result.get("evening_score", 0) or 0)
         m_reason = str(result.get("morning_reason", "")).strip()
         e_reason = str(result.get("evening_reason", "")).strip()
-        logger.info("Public-Interest Scores -> Morning: %d/40 | Evening: %d/40", m_score, e_score)
+        raw_sl = result.get("shortlist")
+        if isinstance(raw_sl, list):
+            for item in raw_sl[:6]:
+                if isinstance(item, dict):
+                    s_idx = int(item.get("index", 0) or 0)
+                    s_idx = max(0, min(len(pool) - 1, s_idx))
+                    shortlist_saved.append(
+                        {
+                            "title": pool[s_idx].title,
+                            "source": pool[s_idx].source,
+                            "total_score": int(item.get("total_score", 0) or 0),
+                            "breakdown": {
+                                "name": int(item.get("name_recognition", 0) or 0),
+                                "emotion": int(item.get("emotion_curiosity", 0) or 0),
+                                "debate": int(item.get("comment_debate", 0) or 0),
+                                "visual": int(item.get("visual_appeal", 0) or 0),
+                                "fit": int(item.get("channel_fit_history", 0) or 0),
+                            },
+                            "why": str(item.get("why", "")).strip()[:160],
+                        }
+                    )
+        logger.info("5-Signal Audience Scores -> Morning: %d/50 | Evening: %d/50", m_score, e_score)
 
     model_chain = (
         config.gemini_model,
@@ -383,11 +485,14 @@ def run_nightly_plan(lang: str = "bn") -> None:
         "date": target_date,
         "generated_at_ist": now_ist.isoformat(),
         "candidates_scanned": len(raw),
+        "pool_size": len(pool),
+        "shortlist": shortlist_saved,
         "morning": {
             "topic": morning_topic,
             "source": pool[m_idx].source,
             "region": pool[m_idx].region,
             "public_interest_score": m_score,
+            "score_out_of": 50,
             "reason": m_reason,
             **m_research,
             "posted": False,
@@ -397,6 +502,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
             "source": pool[e_idx].source,
             "region": pool[e_idx].region,
             "public_interest_score": e_score,
+            "score_out_of": 50,
             "reason": e_reason,
             **e_research,
             "posted": False,
@@ -406,28 +512,34 @@ def run_nightly_plan(lang: str = "bn") -> None:
     q_path = config.data_dir / queue_name
     q_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2), encoding="utf-8")
     logger.info("[%s] Saved researched TOP 2 queue to %s:", channel_label, q_path.name)
-    logger.info("  MORNING: %s (%s)", queue["morning"]["topic"], queue["morning"]["source"])
-    logger.info("  EVENING: %s (%s)", queue["evening"]["topic"], queue["evening"]["source"])
+    logger.info("  MORNING: %s (%s, %d/50)", queue["morning"]["topic"], queue["morning"]["source"], m_score)
+    logger.info("  EVENING: %s (%s, %d/50)", queue["evening"]["topic"], queue["evening"]["source"], e_score)
 
-    # Optional 100% free Gmail SMTP summary (activates once SMTP_USER + SMTP_PASS secrets are set)
+    # Optional 100% free Gmail SMTP summary
     m = queue["morning"]
     e = queue["evening"]
-    email_subject = f"[{channel_label}] {target_date} TOP 2 Shorts Plan (Morning + Evening)"
+    sl_lines = [
+        f"  {i+1}. [{s['total_score']}/50] {s['title'][:75]} ({s['source']})"
+        for i, s in enumerate(shortlist_saved[:6])
+    ]
+    sl_text = ("\n📊 Top 6 Shortlist:\n" + "\n".join(sl_lines) + "\n") if sl_lines else ""
+    email_subject = f"[{channel_label}] {target_date} TOP 2 Shorts Plan (M:{m_score}/50, E:{e_score}/50)"
     email_body = (
         f"Hi! Here are the researched TOP 2 viral stories for {channel_label} ({target_date}):\n"
-        f"(Scanned: {len(raw)} fresh 48h stories | Bangladesh & Pakistan excluded | Cross-channel deduplicated)\n\n"
-        f"🌅 1) Morning Post (~08:30 AM IST) | Public Interest: {m.get('public_interest_score', 'N/A')}/40\n"
+        f"(Scanned: {len(raw)} fresh 48h stories | Balanced Pool: {len(pool)} | BD & PK excluded | Cross-channel deduplicated)\n\n"
+        f"🌅 1) Morning Post (~08:30 AM IST) | Public Interest: {m.get('public_interest_score', 0)}/50\n"
         f"Title: {m['topic']}\n"
         f"Source: {m['source']} | Region: {m['region']}\n"
         f"Description / Why Viral: {m['reason']}\n"
         f"Research Facts:\n{m.get('research_facts', 'N/A')}\n"
         f"Photo Keywords: {', '.join(m.get('visual_keywords') or []) or 'Auto'}\n\n"
-        f"🌆 2) Evening Post (~06:30 PM IST) | Public Interest: {e.get('public_interest_score', 'N/A')}/40\n"
+        f"🌆 2) Evening Post (~06:30 PM IST) | Public Interest: {e.get('public_interest_score', 0)}/50\n"
         f"Title: {e['topic']}\n"
         f"Source: {e['source']} | Region: {e['region']}\n"
         f"Description / Why Viral: {e['reason']}\n"
         f"Research Facts:\n{e.get('research_facts', 'N/A')}\n"
-        f"Photo Keywords: {', '.join(e.get('visual_keywords') or []) or 'Auto'}\n\n"
+        f"Photo Keywords: {', '.join(e.get('visual_keywords') or []) or 'Auto'}\n"
+        f"{sl_text}\n"
         f"— {channel_label} Super Agent"
     )
     send_email_alert(email_subject, email_body)

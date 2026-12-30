@@ -51,12 +51,84 @@ def _clean_title(title: str) -> str:
     return title[:100]
 
 
-def _clean_description(description: str) -> str:
+import re
+from collections import Counter
+
+
+def _clean_description(description: str, lang: str = "bn") -> str:
     desc = description.strip()
-    for tag in ("#Shorts", "#BanglaShorts", "#Trending"):
+    is_en = (lang or "bn").strip().lower() == "en"
+    required_tags = (
+        ("#Shorts", "#WorldNews", "#GlobalTrends")
+        if is_en
+        else ("#Shorts", "#BanglaShorts", "#BanglaFacts", "#Trending")
+    )
+    # Strip wrong-language hashtag if a model accidentally leaked it
+    if is_en:
+        desc = re.sub(r"(?i)#bangla\w*\s*", "", desc).strip()
+    for tag in required_tags:
         if tag.lower() not in desc.lower():
             desc = f"{desc} {tag}".strip()
     return desc[:4900]
+
+
+def score_title_deterministically(title: str, lang: str = "bn", llm_score: int = 0) -> int:
+    """Deterministic CTR scorer combining mobile length, hook position, purity & tie-break llm_score."""
+    is_en = (lang or "bn").strip().lower() == "en"
+    raw = str(title or "").strip()
+    body = re.sub(r"(?i)#shorts\b", "", raw).strip()
+    if not body:
+        return 0
+
+    score = 40
+    # 1. Mobile-first length sweet spot (42-62 chars before #Shorts)
+    blen = len(body)
+    if 42 <= blen <= 62:
+        score += 24
+    elif 30 <= blen <= 70:
+        score += 16
+    elif 22 <= blen <= 75:
+        score += 8
+    elif blen > 75:
+        score -= 10
+    else:
+        score -= 6
+
+    # 2. Curiosity / number / question / contrast hook in first 30 chars
+    first30 = body[:30].lower()
+    if re.search(r"\d", first30):
+        score += 8
+    if "?" in body or any(w in first30 for w in ("why", "how", "what", "vs", "secret", "first", "কেন", "কি", "কী", "গোপন", "প্রথম", "নতুন")):
+        score += 9
+    if "!" in body:
+        score += 3
+
+    # 3. Cleanliness: no repeated words, max 1 ALL-CAPS word, no banned fake clickbait
+    words = [re.sub(r"[^\w\u0980-\u09ff]", "", w).lower() for w in body.split()]
+    words = [w for w in words if len(w) >= 3]
+    if words:
+        dups = sum(1 for _, cnt in Counter(words).items() if cnt > 1)
+        score -= min(15, dups * 6)
+
+    if is_en:
+        all_caps = [w for w in body.split() if len(w) >= 3 and w.isalpha() and w.isupper()]
+        if len(all_caps) > 1:
+            score -= (len(all_caps) - 1) * 5
+
+    banned_clickbait = ("gone wrong", "you won't believe", "shocking truth", "100% real", "doctors hate")
+    if any(b in body.lower() for b in banned_clickbait):
+        score -= 12
+
+    # 4. Script purity check (avoid wrong-language leakage)
+    has_bn = bool(re.search(r"[\u0980-\u09ff]", body))
+    if is_en and has_bn:
+        score -= 25
+    elif not is_en and not has_bn:
+        score -= 20
+
+    # 5. Small tie-break weight from LLM self-score (max +12)
+    score += int(max(0, min(100, int(llm_score or 0))) * 0.12)
+    return max(0, min(100, int(score)))
 
 
 def _clean_tags(tags: list[str]) -> list[str]:
@@ -111,6 +183,26 @@ def generate_short_script(
 
     playbook_block = f"\nCHANNEL PLAYBOOK (FOLLOW STRICTLY):\n{playbook_text}\n" if playbook_text else ""
 
+    # Wire auto-tuned strategy_config*.json directly into the prompt!
+    is_en = config.default_language == "en"
+    strategy_block = ""
+    strat_file = config.data_dir / ("strategy_config_en.json" if is_en else "strategy_config.json")
+    target_dur_sec = 25 if short_mode else 36
+    if strat_file.exists():
+        try:
+            _sd = json.loads(strat_file.read_text(encoding="utf-8"))
+            if isinstance(_sd, dict):
+                if not short_mode and _sd.get("preferred_duration_sec"):
+                    target_dur_sec = int(_sd["preferred_duration_sec"])
+                strategy_block = (
+                    f"\nAUTO-TUNED STRATEGY (apply strictly):\n"
+                    f"- Preferred hook style: {_sd.get('preferred_hook_style', 'curiosity_question')}\n"
+                    f"- Preferred CTA style: {_sd.get('preferred_cta_style', 'identity_like_plus_ab_comment')}\n"
+                    f"- Target duration: ~{target_dur_sec} seconds\n"
+                )
+        except Exception:
+            strategy_block = ""
+
     # 21 Proven Hook Formulas (MIT-licensed from youtube-agent-skill, 100% free local JSON)
     hooks_block = ""
     hooks_path = config.root_dir / "knowledge" / "hooks.json"
@@ -131,16 +223,17 @@ def generate_short_script(
         except Exception:
             hooks_block = ""
 
+    scene_spec_en = "3 to 4" if short_mode else "5 to 6"
     target_spec = (
-        "**22 to 28 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~65 to 80 Bengali words total)"
+        "**22 to 28 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~65 to 80 words total)"
         if short_mode
-        else "**32 to 40 second (high-retention viral sweet spot!)** YouTube Short (**5 fast punchy scenes**, ~95 to 120 Bengali words total)"
+        else f"**~{target_dur_sec} second (32–42s high-retention viral sweet spot!)** YouTube Short (**5 to 6 tight scenes**, ~95 to 125 words total)"
     )
 
     if config.default_language == "en":
         prompt = f"""
 You are a sharp, energetic global breaking-news anchor & digital reporter for 'Global Trends' (US, UK, India, Europe, Asia).
-{playbook_block}{learnings_block}{hooks_block}
+{playbook_block}{learnings_block}{strategy_block}{hooks_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
@@ -163,7 +256,7 @@ IMPORTANT RULES:
 - `tags`: 8-12 clean English search tags (include alternate spellings people type in search).
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news for accurate photo search.
-- `scenes`: Exactly 6 crisp, punchy scenes:
+- `scenes`: Exactly {scene_spec_en} crisp, punchy scenes matching the target duration:
   - Scene 1 MUST be a strong 3-second scroll-stopping hook.
   - Middle scenes (2-5) explain the global trending topic clearly with verified facts, backstory, and why it matters.
   - Scene 6 ends with an easy 1-word A/B comment question + clear Subscribe nudge. Include 1 natural Like trigger in Scene 3 or 4.
@@ -195,7 +288,7 @@ Return STRICT JSON matching this schema:
     else:
         prompt = f"""
 You are a sharp, energetic Indian Bengali (West Bengal / Kolkata) breaking-news anchor & digital reporter for 'Bangla Trendz'.
-{playbook_block}{learnings_block}{hooks_block}
+{playbook_block}{learnings_block}{strategy_block}{hooks_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
@@ -298,24 +391,28 @@ Return STRICT JSON matching this schema:
     if not scenes:
         raise ValueError("Gemini returned empty scenes list.")
 
-    # Pick the highest-scoring title among the 5 generated candidates (0 extra API calls!)
+    # Deterministic CTR scoring (mobile length, hook position, cleanliness, purity + small LLM tie-break)
     best_title = str(data.get("title", trend.title))
     candidates = data.get("title_candidates")
     if isinstance(candidates, list) and candidates:
-        scored = [
-            (int(c.get("score", 0)), str(c.get("title", "")).strip())
-            for c in candidates
-            if isinstance(c, dict) and str(c.get("title", "")).strip()
-        ]
+        scored: list[tuple[int, int, str]] = []
+        for c in candidates:
+            if isinstance(c, dict) and str(c.get("title", "")).strip():
+                t_txt = str(c["title"]).strip()
+                llm_s = int(c.get("score", 0) or 0)
+                det_s = score_title_deterministically(t_txt, lang=config.default_language, llm_score=llm_s)
+                scored.append((det_s, llm_s, t_txt))
         if scored:
-            scored.sort(key=lambda x: x[0], reverse=True)
-            best_title = scored[0][1]
-            logger.info("Picked best title (score=%d/100 from %d candidates).", scored[0][0], len(scored))
+            scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+            for ds, ls, tt in scored:
+                logger.info("Title candidate [%d/100 (llm=%d)]: %s", ds, ls, tt)
+            best_title = scored[0][2]
+            logger.info("Picked winning title (score=%d/100 from %d candidates).", scored[0][0], len(scored))
 
     script = ShortScript(
         topic=trend.title,
         title=_clean_title(best_title),
-        description=_clean_description(str(data.get("description", ""))),
+        description=_clean_description(str(data.get("description", "")), lang=config.default_language),
         tags=_clean_tags(list(data.get("tags", []))),
         category_id=str(data.get("category_id", "24")).strip() or "24",
         scenes=scenes,
@@ -332,13 +429,14 @@ def fact_check_script(config: AgentConfig, script: ShortScript, source_context: 
     """Second lightweight Gemini call to verify no clearly fabricated/contradicted claims."""
     if not config.gemini_api_key:
         return True, "no_api_key"
+    lang_label = "English" if config.default_language == "en" else "Bengali"
     client = genai.Client(api_key=config.gemini_api_key)
     prompt = f"""
-You are a strict fact-checker for a Bengali YouTube Shorts channel.
+You are a strict fact-checker for an {lang_label} YouTube Shorts channel.
 Source headline & context:
 \"\"\"{source_context[:1200]}\"\"\"
 
-Generated Bengali narration:
+Generated {lang_label} narration:
 \"\"\"{script.full_narration[:1500]}\"\"\"
 
 Check ONLY whether the narration makes a clearly FALSE, fabricated statistic, defamatory, or directly contradicted claim vs the source. General background explanation is OK.

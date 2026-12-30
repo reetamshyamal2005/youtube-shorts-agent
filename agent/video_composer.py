@@ -391,6 +391,7 @@ def _render_scene_clip(
             f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,"
             f"crop={w * 2}:{h * 2},"
             f"{zp},"
+            f"unsharp=3:3:0.45:3:3:0.0,"
             f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.20"
             f"{overlay_fx},"
             f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
@@ -427,6 +428,8 @@ def _render_scene_clip(
                 "libx264",
                 "-preset",
                 "fast",
+                "-crf",
+                "16",
                 "-pix_fmt",
                 "yuv420p",
                 "-c:a",
@@ -434,7 +437,7 @@ def _render_scene_clip(
                 "-b:a",
                 "192k",
                 "-ar",
-                "44100",
+                "48000",
                 str(clip_path),
             ]
         else:
@@ -461,6 +464,8 @@ def _render_scene_clip(
                 "libx264",
                 "-preset",
                 "fast",
+                "-crf",
+                "16",
                 "-pix_fmt",
                 "yuv420p",
                 "-c:a",
@@ -468,7 +473,7 @@ def _render_scene_clip(
                 "-b:a",
                 "192k",
                 "-ar",
-                "44100",
+                "48000",
                 str(clip_path),
             ]
 
@@ -561,12 +566,16 @@ def compose_short_video(
                     "libx264",
                     "-preset",
                     "fast",
+                    "-crf",
+                    "16",
                     "-pix_fmt",
                     "yuv420p",
                     "-c:a",
                     "aac",
                     "-b:a",
                     "192k",
+                    "-ar",
+                    "48000",
                     str(merged_path),
                 ],
                 check=True,
@@ -638,7 +647,10 @@ def compose_short_video(
         except Exception as exc:
             logger.debug("SFX skipped safely: %s", exc)
 
-    loudnorm_af = ",loudnorm=I=-14:TP=-1.5:LRA=11" if config.enable_loudnorm else ""
+    # Pre-encode to temp file if running true 2-pass loudnorm after mix
+    render_target = work_dir / "pre_loudnorm.mp4" if config.enable_loudnorm else output_path
+    # Skip 1-pass inline loudnorm when 2-pass will run cleanly on the final mix
+    loudnorm_af = ""
 
     if bgm and config.bgm_volume > 0:
         logger.info(
@@ -723,16 +735,22 @@ def compose_short_video(
             "-preset",
             "medium",
             "-crf",
-            "21",
+            "18",
+            "-profile:v",
+            "high",
+            "-level",
+            "4.1",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
             "aac",
             "-b:a",
             "192k",
+            "-ar",
+            "48000",
             "-movflags",
             "+faststart",
-            str(output_path),
+            str(render_target),
         ]
     else:
         cmd = [
@@ -747,18 +765,81 @@ def compose_short_video(
             "-preset",
             "medium",
             "-crf",
-            "21",
+            "18",
+            "-profile:v",
+            "high",
+            "-level",
+            "4.1",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
             "aac",
             "-b:a",
             "192k",
+            "-ar",
+            "48000",
             "-movflags",
             "+faststart",
-            str(output_path),
+            str(render_target),
         ]
 
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if config.enable_loudnorm:
+        _apply_two_pass_loudnorm(render_target, output_path)
     logger.info("Final YouTube Short ready: %s (%.1fs)", output_path, total_dur)
     return output_path
+
+
+def _apply_two_pass_loudnorm(input_mp4: Path, output_mp4: Path) -> None:
+    """Apply true 2-pass EBU R128 loudness normalization (-14 LUFS) with 1-pass safe fallback."""
+    import json as _json
+    import re as _re
+
+    ff = _ffmpeg_bin()
+    # Pass 1: measure integrated loudness JSON
+    measured: dict[str, str] | None = None
+    try:
+        p1 = subprocess.run(
+            [
+                ff, "-y", "-i", str(input_mp4),
+                "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        m = _re.search(r"\{\s*\"input_i\".*?\}", p1.stderr or "", _re.DOTALL)
+        if m:
+            measured = _json.loads(m.group(0))
+    except Exception as exc:
+        logger.debug("2-pass loudnorm measurement skipped: %s", exc)
+
+    if measured and all(k in measured for k in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")):
+        af = (
+            f"loudnorm=I=-14:TP=-1.5:LRA=11:"
+            f"measured_I={measured['input_i']}:"
+            f"measured_TP={measured['input_tp']}:"
+            f"measured_LRA={measured['input_lra']}:"
+            f"measured_thresh={measured['input_thresh']}:"
+            f"offset={measured['target_offset']}:linear=true"
+        )
+        mode_lbl = "2-pass linear"
+    else:
+        af = "loudnorm=I=-14:TP=-1.5:LRA=11"
+        mode_lbl = "1-pass fallback"
+
+    subprocess.run(
+        [
+            ff, "-y", "-i", str(input_mp4),
+            "-af", af,
+            "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+            "-movflags", "+faststart",
+            str(output_mp4),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+    logger.info("Applied %s EBU R128 loudnorm (-14 LUFS).", mode_lbl)

@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
 ]
 
 
@@ -165,12 +167,13 @@ def upload_srt_caption(config: AgentConfig, video_id: str, srt_path: Path, langu
             return False
         youtube = build("youtube", "v3", credentials=creds)
         media = MediaFileUpload(str(srt_path), mimetype="application/x-subrip", resumable=False)
+        cap_name = "English" if language == "en" else "Bengali"
         youtube.captions().insert(
             part="snippet",
-            body={"snippet": {"videoId": video_id, "language": language, "name": "Bengali", "isDraft": False}},
+            body={"snippet": {"videoId": video_id, "language": language, "name": cap_name, "isDraft": False}},
             media_body=media,
         ).execute()
-        logger.info("Uploaded Bengali .srt captions for %s!", video_id)
+        logger.info("Uploaded %s .srt captions for %s!", cap_name, video_id)
         return True
     except Exception as exc:
         logger.debug("SRT caption upload skipped safely: %s", str(exc)[:100])

@@ -56,14 +56,58 @@ def probe_duration(media_path: Path) -> float:
     return max(0.5, float(data["format"]["duration"]))
 
 
-async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> list[WordTiming]:
-    """Synthesize speech to MP3 with WordBoundary timings, retries, and alternate free voice fallback."""
+import os
+import re
+
+
+VOCAL_POLISH_CHAIN = (
+    "highpass=f=80,"
+    "equalizer=f=220:t=q:w=1.2:g=1.5,"
+    "equalizer=f=3200:t=q:w=1.5:g=2.5,"
+    "acompressor=threshold=-18dB:ratio=3:attack=10:release=120,"
+    "alimiter=limit=0.95"
+)
+
+
+def _bump_rate(base_rate: str, delta_pct: int) -> str:
+    """Shift an edge-tts percentage rate string (e.g. '+12%' + 2 -> '+14%')."""
+    m = re.match(r"^([+-]?\d+)%$", (base_rate or "+0%").strip())
+    if not m:
+        return base_rate or "+0%"
+    val = max(-20, min(25, int(m.group(1)) + delta_pct))
+    return f"+{val}%" if val >= 0 else f"{val}%"
+
+
+def shift_word_timings(timings: list[WordTiming], offset_sec: float, max_dur: float | None = None) -> list[WordTiming]:
+    """Shift WordBoundary timestamps left by trimmed leading silence so karaoke stays locked."""
+    if not timings:
+        return []
+    shift = max(0.0, float(offset_sec))
+    out: list[WordTiming] = []
+    for wt in timings:
+        st = max(0.0, wt.start - shift)
+        en = max(st + 0.08, wt.end - shift)
+        if max_dur is not None and max_dur > 0.2:
+            if st >= max_dur:
+                continue
+            en = min(max_dur, en)
+        out.append(WordTiming(text=wt.text, start=st, end=en))
+    return out
+
+
+async def _synthesize_one(
+    text: str,
+    voice: str,
+    rate: str,
+    out_path: Path,
+    pitch: str = "+0Hz",
+) -> list[WordTiming]:
+    """Synthesize speech with WordBoundary timings, scene prosody, retries & free voice fallback."""
     if voice.startswith("en-"):
         voice_candidates = [voice, "en-US-GuyNeural", "en-US-JennyNeural", "en-IN-PrabhatNeural", "en-US-AvaNeural"]
     else:
         voice_candidates = [voice, "bn-IN-BashkarNeural", "bn-IN-TanishaaNeural"]
 
-    # Deduplicate while preserving order
     unique_voices: list[str] = []
     for v in voice_candidates:
         if v not in unique_voices:
@@ -75,9 +119,19 @@ async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> l
         for attempt in range(max_attempts):
             word_timings: list[WordTiming] = []
             try:
-                communicate = edge_tts.Communicate(
-                    text=text, voice=candidate_voice, rate=rate, boundary="WordBoundary"
-                )
+                kwargs: dict[str, str] = {"text": text, "voice": candidate_voice, "rate": rate, "boundary": "WordBoundary"}
+                if pitch and pitch != "+0Hz":
+                    kwargs["pitch"] = pitch
+                try:
+                    communicate = edge_tts.Communicate(**kwargs)
+                except TypeError:
+                    # Gracefully drop pitch/boundary on older edge-tts versions
+                    kwargs.pop("pitch", None)
+                    try:
+                        communicate = edge_tts.Communicate(**kwargs)
+                    except TypeError:
+                        kwargs.pop("boundary", None)
+                        communicate = edge_tts.Communicate(**kwargs)
                 with out_path.open("wb") as audio_file:
                     async for chunk in communicate.stream():
                         ctype = chunk.get("type")
@@ -96,12 +150,6 @@ async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> l
                         logger.info("Voice fallback succeeded using %s (primary %s failed).", candidate_voice, voice)
                     return word_timings
                 raise RuntimeError("edge-tts returned empty audio stream.")
-            except TypeError:
-                # Fallback for older edge-tts without `boundary=` kwarg
-                communicate = edge_tts.Communicate(text=text, voice=candidate_voice, rate=rate)
-                await communicate.save(str(out_path))
-                if out_path.exists() and out_path.stat().st_size > 1000:
-                    return word_timings
             except Exception as exc:
                 last_exc = exc
                 out_path.unlink(missing_ok=True)
@@ -118,8 +166,86 @@ async def _synthesize_one(text: str, voice: str, rate: str, out_path: Path) -> l
     raise last_exc or RuntimeError(f"All edge-tts retries failed for voice {voice}")
 
 
+def _detect_leading_silence(audio_path: Path, threshold_db: str = "-45dB") -> float:
+    """Measure leading silence duration in seconds via FFmpeg silencedetect (for karaoke sync)."""
+    ffmpeg = resolve_media_binary("ffmpeg")
+    if not ffmpeg or not audio_path.exists():
+        return 0.0
+    try:
+        proc = subprocess.run(
+            [
+                ffmpeg,
+                "-i",
+                str(audio_path),
+                "-af",
+                f"silencedetect=noise={threshold_db}:d=0.05",
+                "-f",
+                "null",
+                "-",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        m_start = re.search(r"silence_start:\s*([0-9.]+)", proc.stderr or "")
+        m_end = re.search(r"silence_end:\s*([0-9.]+)", proc.stderr or "")
+        if m_start and m_end and float(m_start.group(1)) <= 0.05:
+            return max(0.0, float(m_end.group(1)))
+    except Exception:
+        pass
+    return 0.0
+
+
+def _process_to_wav(
+    raw_mp3: Path,
+    out_wav: Path,
+    trim_silence: bool = True,
+    vocal_polish: bool = True,
+) -> float:
+    """Convert raw TTS MP3 to lossless PCM 48kHz WAV with optional trim + broadcast vocal polish.
+
+    Returns measured leading-silence offset (seconds) so WordTimings can stay locked.
+    """
+    ffmpeg = resolve_media_binary("ffmpeg")
+    if not ffmpeg or not raw_mp3.exists():
+        return 0.0
+
+    lead_trim = 0.0
+    filters: list[str] = []
+    if trim_silence:
+        detected = _detect_leading_silence(raw_mp3)
+        if detected > 0.15:
+            lead_trim = max(0.0, detected - 0.15)
+        filters.append(
+            "silenceremove=start_periods=1:start_silence=0.15:start_threshold=-45dB:"
+            "stop_periods=-1:stop_duration=0.35:stop_threshold=-45dB"
+        )
+    if vocal_polish:
+        filters.append(VOCAL_POLISH_CHAIN)
+
+    cmd = [ffmpeg, "-y", "-i", str(raw_mp3)]
+    if filters:
+        cmd.extend(["-af", ",".join(filters)])
+    cmd.extend(["-c:a", "pcm_s16le", "-ar", "48000", "-ac", "1", str(out_wav)])
+
+    try:
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if out_wav.exists() and out_wav.stat().st_size > 4000:
+            raw_mp3.unlink(missing_ok=True)
+            return lead_trim
+    except Exception:
+        out_wav.unlink(missing_ok=True)
+    return 0.0
+
+
 def _trim_silence(audio_path: Path) -> None:
-    """Trim dead silence (>0.35s) using FFmpeg silenceremove to keep Shorts snappy."""
+    """Backwards-compatible silence trim helper (used by long_video.py)."""
+    wav_tmp = audio_path.with_suffix(".trim.wav")
+    if audio_path.suffix.lower() == ".wav":
+        _process_to_wav(audio_path, wav_tmp, trim_silence=True, vocal_polish=False)
+        if wav_tmp.exists():
+            wav_tmp.replace(audio_path)
+        return
     ffmpeg = resolve_media_binary("ffmpeg")
     if not ffmpeg or not audio_path.exists():
         return
@@ -127,22 +253,12 @@ def _trim_silence(audio_path: Path) -> None:
     try:
         subprocess.run(
             [
-                ffmpeg,
-                "-y",
-                "-i",
-                str(audio_path),
-                "-af",
-                "silenceremove=start_periods=1:start_silence=0.15:start_threshold=-45dB:"
+                ffmpeg, "-y", "-i", str(audio_path),
+                "-af", "silenceremove=start_periods=1:start_silence=0.15:start_threshold=-45dB:"
                 "stop_periods=-1:stop_duration=0.35:stop_threshold=-45dB",
-                "-c:a",
-                "libmp3lame",
-                "-b:a",
-                "128k",
-                str(trimmed),
+                "-c:a", "libmp3lame", "-b:a", "128k", str(trimmed),
             ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
         if trimmed.exists() and trimmed.stat().st_size > 2000:
             trimmed.replace(audio_path)
@@ -195,15 +311,27 @@ async def _synthesize_all(
 ) -> list[SceneAudio]:
     work_dir.mkdir(parents=True, exist_ok=True)
     results: list[SceneAudio] = []
+    vocal_polish = os.getenv("ENABLE_VOCAL_POLISH", "true").strip().lower() in {"1", "true", "yes"}
+    total_scenes = len(script.scenes)
 
     for idx, scene in enumerate(script.scenes):
         voice = voices[idx % len(voices)]
-        audio_path = work_dir / f"scene_{idx:02d}.mp3"
-        timings = await _synthesize_one(scene.narration, voice, rate, audio_path)
-        if trim_silence:
-            _trim_silence(audio_path)
+        # Scene-wise emotional prosody: hook brighter/faster, CTA warmer
+        if idx == 0:
+            scene_rate, scene_pitch = _bump_rate(rate, 2), "+2Hz"
+        elif idx == total_scenes - 1:
+            scene_rate, scene_pitch = rate, "-1Hz"
+        else:
+            scene_rate, scene_pitch = rate, "+0Hz"
+
+        raw_mp3 = work_dir / f"scene_{idx:02d}.mp3"
+        final_wav = work_dir / f"scene_{idx:02d}.wav"
+        timings = await _synthesize_one(scene.narration, voice, scene_rate, raw_mp3, pitch=scene_pitch)
+        lead_trimmed = _process_to_wav(raw_mp3, final_wav, trim_silence=trim_silence, vocal_polish=vocal_polish)
+        audio_path = final_wav if final_wav.exists() else raw_mp3
         duration = probe_duration(audio_path)
-        # Small breathing pad at end of each scene for natural Shorts pacing
+        if lead_trimmed > 0.0:
+            timings = shift_word_timings(timings, lead_trimmed, max_dur=duration)
         results.append(
             SceneAudio(
                 index=idx,
@@ -215,11 +343,15 @@ async def _synthesize_all(
             )
         )
         logger.info(
-            "Scene %d audio generated (%s): %.2fs (%d word timestamps)",
+            "Scene %d audio generated (%s, rate=%s, pitch=%s, wav=%s): %.2fs (%d words, trim_shift=%.2fs)",
             idx,
             voice,
+            scene_rate,
+            scene_pitch,
+            audio_path.suffix == ".wav",
             duration,
             len(timings),
+            lead_trimmed,
         )
 
     return results
