@@ -1,15 +1,16 @@
 {
   "lang": "bn",
-  "total_uploads": 26,
+  "total_uploads": 27,
   "analytics_videos_measured": 0,
-  "recent_avg_duration_sec": 34.1,
+  "recent_avg_duration_sec": 34.0,
   "recent_photo_match_pct": 100.0,
   "top_recent_source": "news_gaming",
   "lessons": [
-    "Avoid repeating the style/subject of recent titles: প্রজ্ঞানান্ধাকে হারিয়ে বিশ্বচ্যাম্পিয়ন ভারতীয় তরুণ ভি প্রণব! #Shorts | মাই হিরো অ্যাকাডেমিয়ায় এআই পোস্টার নিয়ে বিরাট তোলপাড়! #Shorts | কিউবার ওপর হামলা নিয়ে পুতিনকে কিছুই জানাননি ট্রাম্প! #Shorts",
-    "Recently covered subjects (pick a fresh angle/entity): Motor Vehicles Amendment Bill, Stanford brain research split organs, V Pranav chess champion, My Hero Academia AI controversy, US Cuba relations Kremlin Vladimir Putin",
+    "Avoid repeating the style/subject of recent titles: মাই হিরো অ্যাকাডেমিয়ায় এআই পোস্টার নিয়ে বিরাট তোলপাড়! #Shorts | কিউবার ওপর হামলা নিয়ে পুতিনকে কিছুই জানাননি ট্রাম্প! #Shorts | ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
+    "Recently covered subjects (pick a fresh angle/entity): Stanford brain research split organs, V Pranav chess champion, My Hero Academia AI controversy, US Cuba relations Kremlin Vladimir Putin, Cristiano Ronaldo trophy awards",
     "Most used recent source is `news_gaming` (4x) — bring a fresh twist so every Short feels new.",
     "Top-performing Shorts on YOUR real channel: 'মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Sho' (1183v, 2l, 0c); 'GTA VI-র এই গোপন সেটিংস জানলে চমকে যাবেন! #Shorts' (456v, 3l, 0c); 'চন্দ্রযান ৪ কি চাঁদের মাটি থেকে পাথর তুলে আনবে? #Sho' (268v, 10l, 0c). Emulate their hook energy & curiosity!",
-    "Strongest proven categories so far: scheduled_special, manual_override, news_gaming."
+    "Strongest proven categories so far: scheduled_special, manual_override, news_gaming.",
+    "Lower-performing recent categories (only pick if HUGE breaking news): news_sports."
   ]
 }

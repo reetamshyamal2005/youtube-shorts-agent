@@ -1,6 +1,6 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 13,
+  "tuning_cycle": 14,
   "active_editing_preset": "energetic_viral",
   "preferred_voice_rate": "+14%",
   "preferred_bgm_volume": 0.085,
@@ -16,9 +16,9 @@
   ],
   "low_categories": [],
   "notes": [
-    "Top performer uses a shock/secret angle — favoring reveal hooks.",
+    "Winning hook pattern from real stats: secret_or_shock_reveal.",
     "Good views but low comments — boosting energetic_viral + 1-word debate CTA."
   ],
-  "last_tuned_utc": "2026-12-30T12:14:05.903862+00:00",
+  "last_tuned_utc": "2026-12-30T13:01:24.294906+00:00",
   "lang": "bn"
 }
