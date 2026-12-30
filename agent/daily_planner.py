@@ -313,19 +313,25 @@ def run_nightly_plan(lang: str = "bn") -> None:
             radar_block = ""
 
     prompt = (
-        f"You are the Chief Editor for '{channel_label}' ({audience_desc}).\n"
+        f"You are the Chief Editor & Audience-Retention Analyst for '{channel_label}' ({audience_desc}).\n"
         f"{radar_block}"
-        "From these live fresh 48h WORLD + INDIA headlines, "
-        "pick the **WORLD'S ABSOLUTE BEST TOP 2 BIGGEST, NEWEST, MOST TALKED-ABOUT** news stories right now:\n"
-        "- `morning_index`: The #1 biggest, highest-interest breaking/trending news story today.\n"
-        "- `evening_index`: The #2 biggest breaking/trending news story (from a DIFFERENT story/topic than morning!).\n"
+        "From these live fresh 48h WORLD + INDIA headlines, FIRST shortlist the top 6 most promising stories "
+        "and SCORE each one on 4 REAL Public-Interest signals (each 1-10, total out of 40):\n"
+        "  1. `name_recognition` (1-10): Does an ordinary Shorts viewer instantly recognize the star/brand/subject? (e.g. Ronaldo, Messi, Kohli, ISRO, NASA, iPhone, GTA, Elon Musk = 9-10; obscure names/committees = 2-3)\n"
+        "  2. `emotion_curiosity` (1-10): Does it spark awe, pride, rivalry, shock, or urgent curiosity? (dry geopolitics/diplomatic statements = low)\n"
+        "  3. `comment_debate` (1-10): Will viewers like, debate, pick a side, or share it with friends?\n"
+        "  4. `visual_appeal` (1-10): Are crisp, recognizable real photos widely available for it?\n"
+        "Then pick the **TOP 2 DISTINCT stories with the HIGHEST total score (out of 40)**:\n"
+        "- `morning_index`: #1 highest public-interest score.\n"
+        "- `evening_index`: #2 highest public-interest score (DIFFERENT story/topic than morning!).\n"
         "Rules:\n"
-        "- Prioritize pure breaking news value & high audience interest (use the radar above to recognize massive fanbases, games, esports, stars & themes, while NEVER skipping a bigger front-page world story!).\n"
-        "- NO gender filtering.\n"
+        "- NO fixed category lock, NO gender filtering.\n"
         "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
         "- Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
         "Return STRICT JSON ONLY:\n"
-        '{"morning_index": 0, "morning_reason": "...", "evening_index": 1, "evening_reason": "..."}\n\n'
+        '{"shortlist": [{"index": 0, "total_score": 36, "why": "..."}], '
+        '"morning_index": 0, "morning_score": 36, "morning_reason": "...", '
+        '"evening_index": 1, "evening_score": 34, "evening_reason": "..."}\n\n'
         f"Candidates:\n{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
@@ -336,24 +342,28 @@ def run_nightly_plan(lang: str = "bn") -> None:
             resp = client.models.generate_content(
                 model=model_name,
                 contents=prompt,
-                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.3),
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.25),
             )
             result = json.loads(resp.text)
-            logger.info("Planner selected TOP 2 via %s!", model_name)
+            logger.info("Planner scored public interest & selected TOP 2 via %s!", model_name)
             break
         except Exception as exc:
             logger.warning("Planner model %s busy: %s", model_name, str(exc)[:80])
 
     if not result:
         m_idx, e_idx = 0, 1
+        m_score, e_score = 0, 0
         m_reason, e_reason = "Fallback top candidate", "Fallback second candidate"
     else:
         m_idx = max(0, min(len(pool) - 1, int(result.get("morning_index", 0))))
         e_idx = max(0, min(len(pool) - 1, int(result.get("evening_index", 1))))
         if e_idx == m_idx:
             e_idx = (m_idx + 1) % len(pool)
+        m_score = int(result.get("morning_score", 0) or 0)
+        e_score = int(result.get("evening_score", 0) or 0)
         m_reason = str(result.get("morning_reason", "")).strip()
         e_reason = str(result.get("evening_reason", "")).strip()
+        logger.info("Public-Interest Scores -> Morning: %d/40 | Evening: %d/40", m_score, e_score)
 
     model_chain = (
         config.gemini_model,
@@ -377,6 +387,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
             "topic": morning_topic,
             "source": pool[m_idx].source,
             "region": pool[m_idx].region,
+            "public_interest_score": m_score,
             "reason": m_reason,
             **m_research,
             "posted": False,
@@ -385,6 +396,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
             "topic": evening_topic,
             "source": pool[e_idx].source,
             "region": pool[e_idx].region,
+            "public_interest_score": e_score,
             "reason": e_reason,
             **e_research,
             "posted": False,
@@ -404,13 +416,13 @@ def run_nightly_plan(lang: str = "bn") -> None:
     email_body = (
         f"Hi! Here are the researched TOP 2 viral stories for {channel_label} ({target_date}):\n"
         f"(Scanned: {len(raw)} fresh 48h stories | Bangladesh & Pakistan excluded | Cross-channel deduplicated)\n\n"
-        f"🌅 1) Morning Post (~08:30 AM IST)\n"
+        f"🌅 1) Morning Post (~08:30 AM IST) | Public Interest: {m.get('public_interest_score', 'N/A')}/40\n"
         f"Title: {m['topic']}\n"
         f"Source: {m['source']} | Region: {m['region']}\n"
         f"Description / Why Viral: {m['reason']}\n"
         f"Research Facts:\n{m.get('research_facts', 'N/A')}\n"
         f"Photo Keywords: {', '.join(m.get('visual_keywords') or []) or 'Auto'}\n\n"
-        f"🌆 2) Evening Post (~06:30 PM IST)\n"
+        f"🌆 2) Evening Post (~06:30 PM IST) | Public Interest: {e.get('public_interest_score', 'N/A')}/40\n"
         f"Title: {e['topic']}\n"
         f"Source: {e['source']} | Region: {e['region']}\n"
         f"Description / Why Viral: {e['reason']}\n"
