@@ -1,8 +1,8 @@
 {
   "agent_name": "Bangla Trendz Super Agent",
   "brain_version": "1.0-safe-free",
-  "evolution_count": 16,
-  "last_learned_utc": "2026-12-29T15:59:06.268530+00:00",
+  "evolution_count": 17,
+  "last_learned_utc": "2026-12-30T03:01:13.117002+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -12,18 +12,18 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 3077,
+    "views": 3126,
     "likes": 20,
     "comments": 0
   },
   "category_performance_avg": {
-    "scheduled_special": 1201.0,
+    "scheduled_special": 1205.0,
     "manual_override": 417.0,
-    "news_gaming": 265.6,
+    "news_gaming": 267.4,
     "google_trends": 192.0,
-    "news_psychology_facts": 162.0,
-    "news_anime": 55.0,
-    "news_sports": 15.0,
+    "news_psychology_facts": 170.0,
+    "news_anime": 74.0,
+    "news_sports": 24.0,
     "news_nature": 7.0
   },
   "top_winning_shorts": [
@@ -31,7 +31,7 @@
       "video_id": "qEYI1i6Y7l0",
       "source": "scheduled_special",
       "title": "মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Shorts",
-      "views": 1171,
+      "views": 1175,
       "likes": 2,
       "comments": 0
     },
@@ -39,7 +39,7 @@
       "video_id": "G8hhynOqykw",
       "source": "news_gaming",
       "title": "GTA VI-র এই গোপন সেটিংস জানলে চমকে যাবেন! #Shorts",
-      "views": 455,
+      "views": 456,
       "likes": 3,
       "comments": 0
     },
@@ -55,7 +55,7 @@
       "video_id": "o_gE1GQfNqE",
       "source": "news_gaming",
       "title": "প্লেস্টেশন ভেঙে দিল গিনেস ওয়ার্ল্ড রেকর্ড! #Shorts",
-      "views": 369,
+      "views": 374,
       "likes": 0,
       "comments": 0
     },
@@ -63,7 +63,7 @@
       "video_id": "cUWaxZP7TXc",
       "source": "news_gaming",
       "title": "সুইচ ২ গড়ল রেকর্ড, ধূলিস্যাৎ প্লেস্টেশন! অবাক কাণ্ড #Shorts",
-      "views": 275,
+      "views": 277,
       "likes": 1,
       "comments": 0
     }
