@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   health-check:
@@ -32,9 +32,39 @@ jobs:
         run: |
           python audit.py | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Install dependencies
+        run: pip install --quiet -r requirements.txt
+
+      - name: Email Sunday Weekly Growth Report (Both Channels)
+        env:
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_TOKEN_JSON_EN: ${{ secrets.YOUTUBE_TOKEN_JSON_EN }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: |
+          python -m agent.weekly_report | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save weekly snapshot for next Sunday's growth comparison
+        run: |
+          git config user.name "youtube-shorts-agent"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -e data/weekly_snapshot.json ]; then
+            git add data/weekly_snapshot.json
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Sunday weekly channel snapshot"
+            for i in 1 2 3; do
+              if git push; then
+                break
+              fi
+              git pull --rebase -X theirs origin main || git rebase --abort || true
+              sleep 3
+            done
+          fi
+
       - name: Check for newer free library versions (report only, safe!)
         run: |
-          pip install --quiet -r requirements.txt
           echo "## Available Package Updates (report only)" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           pip list --outdated >> "$GITHUB_STEP_SUMMARY" || true
