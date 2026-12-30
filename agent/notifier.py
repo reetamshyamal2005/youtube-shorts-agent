@@ -10,14 +10,15 @@ import os
 import smtplib
 import ssl
 from email.message import EmailMessage
+from pathlib import Path
 
 import requests
 
 logger = logging.getLogger(__name__)
 
 
-def send_email_alert(subject: str, body: str) -> bool:
-    """Send a free email via Gmail SMTP SSL using App Password env vars.
+def send_email_alert(subject: str, body: str, attachment_path: Path | None = None) -> bool:
+    """Send a free email via Gmail SMTP SSL using App Password env vars (with optional PDF attachment).
 
     Required env vars (keep in GitHub Secrets / .env, never commit!):
       - SMTP_USER: sender Gmail address
@@ -38,6 +39,16 @@ def send_email_alert(subject: str, body: str) -> bool:
     msg["From"] = smtp_user
     msg["To"] = to_addr
     msg.set_content(body)
+
+    if attachment_path and Path(attachment_path).exists():
+        ap = Path(attachment_path)
+        subtype = "pdf" if ap.suffix.lower() == ".pdf" else "octet-stream"
+        msg.add_attachment(
+            ap.read_bytes(),
+            maintype="application" if subtype == "pdf" else "application",
+            subtype=subtype,
+            filename=ap.name,
+        )
 
     try:
         context = ssl.create_default_context()
