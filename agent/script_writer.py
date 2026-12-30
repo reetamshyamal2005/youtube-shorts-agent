@@ -111,6 +111,26 @@ def generate_short_script(
 
     playbook_block = f"\nCHANNEL PLAYBOOK (FOLLOW STRICTLY):\n{playbook_text}\n" if playbook_text else ""
 
+    # 21 Proven Hook Formulas (MIT-licensed from youtube-agent-skill, 100% free local JSON)
+    hooks_block = ""
+    hooks_path = config.root_dir / "knowledge" / "hooks.json"
+    if hooks_path.exists():
+        try:
+            import random as _rnd
+
+            _hd = json.loads(hooks_path.read_text(encoding="utf-8"))
+            _pool = list(_hd.get("hooks") or [])
+            if _pool:
+                _picked = _rnd.sample(_pool, min(6, len(_pool)))
+                _lines = [f"- {h.get('name')}: {h.get('shape')}" for h in _picked]
+                hooks_block = (
+                    "\nPROVEN HOOK FORMULAS (pick the BEST ONE for Scene 1 — must confirm click, open a curiosity gap & promise payoff):\n"
+                    + "\n".join(_lines)
+                    + "\n"
+                )
+        except Exception:
+            hooks_block = ""
+
     target_spec = (
         "**22 to 28 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~65 to 80 Bengali words total)"
         if short_mode
@@ -120,7 +140,7 @@ def generate_short_script(
     if config.default_language == "en":
         prompt = f"""
 You are a sharp, energetic global breaking-news anchor & digital reporter for 'Global Trends' (US, UK, India, Europe, Asia).
-{playbook_block}{learnings_block}
+{playbook_block}{learnings_block}{hooks_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
@@ -175,7 +195,7 @@ Return STRICT JSON matching this schema:
     else:
         prompt = f"""
 You are a sharp, energetic Indian Bengali (West Bengal / Kolkata) breaking-news anchor & digital reporter for 'Bangla Trendz'.
-{playbook_block}{learnings_block}
+{playbook_block}{learnings_block}{hooks_block}
 Trending Topic: {trend.title}
 Context: {trend.context}
 Region: {trend.region}
