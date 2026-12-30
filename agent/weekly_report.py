@@ -198,8 +198,22 @@ def _fetch_channel_report(label: str, token_file: str, token_env: str, prev: dic
         d_views = views - int(prev.get("views", views))
         d_vids = vcount - int(prev.get("videos", vcount))
 
+        # Map video_id -> clean ASCII/English topic label from history so PDF graphs never show broken Bengali boxes
+        eng_labels: dict[str, str] = {}
+        hist_file = cfg.root_dir / "data" / ("history_en.json" if token_env == "YOUTUBE_TOKEN_JSON_EN" else "history.json")
+        if hist_file.exists():
+            try:
+                for h_item in json.loads(hist_file.read_text(encoding="utf-8")):
+                    h_vid = str(h_item.get("video_id", "")).strip()
+                    h_lbl = str(h_item.get("topic_entity") or h_item.get("topic") or "").strip()
+                    if h_vid and h_lbl:
+                        eng_labels[h_vid] = h_lbl
+            except Exception:
+                pass
+
         up_pl = ch.get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads", "")
         ranked: list[tuple[int, int, float, int, str, str, str]] = []
+        ranked_pdf: list[tuple[int, int, float, int, str, str, str]] = []
         top_lines: list[str] = []
         total_recent_likes = 0
         total_recent_comments = 0
@@ -218,10 +232,15 @@ def _fetch_channel_report(label: str, token_file: str, token_env: str, prev: dic
                     total_recent_likes += l
                     total_recent_comments += cm
                     lr = (l / v * 100.0) if v > 0 else 0.0
+                    vid_id = it["id"]
                     title = str(it.get("snippet", {}).get("title", "")).strip()[:58]
                     pub = str(it.get("snippet", {}).get("publishedAt", ""))[:10]
-                    ranked.append((v, l, lr, cm, pub, it["id"], title))
+                    ranked.append((v, l, lr, cm, pub, vid_id, title))
+                    pdf_title = eng_labels.get(vid_id) or (title if title.isascii() else f"Video {vid_id}")
+                    pdf_title = "".join(c for c in pdf_title if ord(c) < 128).strip() or f"Video {vid_id}"
+                    ranked_pdf.append((v, l, lr, cm, pub, vid_id, pdf_title[:46]))
                 ranked.sort(key=lambda x: x[0], reverse=True)
+                ranked_pdf.sort(key=lambda x: x[0], reverse=True)
                 for rank_i, (v, l, lr, cm, pub, vid, title) in enumerate(ranked[:5], start=1):
                     top_lines.append(
                         f"  {rank_i}. {title}\n"
@@ -260,7 +279,7 @@ def _fetch_channel_report(label: str, token_file: str, token_env: str, prev: dic
             "d_vids": d_vids,
             "likes": total_recent_likes,
             "comments": total_recent_comments,
-            "top5": ranked[:5],
+            "top5": ranked_pdf[:5],
         }
         return "\n".join(lines), new_snap, info
     except Exception as exc:
