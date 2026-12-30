@@ -1,46 +1,130 @@
 {
-  "date": "2026-12-30",
-  "generated_at_ist": "2026-12-30T00:00:56.591127+05:30",
-  "candidates_scanned": 71,
+  "date": "2026-12-31",
+  "generated_at_ist": "2026-12-31T00:00:50.809031+05:30",
+  "candidates_scanned": 102,
+  "pool_size": 72,
+  "shortlist": [
+    {
+      "title": "iQoo 16 to launch in India on January 7: Snapdragon processor, 50 MP triple cameras, 8100mAh battery and - The Times of India",
+      "source": "news_tech_ai",
+      "total_score": 44,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 9,
+        "fit": 9
+      },
+      "why": "High name recognition for iQoo and massive battery/specs hype which drives strong curiosity and high retention among tech-savvy Bengali Shorts viewers."
+    },
+    {
+      "title": "Gold Down From Rs 1,75,340 Record to Rs 1,27,160 Today: When Could Prices Recover in 2027? - NiftyTrader",
+      "source": "news_money_facts",
+      "total_score": 44,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 8,
+        "fit": 9
+      },
+      "why": "Gold price fluctuations directly impact households and spark immense debate, curiosity, and shares, fitting the high-performing money/finance interest theme."
+    },
+    {
+      "title": "Nitin Gadkari sets six-month deadline for barrier-less tolls in a big ambitious project on all national h - The Times of India",
+      "source": "india_top",
+      "total_score": 42,
+      "breakdown": {
+        "name": 9,
+        "emotion": 8,
+        "debate": 9,
+        "visual": 8,
+        "fit": 8
+      },
+      "why": "Nitin Gadkari and national highway toll updates have massive everyday relevance across India, driving strong comment engagement and broad viewer interest."
+    },
+    {
+      "title": "King trailer taken down from Shah Rukh Khan's social media, Red Chillies' YouTube channel after... - Moneycontrol.com",
+      "source": "news_movies_ott",
+      "total_score": 45,
+      "breakdown": {
+        "name": 10,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 9,
+        "fit": 8
+      },
+      "why": "Shah Rukh Khan's massive star power combined with a sudden trailer takedown mystery creates extreme curiosity, shock, and instant debate among fans."
+    },
+    {
+      "title": "arijit singh concert",
+      "source": "google_trends",
+      "total_score": 45,
+      "breakdown": {
+        "name": 10,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 8,
+        "fit": 9
+      },
+      "why": "Arijit Singh is an absolute icon in West Bengal, making any concert or trending update a surefire hit for high local retention and emotional connection."
+    },
+    {
+      "title": "The iPhone 18, 18e and Air 2 are rumored to launch in early March - GSMArena.com news - GSMArena.com",
+      "source": "tech_top",
+      "total_score": 44,
+      "breakdown": {
+        "name": 10,
+        "emotion": 8,
+        "debate": 8,
+        "visual": 9,
+        "fit": 9
+      },
+      "why": "Apple iPhone rumors always attract huge tech enthusiast audiences with great visual appeal and solid historical performance on Indian tech shorts."
+    }
+  ],
   "morning": {
-    "topic": "U.S. attack on Cuba LIVE updates: Kremlin says Trump did not inform Putin of plans to attack Cuba - The Hindu",
-    "source": "world_top",
-    "region": "GLOBAL",
-    "reason": "Major breaking global geopolitical news regarding US actions involving Cuba and international reactions from figures like Putin, commanding massive worldwide interest.",
-    "research_facts": "['The Kremlin stated that Donald Trump did not inform Vladimir Putin of plans regarding a U.S. attack on Cuba.', 'This development marks a major geopolitical event involving the United States, Cuba, and Russia.', 'International attention is heavily focused on the reactions from world leaders following the reported U.S. actions.']",
+    "topic": "arijit singh concert",
+    "source": "google_trends",
+    "region": "IN",
+    "public_interest_score": 45,
+    "score_out_of": 50,
+    "reason": "Arijit Singh is immensely popular across West Bengal. Capitalizing on peak Google Trends interest regarding his concerts ensures instant name recognition, high emotional connection, and stellar morning retention.",
+    "research_facts": "• Singer, composer, and music producer Arijit Singh got stuck in a traffic jam in Goa while traveling to his concert.\n• To make it to the venue on time, he took a scooter through the Goa traffic rush.\n• Fans and netizens praised his dedication to reach the show, calling it 'pure dedication' and offering 'mad respect'.\n• Arijit Singh is widely described by critics as one of the most influential and commercially successful vocalists in Indian music.",
     "related_headlines": [
-      "How Russia Began Thinking the Unthinkable Again - The Atlantic",
-      "New Airstrikes Batter Tehran - The New York Times",
-      "Iran calls U.S. response \"insufficient\" amid stalled talks to end the war - CBS News",
-      "Trump Says No Iran Deal: 5 Scenarios for What Happens Next - Newsweek"
+      "Viral Video: Arijit Singh Gets Stuck In Goa Traffic, Takes Scooter To Reach Concert - NDTV",
+      "Arijit Singh reaches Goa concert on a scooter amid traffic jam, fans say, ‘Mad respect’ - The Indian Express",
+      "Arijit Singh gets stuck in traffic; rides scooty to Goa concert: ‘It's your love that made it possible’ – - The Times of India",
+      "Stuck in traffic, Arijit Singh rides scooty to concert - The Avenue Mail"
     ],
     "visual_keywords": [
-      "US Cuba relations",
-      "Kremlin Vladimir Putin",
-      "Donald Trump press conference"
+      "Arijit Singh scooter Goa",
+      "Arijit Singh concert",
+      "Arijit Singh traffic jam"
     ],
-    "researched_at_ist": "2026-12-30T00:01:11.732385+05:30",
-    "posted": true
+    "researched_at_ist": "2026-12-31T00:02:55.856197+05:30",
+    "posted": false
   },
   "evening": {
-    "topic": "Cristiano Ronaldo hits 20 Globe Soccer Awards in Dubai, opens huge gap over Lionel Messi - World Soccer Talk",
-    "source": "news_sports",
-    "region": "GLOBAL",
-    "reason": "Massive fresh 30 Dec 2026 Ronaldo vs Messi viral football story with huge West Bengal & India fanbase — drives high Likes, Comments & Shares.",
-    "research_facts": "At the 2026 Globe Soccer Awards in Dubai, Cristiano Ronaldo took his 15-year Globe Soccer Awards tally to 20 trophies. He also urged world leaders to stop the wars and said the world needs peace (reported by Al Jazeera, CNN, BBC and DW News). He also hinted at possible future plans after football including Hollywood/acting.",
+    "topic": "Gold Down From Rs 1,75,340 Record to Rs 1,27,160 Today: When Could Prices Recover in 2027? - NiftyTrader",
+    "source": "news_money_facts",
+    "region": "IN",
+    "public_interest_score": 44,
+    "score_out_of": 50,
+    "reason": "Gold price drops and future recovery forecasts generate massive curiosity and financial debate in Indian households, making it the perfect evening topic for comments, shares, and high replay value in a completely different category (money/facts).",
+    "research_facts": "Gold prices have dropped from a record high of Rs 1,75,340 to Rs 1,27,160 today. Gold and Silver ETFs plunged up to 5.6% in a single day even as the Sensex jumped 1.7%. Meanwhile, Indian stocks have rallied 21% from October lows and are trading 14% above the S&P 500 post Q2 results. Additionally, Cupid shares fell 20% despite a 133% profit growth.",
     "related_headlines": [
-      "Cristiano Ronaldo 15-year Globe Soccer Awards collection reaches 20 - World Soccer Talk",
-      "Cristiano Ronaldo makes plea for world peace: Stop the wars - Al Jazeera",
-      "Cristiano Ronaldo calls for world leaders to stop the wars - CNN",
-      "James Bond or Hollywood blockbusters? Ronaldo clues about future after football - Times of India"
+      "Gold Down From Rs 1,75,340 Record to Rs 1,27,160 Today: When Could Prices Recover in 2027? - NiftyTrader",
+      "Cupid Shares Fall 20% Despite 133% Profit Growth: Is the Multibagger Dream Run Over? - NiftyTrader",
+      "Indian Stocks Rally 21% From October Lows, but After Q2 Results Now Trade 14% Above the S&P 500 - NiftyTrader",
+      "Gold, Silver ETFs Plunge Up to 5.6% in a Day While Sensex Jumps 1.7%. What’s Going On? - NiftyTrader"
     ],
     "visual_keywords": [
-      "Cristiano Ronaldo trophy awards",
-      "Cristiano Ronaldo Dubai stage",
-      "Lionel Messi football match",
-      "Cristiano Ronaldo Portugal stadium"
+      "gold bullion coins",
+      "stock market index chart",
+      "gold price drop graph"
     ],
-    "researched_at_ist": "2026-12-30T12:14:00+05:30",
+    "researched_at_ist": "2026-12-31T00:03:25.251355+05:30",
     "posted": false
   }
 }
