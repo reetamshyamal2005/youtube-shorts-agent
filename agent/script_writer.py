@@ -170,6 +170,16 @@ def generate_short_script(
         except Exception:
             playbook_text = ""
 
+    world_craft_text = ""
+    world_craft_path = config.root_dir / "knowledge" / "world_class_playbook.md"
+    if world_craft_path.exists():
+        try:
+            world_craft_text = world_craft_path.read_text(encoding="utf-8")[:2200]
+        except Exception:
+            world_craft_text = ""
+    if world_craft_text:
+        playbook_text = f"{playbook_text}\n\n{world_craft_text}".strip()
+
     # Self-learning feedback loop: review our own past uploads & improve automatically!
     learnings_block = ""
     try:
