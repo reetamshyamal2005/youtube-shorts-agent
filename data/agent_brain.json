@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 22,
-  "last_learned_utc": "2026-12-31T11:42:04.913826+00:00",
+  "evolution_count": 24,
+  "last_learned_utc": "2026-12-31T12:30:54.077918+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,7 +13,7 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 5147,
+    "views": 5148,
     "likes": 85,
     "comments": 5,
     "shares": 0,
@@ -22,7 +22,7 @@
   "category_performance_avg": {
     "scheduled_special": 1219.0,
     "google_trends": 850.5,
-    "news_sports": 772.5,
+    "news_sports": 773.0,
     "manual_override": 418.0,
     "news_gaming": 267.6,
     "news_psychology_facts": 170.0,
@@ -39,23 +39,21 @@
       "manual_override"
     ],
     "title_length_avg": {
-      "sweet_43_62": 483.3,
+      "sweet_43_62": 483.4,
       "short_<=42": 301.0,
       "long_>62": 170.0
     },
     "hook_style_avg": {
       "question": 409.3,
-      "reveal_shock": 457.3
+      "reveal_shock": 457.4
     },
     "duration_bucket_avg": {
       ">42s": 278.5,
-      "30_42s": 779.0,
+      "30_42s": 779.2,
       "<30s": 66.0
     }
   },
-  "avoid_low_performers": [
-    "news_sports"
-  ],
+  "avoid_low_performers": [],
   "top_winning_shorts": [
     {
       "video_id": "7GnSmPQPkPQ",
@@ -75,7 +73,7 @@
       "video_id": "CV-LPmTMyc8",
       "title": "ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
       "source": "news_sports",
-      "views": 931,
+      "views": 932,
       "likes": 33,
       "comments": 2,
       "shares": 0,
@@ -83,7 +81,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 33.5,
-      "score": 1486
+      "score": 1487
     },
     {
       "video_id": "qEYI1i6Y7l0",

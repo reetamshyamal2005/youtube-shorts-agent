@@ -1,6 +1,6 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 16,
+  "tuning_cycle": 17,
   "active_editing_preset": "dramatic_reveal",
   "preferred_voice_rate": "+12%",
   "preferred_bgm_volume": 0.09,
@@ -10,9 +10,9 @@
   "preferred_duration_sec": 30,
   "top_categories": [
     "scheduled_special",
+    "google_trends",
     "news_sports",
-    "manual_override",
-    "news_gaming"
+    "manual_override"
   ],
   "low_categories": [
     "news_sports"
@@ -21,6 +21,6 @@
     "Winning hook pattern from real stats: secret_or_shock_reveal.",
     "Using dramatic_reveal ~30s preset + share CTA."
   ],
-  "last_tuned_utc": "2026-12-31T11:41:45.032640+00:00",
+  "last_tuned_utc": "2026-12-31T12:30:49.301289+00:00",
   "lang": "bn"
 }
