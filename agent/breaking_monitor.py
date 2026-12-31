@@ -26,7 +26,7 @@ from google import genai
 from google.genai import types
 
 from agent.config import AgentConfig
-from agent.daily_planner import EXTRA_GLOBAL_NEWS_FEEDS, IST, _is_fresh_entry
+from agent.daily_planner import EXTRA_GLOBAL_NEWS_FEEDS, IST, _is_clean_english_publisher, _is_fresh_entry
 from agent.history import TopicHistory, atomic_write_json
 from agent.script_writer import _parse_gemini_json
 from agent.trend_analyzer import TrendCandidate, _fetch_google_trends
@@ -154,10 +154,7 @@ def _fetch_ultra_fresh_breaking(max_age_hours: int = 6) -> list[TrendCandidate]:
 
     # NOTE: Do NOT feed bare Google Trends queries OR keyword searches matching publisher names
     # like 'ABC News - Breaking News'. Use ONLY official Google News section headline feeds.
-    breaking_feeds = list(EXTRA_GLOBAL_NEWS_FEEDS) + [
-        ("sports_top", "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-IN&gl=IN&ceid=IN:en"),
-        ("entertainment_top", "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-IN&gl=IN&ceid=IN:en"),
-    ]
+    breaking_feeds = list(EXTRA_GLOBAL_NEWS_FEEDS)
 
     for source, url in breaking_feeds:
         try:
@@ -172,7 +169,7 @@ def _fetch_ultra_fresh_breaking(max_age_hours: int = 6) -> list[TrendCandidate]:
                 if not _is_strictly_fresh(entry, max_age_hours=max_age_hours):
                     continue
                 title = (entry.get("title") or "").strip()
-                if not title or _looks_like_evergreen_guide(title):
+                if not title or _looks_like_evergreen_guide(title) or not _is_clean_english_publisher(title):
                     continue
                 raw.append(
                     TrendCandidate(

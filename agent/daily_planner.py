@@ -39,7 +39,17 @@ EXTRA_GLOBAL_NEWS_FEEDS: list[tuple[str, str]] = [
     ("india_top", "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-IN&gl=IN&ceid=IN:en"),
     ("science_top", "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-IN&gl=IN&ceid=IN:en"),
     ("tech_top", "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en"),
+    ("sports_top", "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-IN&gl=IN&ceid=IN:en"),
+    ("entertainment_top", "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-IN&gl=IN&ceid=IN:en"),
 ]
+
+
+def _is_clean_english_publisher(title: str) -> bool:
+    """Reject headlines from non-English CJK/Cyrillic/Arabic scraper publishers (e.g. 懂球帝)."""
+    if not title or " - " not in title:
+        return True
+    publisher = title.rsplit(" - ", 1)[-1].strip()
+    return all(ord(ch) < 0x0370 for ch in publisher)
 
 
 def _entry_age_hours(entry: Any) -> float | None:
@@ -293,6 +303,8 @@ def run_nightly_plan(lang: str = "bn") -> None:
         k = c.title.strip().lower()
         if any(b in k for b in blocked_regions):
             continue
+        if not _is_clean_english_publisher(c.title):
+            continue
         if k in seen or k in other_queued_titles or history.is_covered(c.title) or other_history.is_covered(c.title):
             continue
         seen.add(k)
@@ -322,11 +334,13 @@ def run_nightly_plan(lang: str = "bn") -> None:
         by_source[c.source].append(c)
 
     source_caps = {
-        "world_top": 12,
-        "india_top": 12,
+        "world_top": 10,
+        "india_top": 10,
         "science_top": 8,
         "tech_top": 8,
-        "google_trends": 12,
+        "sports_top": 8,
+        "entertainment_top": 8,
+        "google_trends": 10,
     }
     pool: list[TrendCandidate] = []
     used_titles: set[str] = set()
@@ -423,6 +437,8 @@ def run_nightly_plan(lang: str = "bn") -> None:
         "- `evening_index`: Highest debate, share & replay potential (MUST be a different category/source than morning!).\n"
         "Rules:\n"
         "- Penalize dry diplomatic/parliamentary geopolitics unless massive everyday impact.\n"
+        "- Penalize trivial casual quotes or fluff headlines (e.g. celebrity casually mentioning a hobby).\n"
+        "- Prefer major verified events from trusted Tier-1 outlets (Reuters, BBC, AP, NDTV, TOI, IGN, Space.com, TechCrunch, etc.).\n"
         "- STRICT RECENCY PRIORITY: Strongly prefer the NEWEST stories (e.g. <6h-12h old over older 18-24h items).\n"
         "- NO gender filtering.\n"
         "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
