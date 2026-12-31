@@ -1,0 +1,122 @@
+{
+  "agent_name": "Global Trends Super Agent",
+  "lang": "en",
+  "brain_version": "2.0-retention-free",
+  "evolution_count": 1,
+  "last_learned_utc": "2026-12-31T10:30:54.211506+00:00",
+  "safety_locks": {
+    "paid_apis_allowed": false,
+    "max_uploads_per_24h": 4,
+    "copyright_strict_mode": true,
+    "auto_delete_temp_media": true,
+    "runtime_pip_upgrade": false,
+    "workspace_sandbox_only": true
+  },
+  "lifetime_tracked_stats": {
+    "views": 1712,
+    "likes": 112,
+    "comments": 3,
+    "shares": 0,
+    "subscribers_gained": 0
+  },
+  "category_performance_avg": {
+    "news_sports": 2681.0,
+    "news_nature_wildlife": 422.0,
+    "tech_top": 171.0,
+    "science_top": 120.0,
+    "india_top": 88.0
+  },
+  "retention_by_source": {},
+  "winning_patterns": {
+    "top_sources": [
+      "news_sports",
+      "news_nature_wildlife",
+      "tech_top",
+      "science_top"
+    ],
+    "title_length_avg": {
+      "sweet_43_62": 88.0,
+      "short_<=42": 848.5
+    },
+    "hook_style_avg": {
+      "reveal_shock": 696.4
+    },
+    "duration_bucket_avg": {
+      "<30s": 129.5,
+      "30_42s": 1074.3
+    }
+  },
+  "avoid_low_performers": [],
+  "top_winning_shorts": [
+    {
+      "video_id": "amnbmhLnhcI",
+      "title": "Ronaldo Chases 1,000 Goals! #Shorts",
+      "source": "news_sports",
+      "views": 1196,
+      "likes": 97,
+      "comments": 1,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 35.6,
+      "score": 2681
+    },
+    {
+      "video_id": "fVT5HkIN9IA",
+      "title": "Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts",
+      "source": "news_nature_wildlife",
+      "views": 257,
+      "likes": 11,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 30.2,
+      "score": 422
+    },
+    {
+      "video_id": "JqJJbrS46xo",
+      "title": "iPhone 20 Screen Secret Revealed! #Shorts",
+      "source": "tech_top",
+      "views": 111,
+      "likes": 2,
+      "comments": 1,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 29.7,
+      "score": 171
+    },
+    {
+      "video_id": "1-TavvQSR3Y",
+      "title": "Earth's Secret Life Maker Found #Shorts",
+      "source": "science_top",
+      "views": 60,
+      "likes": 2,
+      "comments": 1,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 33.3,
+      "score": 120
+    },
+    {
+      "video_id": "O46EuAqdugA",
+      "title": "Tourists Offer Anything To Clear Kashmir Snow! #Shorts",
+      "source": "india_top",
+      "views": 88,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 22.9,
+      "score": 88
+    }
+  ]
+}
