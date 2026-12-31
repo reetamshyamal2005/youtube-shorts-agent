@@ -1,6 +1,6 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 17,
+  "tuning_cycle": 18,
   "active_editing_preset": "dramatic_reveal",
   "preferred_voice_rate": "+12%",
   "preferred_bgm_volume": 0.09,
@@ -14,13 +14,11 @@
     "news_sports",
     "manual_override"
   ],
-  "low_categories": [
-    "news_sports"
-  ],
+  "low_categories": [],
   "notes": [
     "Winning hook pattern from real stats: secret_or_shock_reveal.",
     "Using dramatic_reveal ~30s preset + share CTA."
   ],
-  "last_tuned_utc": "2026-12-31T12:30:49.301289+00:00",
+  "last_tuned_utc": "2026-12-31T12:42:06.114027+00:00",
   "lang": "bn"
 }
