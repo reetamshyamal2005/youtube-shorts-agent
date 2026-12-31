@@ -1,63 +1,63 @@
 {
   "date": "2027-01-01",
-  "generated_at_ist": "2027-01-01T00:00:45.452118+05:30",
-  "candidates_scanned": 91,
-  "pool_size": 63,
+  "generated_at_ist": "2027-01-01T00:29:05.210745+05:30",
+  "candidates_scanned": 109,
+  "pool_size": 72,
   "shortlist": [
     {
-      "title": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
-      "source": "science_top",
+      "title": "হ্যাপি নিউ ইয়ার",
+      "source": "google_trends",
       "total_score": 46,
-      "breakdown": {
-        "name": 9,
-        "emotion": 10,
-        "debate": 8,
-        "visual": 9,
-        "fit": 10
-      },
-      "why": "High-interest space theme featuring the James Webb telescope discovering mysterious deep space objects. Phenomenal visual appeal and top-tier channel historical"
-    },
-    {
-      "title": "Ediz Gürel wins silver at World Blitz Championship after losing final to Magnus Carlsen - 懂球帝",
-      "source": "news_sports",
-      "total_score": 44,
-      "breakdown": {
-        "name": 9,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 8,
-        "fit": 9
-      },
-      "why": "Features chess legend Magnus Carlsen, engaging sports category, strong debate potential regarding world-class championship matches."
-    },
-    {
-      "title": "Hello, 2027! Asia lights up with spectacular fireworks to welcome the New Year - India Today",
-      "source": "world_top",
-      "total_score": 43,
-      "breakdown": {
-        "name": 9,
-        "emotion": 8,
-        "debate": 7,
-        "visual": 10,
-        "fit": 9
-      },
-      "why": "Massive global event with high visual appeal, perfect for quick holiday engagement and high reach."
-    },
-    {
-      "title": "Apple iPhone Security at Risk as Hackers Target Newly Discovered iOS Flaws - Modern Diplomacy",
-      "source": "tech_top",
-      "total_score": 43,
       "breakdown": {
         "name": 10,
         "emotion": 9,
         "debate": 8,
-        "visual": 8,
-        "fit": 8
+        "visual": 9,
+        "fit": 10
       },
-      "why": "Instant name recognition with Apple iPhone, urgent cybersecurity and tech curiosity that appeals strongly to everyday smartphone users."
+      "why": "Massive Google Trends breakout for New Year greetings in Bengali. Perfect fit for scheduled_special and google_trends categories with unmatched instant local re"
+    },
+    {
+      "title": "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
+      "source": "news_tech_ai",
+      "total_score": 44,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 9,
+        "fit": 9
+      },
+      "why": "High-interest futuristic tech topic involving Apple and OpenAI smart gadgets for 2027. Excellent visual potential and strong audience retention history."
+    },
+    {
+      "title": "Hello, 2027! New Zealand, Australia welcome New Year with spectacular fireworks - India Today",
+      "source": "world_top",
+      "total_score": 45,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 10,
+        "fit": 9
+      },
+      "why": "Global New Year celebrations with spectacular fireworks provide stunning visual appeal and instant emotional hook for viewers."
     },
     {
       "title": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
+      "source": "news_world_records",
+      "total_score": 44,
+      "breakdown": {
+        "name": 8,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 9,
+        "fit": 9
+      },
+      "why": "Fascinating world record story about the oldest living cat with high emotional curiosity and shareability among animal lovers."
+    },
+    {
+      "title": "Mount Litera Zee School, Kalaburagi, Makes History As 100 Students Receive Guinness World Records Certificates And Medals - The Tribune",
       "source": "news_world_records",
       "total_score": 43,
       "breakdown": {
@@ -67,54 +67,64 @@
         "visual": 9,
         "fit": 9
       },
-      "why": "World record pet story with huge wholesome appeal and great shareability across West Bengal audiences."
+      "why": "Inspiring national achievement involving Guinness World Records that drives high regional pride and viewer engagement."
     },
     {
-      "title": "Every Major Animated Movie Releasing in 2027: Frozen 3, Shrek 5, Spider-Man and More - IGN India",
-      "source": "news_anime",
-      "total_score": 45,
+      "title": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
+      "source": "science_top",
+      "total_score": 44,
       "breakdown": {
-        "name": 10,
-        "emotion": 9,
-        "debate": 9,
+        "name": 9,
+        "emotion": 10,
+        "debate": 8,
         "visual": 9,
         "fit": 8
       },
-      "why": "Involves massive pop culture franchises like Frozen, Shrek, and Spider-Man with massive youth appeal and high comment/debate potential."
+      "why": "Deep space discoveries by the James Webb telescope consistently trigger massive curiosity, awe, and strong retention."
     }
   ],
   "morning": {
-    "topic": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
-    "source": "science_top",
+    "topic": "হ্যাপি নিউ ইয়ার",
+    "source": "google_trends",
     "region": "IN",
     "public_interest_score": 46,
     "score_out_of": 50,
-    "reason": "Space discoveries from the James Webb telescope consistently drive massive awe, curiosity, and high retention among Bengali YouTube Shorts viewers.",
-    "research_facts": "The James Webb Space Telescope has made a groundbreaking discovery in the early universe. It has identified two mysterious objects dubbed 'Red Eyes'. This finding in the early universe may reveal new insights into cosmic history. Space discoveries of this magnitude consistently drive high curiosity and engagement.",
-    "related_headlines": [],
-    "visual_keywords": [
-      "James Webb Space Telescope",
-      "red eyes universe space",
-      "early universe galaxy cosmos"
+    "reason": "Categorized under google_trends/scheduled_special, the Bengali New Year greeting query 'হ্যাপি নিউ ইয়ার' captures peak morning regional search intent, highest name recognition, and immediate audience connection.",
+    "research_facts": "- The search query 'হ্যাপি নিউ ইয়ার' captures peak morning regional search intent and high audience connection for New Year greetings.\n- Related global trends feature news and updates surrounding Happy New Year 2027 live kickoff times, WhatsApp scam alerts, and messaging wishes.\n- Jawhar Sircar is a former Indian civil servant, public intellectual, and former Rajya Sabha MP from Kolkata who resigned in September 2024.",
+    "related_headlines": [
+      "!![𝙸𝚅𝙴]WATCH!!] Happy New Year 2027 LIVE Kick off time TV - Steady",
+      "100+ Happy New Year 2027 wishes: Messages, WhatsApp status to share on December 31 and January 1 - Moneycontrol.com",
+      "Happy New Year and best wishes for 2027 - IBA - International Boxing Association",
+      "Happy New Year WhatsApp Scam Alert: From 31 December, do not click on any random APK file or loose money - India TV News"
     ],
-    "researched_at_ist": "2027-01-01T00:01:05.886392+05:30",
+    "visual_keywords": [
+      "Happy New Year celebration",
+      "Kolkata West Bengal news",
+      "Digital security warning"
+    ],
+    "researched_at_ist": "2027-01-01T00:29:56.169430+05:30",
     "posted": false
   },
   "evening": {
-    "topic": "Ediz Gürel wins silver at World Blitz Championship after losing final to Magnus Carlsen - 懂球帝",
-    "source": "news_sports",
+    "topic": "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
+    "source": "news_tech_ai",
     "region": "IN",
     "public_interest_score": 44,
     "score_out_of": 50,
-    "reason": "Chess championship coverage involving Magnus Carlsen sparks high engagement, comments, and strong sports-related debate during evening peak hours.",
-    "research_facts": "Ediz Gürel secured the silver medal at the World Blitz Championship. He competed in the final match against chess legend Magnus Carlsen. Although he lost the final, his performance earned him a second-place finish in the prestigious tournament.",
-    "related_headlines": [],
-    "visual_keywords": [
-      "Ediz Gurel chess",
-      "Magnus Carlsen World Blitz Championship",
-      "chess tournament silver medal"
+    "reason": "Belonging to news_tech_ai, the anticipation of Apple smart glasses and OpenAI gadgets in 2027 sparks future-focused curiosity, tech debates, and high evening engagement.",
+    "research_facts": "- Business Today reports that Apple smart glasses and OpenAI's first device are among the coolest tech gadgets to watch out for in 2027.\n- BBC highlights VR glasses, new Xbox consoles, and 116-inch TVs as key gadgets to look out for in 2027.\n- CES is an annual consumer electronics trade show typically held in January at the Las Vegas Convention Center in Nevada.\n- Tech editors and publications like The Independent and NewsBytes have compiled highly anticipated gadget lists for 2027.",
+    "related_headlines": [
+      "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
+      "VR glasses, new Xbox and 116-inch TVs - five gadgets to look out for in 2027 - BBC",
+      "I’m a tech editor – these are the 10 gadgets I can’t wait to get my hands on in 2027 - The Independent",
+      "Heading to the hills for New Year? Snowfall, road closures and avalanche alerts raise concerns - Business Today"
     ],
-    "researched_at_ist": "2027-01-01T00:01:06.993582+05:30",
+    "visual_keywords": [
+      "Apple smart glasses 2027",
+      "OpenAI futuristic gadget",
+      "CES tech convention Las Vegas"
+    ],
+    "researched_at_ist": "2027-01-01T00:30:01.051385+05:30",
     "posted": false
   }
 }

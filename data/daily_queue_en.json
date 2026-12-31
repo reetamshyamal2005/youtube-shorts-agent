@@ -1,124 +1,130 @@
 {
   "date": "2027-01-01",
-  "generated_at_ist": "2027-01-01T00:11:02.562764+05:30",
-  "candidates_scanned": 84,
-  "pool_size": 68,
+  "generated_at_ist": "2027-01-01T00:30:02.873842+05:30",
+  "candidates_scanned": 109,
+  "pool_size": 72,
   "shortlist": [
     {
-      "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
-      "source": "world_top",
-      "total_score": 44,
+      "title": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
+      "source": "science_top",
+      "total_score": 48,
+      "breakdown": {
+        "name": 9,
+        "emotion": 10,
+        "debate": 9,
+        "visual": 10,
+        "fit": 10
+      },
+      "why": "Extremely high name recognition for the James Webb Telescope, high curiosity and visual appeal regarding the early universe, perfectly aligns with top channel c"
+    },
+    {
+      "title": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
+      "source": "news_world_records",
+      "total_score": 45,
       "breakdown": {
         "name": 9,
         "emotion": 9,
         "debate": 9,
-        "visual": 8,
+        "visual": 9,
         "fit": 9
       },
-      "why": "Massive global economic impact with immediate market reaction (oil soaring 7%), featuring high-profile geopolitical stakes that capture intense worldwide curios"
+      "why": "Universal appeal, viral animal/world record topic with massive shareability and comment engagement, fits extremely well into news_world_records and nature theme"
     },
     {
-      "title": "LeBron James says chess is next after golf: 'I never got into it' - 懂球帝",
-      "source": "news_sports",
+      "title": "Hello, 2027! New Zealand, Australia welcome New Year with spectacular fireworks - India Today",
+      "source": "world_top",
+      "total_score": 44,
+      "breakdown": {
+        "name": 8,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 10,
+        "fit": 9
+      },
+      "why": "High visual appeal with New Year fireworks and massive global relevance, fitting strong breaking news and global events categories."
+    },
+    {
+      "title": "Apple iPhone Security at Risk as Hackers Target Newly Discovered iOS Flaws - Modern Diplomacy",
+      "source": "tech_top",
       "total_score": 44,
       "breakdown": {
         "name": 10,
-        "emotion": 8,
-        "debate": 9,
-        "visual": 8,
-        "fit": 9
-      },
-      "why": "Combines massive superstar name recognition (LeBron James) with viral sports and gaming crossover interest, driving high engagement and comment debate."
-    },
-    {
-      "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
-      "source": "world_top",
-      "total_score": 44,
-      "breakdown": {
-        "name": 9,
         "emotion": 9,
-        "debate": 9,
+        "debate": 8,
         "visual": 8,
         "fit": 9
       },
-      "why": "Urgent global breaking news story with instant economic implications for everyday viewers worldwide."
+      "why": "Instant name recognition with Apple/iPhone security, great tech_top category fit and high urgency curiosity."
     },
     {
-      "title": "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
+      "title": "2027 will be the year of the AI gadget - Financial Times",
       "source": "news_tech_ai",
       "total_score": 44,
       "breakdown": {
         "name": 9,
         "emotion": 9,
-        "debate": 8,
-        "visual": 9,
+        "debate": 9,
+        "visual": 8,
         "fit": 9
       },
-      "why": "Directly hits proven tech top-performing categories, covering massive consumer brands like Apple and OpenAI with strong visual appeal."
+      "why": "Strong tech and AI trends focus, high comment and debate potential regarding future gadgets and tech shifts."
     },
     {
-      "title": "Over 65 Dead, Many Missing As Massive Avalanche Buries Village In J&K's Gurez - NDTV",
-      "source": "india_top",
-      "total_score": 41,
-      "breakdown": {
-        "name": 7,
-        "emotion": 9,
-        "debate": 8,
-        "visual": 9,
-        "fit": 8
-      },
-      "why": "Extreme weather and natural disaster news with striking visual potential and high emotional weight."
-    },
-    {
-      "title": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
-      "source": "news_world_records",
-      "total_score": 42,
+      "title": "11-year-old Bodhana has her eyes on chess history - Rediff.com",
+      "source": "news_sports",
+      "total_score": 43,
       "breakdown": {
         "name": 8,
         "emotion": 9,
-        "debate": 8,
-        "visual": 9,
-        "fit": 8
+        "debate": 9,
+        "visual": 8,
+        "fit": 9
       },
-      "why": "High-retention wholesome animal/world record story with universal appeal and excellent visual assets."
+      "why": "Compelling human interest story about a young prodigy chasing history, excellent fit for news_sports and human triumph themes."
     }
   ],
   "morning": {
-    "topic": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
-    "source": "world_top",
-    "region": "GLOBAL",
-    "public_interest_score": 44,
+    "topic": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
+    "source": "science_top",
+    "region": "IN",
+    "public_interest_score": 48,
     "score_out_of": 50,
-    "reason": "High-urgency breaking global news with immediate economic stakes (oil surge) and massive name recognition, ensuring top-tier morning retention.",
-    "research_facts": "- Global oil prices surged by 7 percent as US President Donald Trump considers resuming military strikes against Iran.\n- The ongoing US-Iran conflict has escalated significantly since air strikes began, following earlier regional hostilities.\n- Tensions in the Strait of Hormuz intensified as multiple oil tanker fires were reported by Anadolu Ajansı amid the crisis.\n- The renewed military threats and market reactions raise immediate global concerns regarding rising fuel and gas prices.",
+    "reason": "The James Webb Telescope discovering mysterious 'Red Eyes' in the early universe offers mind-blowing visuals, stellar name recognition, and unmatched science curiosity to kickstart the day.",
+    "research_facts": "- The James Webb Space Telescope has discovered two mysterious objects known as 'Red Eyes' in the early universe.\n- These objects are hiding inside an early galaxy.\n- The telescope also recently spotted the oldest and closest pair of black holes in the early universe.",
     "related_headlines": [
-      "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
-      "Oil surges 7% as Trump weighs resuming Iran strikes - The Lufkin Daily News",
-      "Oil prices extend gains to over 5% as Iran reports 7 tanker fires in Strait of Hormuz - Anadolu Ajansı",
-      "Will gas prices rise? Oil jumps on Iran tensions - AOL.co.uk"
+      "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
+      "Webb finds a pair of ‘Red Eyes’ hiding in an early galaxy - Tech Explorist",
+      "James Webb telescope just spotted the oldest, closest pair of black holes in the early universe - Live Science",
+      "Black Hole Star: Mirage or Miracle? - Institute of Science and Technology Austria (ISTA)"
     ],
     "visual_keywords": [
-      "oil tanker fire strait of hormuz",
-      "donald trump iran strikes",
-      "oil price chart surge"
+      "James Webb Space Telescope",
+      "early universe red objects",
+      "cosmic black holes"
     ],
-    "researched_at_ist": "2027-01-01T00:11:18.215474+05:30",
+    "researched_at_ist": "2027-01-01T00:30:43.259955+05:30",
     "posted": false
   },
   "evening": {
-    "topic": "LeBron James says chess is next after golf: 'I never got into it' - 懂球帝",
-    "source": "news_sports",
+    "topic": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
+    "source": "news_world_records",
     "region": "IN",
-    "public_interest_score": 44,
+    "public_interest_score": 45,
     "score_out_of": 50,
-    "reason": "Leverages global superstar LeBron James in a surprising crossover topic (chess), driving massive comment debate and replay value for evening audiences.",
-    "research_facts": "- NBA superstar LeBron James recently stated that chess is the next activity he wants to get into after golf.\n- LeBron admitted in his recent comments that he has never gotten into chess before.\n- The unexpected crossover between basketball and chess has sparked massive global discussion among fans.",
-    "related_headlines": [],
-    "visual_keywords": [
-      "LeBron James playing golf",
-      "LeBron James thinking chess board"
+    "reason": "Flossie the 31-year-old cat turning a milestone age is pure viral gold that sparks immense emotional engagement, comment debates about pet longevity, and massive evening shareability.",
+    "research_facts": "Flossie has been officially recognized as the world's oldest living cat by Guinness World Records. She has remarkably reached the milestone age of 31 years old. In human years, her age equates to over 140 human years. Despite her advanced age, she still maintains a healthy appetite and asks for breakfast.",
+    "related_headlines": [
+      "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
+      "This cat just turned 31. Can you guess her age in human years? - India Today - India Today",
+      "The world's oldest cat has turned 31 - Наша Ніва",
+      "The world’s oldest cat just turned 31, and she still wants breakfast - IMDb"
     ],
-    "researched_at_ist": "2027-01-01T00:11:20.313206+05:30",
+    "visual_keywords": [
+      "Flossie oldest cat Guinness World Records",
+      "31 year old cat Flossie",
+      "elderly domestic cat close up"
+    ],
+    "researched_at_ist": "2027-01-01T00:30:48.804004+05:30",
     "posted": false
   }
 }
