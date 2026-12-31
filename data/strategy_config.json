@@ -6,8 +6,8 @@
   "preferred_bgm_volume": 0.085,
   "preferred_sfx_volume": 0.2,
   "preferred_hook_style": "secret_or_shock_reveal",
-  "preferred_cta_style": "direct_1_word_debate_question",
-  "preferred_duration_sec": 34,
+  "preferred_cta_style": "share_trigger_plus_1_word_debate",
+  "preferred_duration_sec": 30,
   "top_categories": [
     "scheduled_special",
     "manual_override",

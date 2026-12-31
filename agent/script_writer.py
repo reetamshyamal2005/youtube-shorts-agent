@@ -258,17 +258,17 @@ def generate_short_script(
     is_en = config.default_language == "en"
     strategy_block = ""
     strat_file = config.data_dir / ("strategy_config_en.json" if is_en else "strategy_config.json")
-    target_dur_sec = 25 if short_mode else 36
+    target_dur_sec = 25 if short_mode else 30
     if strat_file.exists():
         try:
             _sd = json.loads(strat_file.read_text(encoding="utf-8"))
             if isinstance(_sd, dict):
                 if not short_mode and _sd.get("preferred_duration_sec"):
-                    target_dur_sec = int(_sd["preferred_duration_sec"])
+                    target_dur_sec = max(26, min(32, int(_sd["preferred_duration_sec"])))
                 strategy_block = (
                     f"\nAUTO-TUNED STRATEGY (apply strictly):\n"
                     f"- Preferred hook style: {_sd.get('preferred_hook_style', 'curiosity_question')}\n"
-                    f"- Preferred CTA style: {_sd.get('preferred_cta_style', 'identity_like_plus_ab_comment')}\n"
+                    f"- Preferred CTA style: {_sd.get('preferred_cta_style', 'share_trigger_plus_ab_comment')}\n"
                     f"- Target duration: ~{target_dur_sec} seconds\n"
                 )
         except Exception:
@@ -294,11 +294,11 @@ def generate_short_script(
         except Exception:
             hooks_block = ""
 
-    scene_spec_en = "3 to 4" if short_mode else "5 to 6"
+    scene_spec_en = "3 to 4" if short_mode else "4 to 5"
     target_spec = (
-        "**22 to 28 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~65 to 80 words total)"
+        "**22 to 26 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~60 to 75 words total)"
         if short_mode
-        else f"**~{target_dur_sec} second (32–42s high-retention viral sweet spot!)** YouTube Short (**5 to 6 tight scenes**, ~95 to 125 words total)"
+        else f"**~{target_dur_sec} second (28–32s tight high-retention sweet spot!)** YouTube Short (**4 to 5 tight scenes**, ~78 to 95 words total)"
     )
 
     if config.default_language == "en":
@@ -323,14 +323,14 @@ IMPORTANT RULES:
   - One idea per title, NO repeated words, at most ONE word in ALL CAPS.
   - Simple words a 14-year-old understands. 100% truthful — NO fake "shocking" or "gone wrong"!
 - `title`: Copy your #1 highest-scoring title here.
-- `description`: First 2 lines (~150 chars, visible before "more") = crisp summary with main search words; then 1 short CTA line ("Subscribe to Global Trends for daily world updates in 40 seconds!") + 3–5 tightly relevant hashtags including `#Shorts #WorldNews #GlobalTrends`.
+- `description`: First 2 lines (~150 chars, visible before "more") = crisp summary with main search words; then 1 short CTA line ("Subscribe to Global Trends for daily world updates in 30 seconds!") + 3–5 tightly relevant hashtags including `#Shorts #WorldNews #GlobalTrends`.
 - `tags`: 8-12 clean English search tags (include alternate spellings people type in search).
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news for accurate photo search.
 - `scenes`: Exactly {scene_spec_en} crisp, punchy scenes matching the target duration:
   - Scene 1 MUST be a strong 3-second scroll-stopping hook.
   - Middle scenes (2-5) explain the global trending topic clearly with verified facts, backstory, and why it matters.
-  - Scene 6 ends with an easy 1-word A/B comment question + clear Subscribe nudge. Include 1 natural Like trigger in Scene 3 or 4.
+  - Final scene ends with a punchy **Share Trigger** (e.g. "Send this to a friend who follows this!"), an easy **1-word A/B comment question**, and a brief Subscribe nudge. Include 1 natural Like trigger in a middle scene.
   - `visual_query`: 2-4 exact English words naming the real subject/entity.
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a bold vertical 9:16 cartoon explainer scene, NO text inside image.
   - `caption_highlight`: Very short punchy English phrase (2-4 words).
@@ -391,10 +391,10 @@ IMPORTANT RULES:
 - `tags`: 8-12 clean search tags mixing Bengali and English (include alternate spellings people type in search).
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news (e.g. "Grand Theft Auto VI", "SEBI India", "Virat Kohli cricket", "Sensex stock market", "Cyclone rain India", "One Piece anime"). This is used to fetch exact matching photos!
-- `scenes`: Exactly 5-6 tight, zero-fluff reporter scenes so the total spoken audio lands right in the **32 to 42 second viral sweet spot**:
+- `scenes`: Exactly 4-5 tight, zero-fluff reporter scenes so the total spoken audio lands right around **~30 seconds (28 to 32 second high-retention sweet spot)**:
   - Scene 1 MUST be a sharp 3-second breaking-news hook (who/what just happened).
-  - Middle scenes explain the verified facts, key numbers, backstory, and why it matters right now (total spoken words **~100 to 130 Bengali words** — punchy & fast!).
-  - Final scene ends with a crisp reporter sign-off: an easy **1-word A/B comment question** (e.g. "আপনার মতে ঠিক না ভুল? কমেন্টে লিখুন!") + a clear **Subscribe nudge** ("প্রতিদিনের তাজা খবর সবার আগে পেতে Subscribe করুন!"). Include 1 natural **Like trigger** in a middle scene.
+  - Middle scenes explain the verified facts, key numbers, backstory, and why it matters right now (total spoken words **~75 to 92 Bengali words** — crisp, tight & fast!).
+  - Final scene ends with a crisp reporter sign-off: a short natural **Share trigger** (e.g. "এই খবরটা এখনই একজন বন্ধুকে শেয়ার করুন!"), an easy **1-word A/B comment question** (e.g. "আপনার মতে ঠিক না ভুল? কমেন্টে লিখুন!"), and a brief **Subscribe nudge**. Include 1 natural **Like trigger** in a middle scene.
   - `visual_query`: 2-4 exact English words that include the specific subject/entity of the news so photos ALWAYS match the real story (e.g. "GTA VI game poster", "Bombay Stock Exchange building", "Indian cricket stadium match"). NEVER use generic words like "table", "desk", "subscribe button", "person".
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a **bold viral YouTube Shorts cartoon explainer scene** (exaggerated funny expressive character reactions, vibrant saturated colors, clean comic-3D hybrid style, dramatic lighting, vertical 9:16 framing, **NO text/words/letters inside the image**).
   - `caption_highlight`: Very short punchy phrase in Bengali (2-4 words) for the scene highlight.

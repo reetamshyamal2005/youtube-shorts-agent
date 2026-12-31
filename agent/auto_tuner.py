@@ -19,18 +19,18 @@ logger = logging.getLogger(__name__)
 VOICE_RATE_MIN, VOICE_RATE_MAX = 6, 18
 BGM_MIN, BGM_MAX = 0.05, 0.11
 SFX_MIN, SFX_MAX = 0.12, 0.24
-DUR_MIN, DUR_MAX = 26, 44
+DUR_MIN, DUR_MAX = 26, 32
 
 DEFAULT_STRATEGY: dict[str, Any] = {
-    "version": "2.0-retention-auto-tuned",
+    "version": "2.1-30s-share-tuned",
     "tuning_cycle": 0,
     "active_editing_preset": "energetic_viral",
     "preferred_voice_rate": "+12%",
     "preferred_bgm_volume": 0.08,
     "preferred_sfx_volume": 0.18,
     "preferred_hook_style": "curiosity_question",
-    "preferred_cta_style": "identity_like_plus_ab_comment",
-    "preferred_duration_sec": 36,
+    "preferred_cta_style": "share_trigger_plus_ab_comment",
+    "preferred_duration_sec": 30,
     "top_categories": [],
     "low_categories": [],
     "notes": [],
@@ -105,27 +105,27 @@ def load_and_tune_strategy(data_dir: Path, lang: str = "bn") -> dict[str, Any]:
             strategy["preferred_hook_style"] = "secret_or_shock_reveal"
             notes.append("Top performer uses a shock/secret angle — favoring reveal hooks.")
 
-    # Auto-pick editing preset & CTA style based on real retention + like-rate
+    # Auto-pick editing preset & CTA style based on real retention + like-rate (target locked near 30s)
     if avg_retention > 0 and avg_retention < 60.0:
         chosen = "energetic_viral"
-        strategy["preferred_duration_sec"] = int(_clamp(30, DUR_MIN, DUR_MAX))
-        strategy["preferred_cta_style"] = "fast_ab_poll_question"
-        notes.append(f"Measured retention {avg_retention:.1f}% (<60%) — tightening pacing to ~30s.")
+        strategy["preferred_duration_sec"] = int(_clamp(28, DUR_MIN, DUR_MAX))
+        strategy["preferred_cta_style"] = "share_trigger_plus_ab_comment"
+        notes.append(f"Measured retention {avg_retention:.1f}% (<60%) — tightening pacing to ~28s + share CTA.")
     elif avg_retention >= 75.0 or (views >= 200 and like_rate >= 2.5):
         chosen = "clean_explainer"
-        strategy["preferred_duration_sec"] = int(_clamp(38, DUR_MIN, DUR_MAX))
-        strategy["preferred_cta_style"] = "identity_like_plus_ab_comment"
-        notes.append(f"Strong engagement (like={like_rate:.1f}%, ret={avg_retention:.1f}%) — keeping clean_explainer.")
+        strategy["preferred_duration_sec"] = int(_clamp(30, DUR_MIN, DUR_MAX))
+        strategy["preferred_cta_style"] = "share_trigger_plus_ab_comment"
+        notes.append(f"Strong engagement (like={like_rate:.1f}%, ret={avg_retention:.1f}%) — keeping crisp ~30s + share CTA.")
     elif views >= 200 and comments == 0:
         chosen = "energetic_viral"
-        strategy["preferred_duration_sec"] = int(_clamp(34, DUR_MIN, DUR_MAX))
-        strategy["preferred_cta_style"] = "direct_1_word_debate_question"
-        notes.append("Good views but low comments — boosting energetic_viral + 1-word debate CTA.")
+        strategy["preferred_duration_sec"] = int(_clamp(30, DUR_MIN, DUR_MAX))
+        strategy["preferred_cta_style"] = "share_trigger_plus_1_word_debate"
+        notes.append("Good views but low comments — energetic_viral ~30s + share trigger + 1-word debate CTA.")
     else:
         chosen = "dramatic_reveal"
-        strategy["preferred_duration_sec"] = int(_clamp(36, DUR_MIN, DUR_MAX))
-        strategy["preferred_cta_style"] = "identity_like_plus_ab_comment"
-        notes.append("Using dramatic_reveal preset to maximize 3s hook retention.")
+        strategy["preferred_duration_sec"] = int(_clamp(30, DUR_MIN, DUR_MAX))
+        strategy["preferred_cta_style"] = "share_trigger_plus_ab_comment"
+        notes.append("Using dramatic_reveal ~30s preset + share CTA.")
 
     preset = PRESETS[chosen]
     v_rate = int(_clamp(preset["voice_rate"], VOICE_RATE_MIN, VOICE_RATE_MAX))
