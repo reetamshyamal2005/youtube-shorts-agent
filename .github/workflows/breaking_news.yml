@@ -1,0 +1,98 @@
+name: Big Breaking News Monitor (46+ Only, Max 1/Day)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Channel language ('bn' = Bangla Trendz, 'en' = Global Trends)"
+        required: true
+        default: "bn"
+        type: choice
+        options:
+          - bn
+          - en
+      min_score:
+        description: "Minimum audience score out of 50 to trigger an extra breaking Short"
+        required: false
+        default: "46"
+      dry_run:
+        description: "Score only without uploading"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: breaking-news-${{ github.event.inputs.lang || 'bn' }}
+  cancel-in-progress: false
+
+jobs:
+  check-breaking-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fontconfig
+          fc-cache -fv
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check & publish 46+ breaking news (max 1 extra/day)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_TOKEN_JSON_EN: ${{ secrets.YOUTUBE_TOKEN_JSON_EN }}
+          UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'public' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          ENABLE_AUTO_COMMENT: ${{ vars.ENABLE_AUTO_COMMENT || 'false' }}
+        run: |
+          LANG_VAL="${{ github.event.inputs.lang || 'bn' }}"
+          SCORE_VAL="${{ github.event.inputs.min_score || '46' }}"
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python -m agent.breaking_monitor --lang "$LANG_VAL" --min-score "$SCORE_VAL" $DRY_FLAG
+
+      - name: Commit updated breaking state & history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data/history.json data/history_en.json data/breaking_state.json data/breaking_state_en.json data/run_log.jsonl data/strategy_config.json data/strategy_config_en.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if git diff --staged --quiet; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: update breaking news monitor state"
+          for i in 1 2 3; do
+            if git push origin HEAD; then
+              echo "Pushed on attempt $i."
+              exit 0
+            fi
+            git pull --rebase -X theirs origin main || true
+            sleep 3
+          done
+          exit 1

@@ -9,6 +9,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from agent.brain import SAFETY_LOCKS
+from agent.breaking_monitor import (
+    can_post_breaking_today,
+    compute_total_score,
+    load_breaking_state,
+    record_breaking_post,
+)
 from agent.history import TopicHistory, atomic_write_json, is_fuzzy_duplicate
 from agent.repurpose import export_crosspost_pack
 from agent.script_writer import (
@@ -119,6 +125,43 @@ class TestUpgrades(unittest.TestCase):
             cp = export_crosspost_pack(sc, Path(td) / "short.crosspost.txt", lang="en")
             self.assertTrue(cp.exists())
             self.assertIn("INSTAGRAM REELS", cp.read_text(encoding="utf-8"))
+
+    def test_breaking_monitor_score_and_daily_cap(self) -> None:
+        self.assertEqual(
+            compute_total_score(
+                {
+                    "name_recognition": 10,
+                    "emotion_curiosity": 9,
+                    "comment_debate": 9,
+                    "visual_appeal": 9,
+                    "channel_fit_history": 9,
+                }
+            ),
+            46,
+        )
+        # Clamp out-of-range values
+        self.assertEqual(
+            compute_total_score(
+                {
+                    "name_recognition": 15,
+                    "emotion_curiosity": 10,
+                    "comment_debate": 10,
+                    "visual_appeal": 10,
+                    "channel_fit_history": 10,
+                }
+            ),
+            50,
+        )
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            st0 = load_breaking_state(d, "bn")
+            self.assertTrue(can_post_breaking_today(st0, max_per_day=1))
+            record_breaking_post(d, "bn", "Historic Launch", 48, "huge global event")
+            st1 = load_breaking_state(d, "bn")
+            self.assertFalse(can_post_breaking_today(st1, max_per_day=1))
+            # Separate daily cap for Global Trends ('en')
+            st_en = load_breaking_state(d, "en")
+            self.assertTrue(can_post_breaking_today(st_en, max_per_day=1))
 
 
 if __name__ == "__main__":
