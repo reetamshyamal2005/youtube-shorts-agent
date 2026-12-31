@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 19,
-  "last_learned_utc": "2026-12-30T13:01:24.651522+00:00",
+  "evolution_count": 20,
+  "last_learned_utc": "2026-12-31T06:03:32.932903+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,44 +13,44 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 3158,
-    "likes": 21,
-    "comments": 0,
+    "views": 4099,
+    "likes": 54,
+    "comments": 5,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
-    "scheduled_special": 1213.0,
+    "scheduled_special": 1217.0,
+    "news_sports": 772.0,
     "manual_override": 418.0,
     "news_gaming": 267.6,
     "google_trends": 192.0,
     "news_psychology_facts": 170.0,
-    "news_anime": 76.0,
-    "world_top": 33.0,
-    "news_sports": 13.0,
+    "news_anime": 108.0,
+    "world_top": 65.0,
     "news_nature": 7.0
   },
   "retention_by_source": {},
   "winning_patterns": {
     "top_sources": [
       "scheduled_special",
+      "news_sports",
       "manual_override",
-      "news_gaming",
-      "google_trends"
+      "news_gaming"
     ],
     "title_length_avg": {
-      "sweet_43_62": 245.5,
+      "sweet_43_62": 389.7,
       "short_<=42": 301.0,
       "long_>62": 170.0
     },
     "hook_style_avg": {
-      "question": 182.8,
-      "reveal_shock": 284.3
+      "question": 189.2,
+      "reveal_shock": 457.0
     },
     "duration_bucket_avg": {
       ">42s": 278.5,
-      "30_42s": 321.6,
-      "<30s": 33.0
+      "30_42s": 632.4,
+      "<30s": 65.0
     }
   },
   "avoid_low_performers": [
@@ -58,10 +58,24 @@
   ],
   "top_winning_shorts": [
     {
+      "video_id": "CV-LPmTMyc8",
+      "title": "ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
+      "source": "news_sports",
+      "views": 930,
+      "likes": 33,
+      "comments": 2,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 33.5,
+      "score": 1485
+    },
+    {
       "video_id": "qEYI1i6Y7l0",
       "title": "মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Shorts",
       "source": "scheduled_special",
-      "views": 1183,
+      "views": 1187,
       "likes": 2,
       "comments": 0,
       "shares": 0,
@@ -69,7 +83,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 34.8,
-      "score": 1213
+      "score": 1217
     },
     {
       "video_id": "G8hhynOqykw",
@@ -126,20 +140,6 @@
       "avg_view_pct": 0.0,
       "duration_sec": 37.3,
       "score": 293
-    },
-    {
-      "video_id": "4cDi2l0DEt8",
-      "title": "IND vs SL ম্যাচে অক্ষর প্যাটেলের ম্যাজিক! কেন এত চর্চা? #Shorts",
-      "source": "google_trends",
-      "views": 177,
-      "likes": 1,
-      "comments": 0,
-      "shares": 0,
-      "subscribers_gained": 0,
-      "avg_view_duration": 0.0,
-      "avg_view_pct": 0.0,
-      "duration_sec": 0.0,
-      "score": 192
     }
   ]
 }
