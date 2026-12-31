@@ -182,6 +182,33 @@ def _clean_tags(tags: list[str]) -> list[str]:
     return cleaned
 
 
+def _parse_gemini_json(raw_text: str) -> dict[str, Any]:
+    """Robustly parse JSON returned by Gemini (strips fences, repairs trailing commas & control chars)."""
+    txt = str(raw_text or "").strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*", "", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\s*```$", "", txt).strip()
+    # Extract outermost {...} object if Gemini added leading/trailing prose
+    start = txt.find("{")
+    end = txt.rfind("}")
+    if start != -1 and end > start:
+        txt = txt[start : end + 1]
+    # Remove illegal control chars (except \n, \r, \t)
+    txt = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", txt)
+    try:
+        parsed = json.loads(txt)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+    # Common Gemini slip: trailing commas before } or ]
+    repaired = re.sub(r",\s*([}\]])", r"\1", txt)
+    parsed = json.loads(repaired)
+    if not isinstance(parsed, dict):
+        raise ValueError("Gemini JSON root must be an object.")
+    return parsed
+
+
 def generate_short_script(
     config: AgentConfig,
     trend: TrendCandidate,
@@ -401,13 +428,13 @@ IMPORTANT RULES:
 }}
 """.strip()
 
-    # Multi-model live-verified free Gemini fallback chain (never miss a daily post on 503 spikes!)
+    # Multi-model live-verified free Gemini fallback chain (retries on 503 OR malformed JSON!)
     model_chain: list[str] = []
     for m in (config.gemini_model, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash"):
         if m and m not in model_chain:
             model_chain.append(m)
 
-    response = None
+    data: dict[str, Any] | None = None
     last_exc: Exception | None = None
     for model_name in model_chain:
         for attempt in range(3):
@@ -417,23 +444,25 @@ IMPORTANT RULES:
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        temperature=0.7,
+                        temperature=0.6,
                     ),
                 )
-                logger.info("Script generated with model: %s", model_name)
+                data = _parse_gemini_json(response.text)
+                if not data.get("scenes"):
+                    raise ValueError("Gemini returned empty scenes list.")
+                logger.info("Script generated & parsed cleanly with model: %s", model_name)
                 break
             except Exception as exc:
                 last_exc = exc
                 if attempt < 2:
                     wait_s = 3 * (attempt + 1)
-                    logger.warning("Model %s busy (%s), retrying in %ds...", model_name, str(exc)[:70], wait_s)
+                    logger.warning("Model %s issue (%s), retrying in %ds...", model_name, str(exc)[:80], wait_s)
                     time.sleep(wait_s)
-        if response is not None:
+        if data is not None:
             break
-    if response is None:
+    if data is None:
         raise last_exc or RuntimeError("All Gemini models failed during script generation.")
 
-    data: dict[str, Any] = json.loads(response.text)
     raw_scenes = data.get("scenes", [])
     scenes = [
         Scene(
