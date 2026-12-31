@@ -2,8 +2,8 @@
   "agent_name": "Global Trends Super Agent",
   "lang": "en",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 1,
-  "last_learned_utc": "2026-12-31T10:30:54.211506+00:00",
+  "evolution_count": 2,
+  "last_learned_utc": "2026-12-31T13:31:07.970219+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,15 +13,16 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 1712,
-    "likes": 112,
-    "comments": 3,
+    "views": 1953,
+    "likes": 120,
+    "comments": 5,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
-    "news_sports": 2681.0,
-    "news_nature_wildlife": 422.0,
+    "news_sports": 2704.0,
+    "news_nature_wildlife": 524.0,
+    "breaking_extra": 296.0,
     "tech_top": 171.0,
     "science_top": 120.0,
     "india_top": 88.0
@@ -31,19 +32,20 @@
     "top_sources": [
       "news_sports",
       "news_nature_wildlife",
-      "tech_top",
-      "science_top"
+      "breaking_extra",
+      "tech_top"
     ],
     "title_length_avg": {
-      "sweet_43_62": 88.0,
-      "short_<=42": 848.5
+      "sweet_43_62": 192.0,
+      "short_<=42": 879.8
     },
     "hook_style_avg": {
-      "reveal_shock": 696.4
+      "reveal_shock": 721.4,
+      "statement": 296.0
     },
     "duration_bucket_avg": {
-      "<30s": 129.5,
-      "30_42s": 1074.3
+      "<30s": 185.0,
+      "30_42s": 1116.0
     }
   },
   "avoid_low_performers": [],
@@ -52,7 +54,7 @@
       "video_id": "amnbmhLnhcI",
       "title": "Ronaldo Chases 1,000 Goals! #Shorts",
       "source": "news_sports",
-      "views": 1196,
+      "views": 1219,
       "likes": 97,
       "comments": 1,
       "shares": 0,
@@ -60,21 +62,35 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 35.6,
-      "score": 2681
+      "score": 2704
     },
     {
       "video_id": "fVT5HkIN9IA",
       "title": "Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts",
       "source": "news_nature_wildlife",
-      "views": 257,
-      "likes": 11,
+      "views": 329,
+      "likes": 13,
       "comments": 0,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 30.2,
-      "score": 422
+      "score": 524
+    },
+    {
+      "video_id": "E2zueyPhTJw",
+      "title": "Why 125 Chinese Warships Just Blockaded Taiwan #Shorts",
+      "source": "breaking_extra",
+      "views": 146,
+      "likes": 6,
+      "comments": 2,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 29.9,
+      "score": 296
     },
     {
       "video_id": "JqJJbrS46xo",
