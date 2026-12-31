@@ -160,15 +160,18 @@ def update_brain(
         for cat, vals in sorted(cat_retention.items(), key=lambda kv: sum(kv[1]) / len(kv[1]), reverse=True)
     }
     overall_avg = (sum(category_avg.values()) / len(category_avg)) if category_avg else 0.0
+    top_sources_list = list(category_avg.keys())[:4]
+    top_sources_set = set(top_sources_list)
     winning_patterns = {
-        "top_sources": list(category_avg.keys())[:4],
+        "top_sources": top_sources_list,
         "title_length_avg": {k: round(sum(v) / len(v), 1) for k, v in title_len_scores.items()},
         "hook_style_avg": {k: round(sum(v) / len(v), 1) for k, v in hook_scores.items()},
         "duration_bucket_avg": {k: round(sum(v) / len(v), 1) for k, v in dur_bucket_scores.items()},
     }
+    # Never contradict top_sources by listing the same category as low-performing!
     avoid_low_performers = [
         cat for cat, avg in category_avg.items()
-        if overall_avg > 0 and avg < overall_avg * 0.45 and len(cat_scores[cat]) >= 2
+        if cat not in top_sources_set and overall_avg > 0 and avg < overall_avg * 0.45 and len(cat_scores[cat]) >= 2
     ]
 
     brain: dict[str, Any] = {
@@ -188,7 +191,7 @@ def update_brain(
         "category_performance_avg": category_avg or existing.get("category_performance_avg", {}),
         "retention_by_source": retention_by_source or existing.get("retention_by_source", {}),
         "winning_patterns": winning_patterns if video_stats else existing.get("winning_patterns", {}),
-        "avoid_low_performers": avoid_low_performers or existing.get("avoid_low_performers", []),
+        "avoid_low_performers": avoid_low_performers if video_stats else existing.get("avoid_low_performers", []),
         "top_winning_shorts": best_videos or existing.get("top_winning_shorts", []),
     }
 

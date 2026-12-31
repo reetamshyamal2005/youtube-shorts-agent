@@ -123,8 +123,9 @@ def _fetch_ultra_fresh_breaking(max_age_hours: int = 6) -> list[TrendCandidate]:
     raw: list[TrendCandidate] = []
     headers = {"User-Agent": "Mozilla/5.0 (compatible; BreakingNewsMonitor/1.0)"}
 
-    # Live Google Trends (major regions, excluding BD & PK)
-    raw.extend(_fetch_google_trends(["IN", "US", "GB", "JP", "AU", "CA"], max_per_region=3))
+    # NOTE: Do NOT feed bare Google Trends search queries here!
+    # A bare query like "china invades taiwan" can be a rumor/wargame/hypothetical clip.
+    # Breaking News Monitor ONLY scores verified RSS headlines with real publishers & <6h timestamps.
 
     # Top World, India, Science & Tech headlines published within max_age_hours
     for source, url in EXTRA_GLOBAL_NEWS_FEEDS:
