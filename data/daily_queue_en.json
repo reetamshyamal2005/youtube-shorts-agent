@@ -1,0 +1,124 @@
+{
+  "date": "2027-01-01",
+  "generated_at_ist": "2027-01-01T00:11:02.562764+05:30",
+  "candidates_scanned": 84,
+  "pool_size": 68,
+  "shortlist": [
+    {
+      "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+      "source": "world_top",
+      "total_score": 44,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 8,
+        "fit": 9
+      },
+      "why": "Massive global economic impact with immediate market reaction (oil soaring 7%), featuring high-profile geopolitical stakes that capture intense worldwide curios"
+    },
+    {
+      "title": "LeBron James says chess is next after golf: 'I never got into it' - 懂球帝",
+      "source": "news_sports",
+      "total_score": 44,
+      "breakdown": {
+        "name": 10,
+        "emotion": 8,
+        "debate": 9,
+        "visual": 8,
+        "fit": 9
+      },
+      "why": "Combines massive superstar name recognition (LeBron James) with viral sports and gaming crossover interest, driving high engagement and comment debate."
+    },
+    {
+      "title": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+      "source": "world_top",
+      "total_score": 44,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 8,
+        "fit": 9
+      },
+      "why": "Urgent global breaking news story with instant economic implications for everyday viewers worldwide."
+    },
+    {
+      "title": "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
+      "source": "news_tech_ai",
+      "total_score": 44,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 9,
+        "fit": 9
+      },
+      "why": "Directly hits proven tech top-performing categories, covering massive consumer brands like Apple and OpenAI with strong visual appeal."
+    },
+    {
+      "title": "Over 65 Dead, Many Missing As Massive Avalanche Buries Village In J&K's Gurez - NDTV",
+      "source": "india_top",
+      "total_score": 41,
+      "breakdown": {
+        "name": 7,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 9,
+        "fit": 8
+      },
+      "why": "Extreme weather and natural disaster news with striking visual potential and high emotional weight."
+    },
+    {
+      "title": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
+      "source": "news_world_records",
+      "total_score": 42,
+      "breakdown": {
+        "name": 8,
+        "emotion": 9,
+        "debate": 8,
+        "visual": 9,
+        "fit": 8
+      },
+      "why": "High-retention wholesome animal/world record story with universal appeal and excellent visual assets."
+    }
+  ],
+  "morning": {
+    "topic": "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+    "source": "world_top",
+    "region": "GLOBAL",
+    "public_interest_score": 44,
+    "score_out_of": 50,
+    "reason": "High-urgency breaking global news with immediate economic stakes (oil surge) and massive name recognition, ensuring top-tier morning retention.",
+    "research_facts": "- Global oil prices surged by 7 percent as US President Donald Trump considers resuming military strikes against Iran.\n- The ongoing US-Iran conflict has escalated significantly since air strikes began, following earlier regional hostilities.\n- Tensions in the Strait of Hormuz intensified as multiple oil tanker fires were reported by Anadolu Ajansı amid the crisis.\n- The renewed military threats and market reactions raise immediate global concerns regarding rising fuel and gas prices.",
+    "related_headlines": [
+      "Oil surges 7% as Trump weighs resuming Iran strikes - Reuters",
+      "Oil surges 7% as Trump weighs resuming Iran strikes - The Lufkin Daily News",
+      "Oil prices extend gains to over 5% as Iran reports 7 tanker fires in Strait of Hormuz - Anadolu Ajansı",
+      "Will gas prices rise? Oil jumps on Iran tensions - AOL.co.uk"
+    ],
+    "visual_keywords": [
+      "oil tanker fire strait of hormuz",
+      "donald trump iran strikes",
+      "oil price chart surge"
+    ],
+    "researched_at_ist": "2027-01-01T00:11:18.215474+05:30",
+    "posted": false
+  },
+  "evening": {
+    "topic": "LeBron James says chess is next after golf: 'I never got into it' - 懂球帝",
+    "source": "news_sports",
+    "region": "IN",
+    "public_interest_score": 44,
+    "score_out_of": 50,
+    "reason": "Leverages global superstar LeBron James in a surprising crossover topic (chess), driving massive comment debate and replay value for evening audiences.",
+    "research_facts": "- NBA superstar LeBron James recently stated that chess is the next activity he wants to get into after golf.\n- LeBron admitted in his recent comments that he has never gotten into chess before.\n- The unexpected crossover between basketball and chess has sparked massive global discussion among fans.",
+    "related_headlines": [],
+    "visual_keywords": [
+      "LeBron James playing golf",
+      "LeBron James thinking chess board"
+    ],
+    "researched_at_ist": "2027-01-01T00:11:20.313206+05:30",
+    "posted": false
+  }
+}
