@@ -241,6 +241,15 @@ def generate_short_script(
     if world_craft_text:
         playbook_text = f"{playbook_text}\n\n{world_craft_text}".strip()
 
+    atlas_path = config.root_dir / "knowledge" / "world_reporter_atlas.md"
+    if atlas_path.exists():
+        try:
+            atlas_text = atlas_path.read_text(encoding="utf-8")[:2400]
+            if atlas_text:
+                playbook_text = f"{playbook_text}\n\n{atlas_text}".strip()
+        except Exception:
+            pass
+
     # Self-learning feedback loop: review our own past uploads & improve automatically!
     learnings_block = ""
     try:
