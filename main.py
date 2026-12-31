@@ -79,6 +79,11 @@ def parse_args() -> argparse.Namespace:
         help="Optional RFC3339 UTC timestamp (e.g. 2027-01-01T03:00:00Z) for native YouTube scheduled publish.",
     )
     parser.add_argument(
+        "--breaking",
+        action="store_true",
+        help="Tag upload as extra Breaking News (separate from daily 2 fixed posts + Breaking email alert).",
+    )
+    parser.add_argument(
         "--keep-tmp",
         action="store_true",
         help="Keep intermediate scene clips and audio files inside tmp/.",
@@ -377,11 +382,12 @@ def run_agent(args: argparse.Namespace) -> None:
         # Optional auto first comment & .srt captions (auto-activates when youtube.force-ssl scope exists!)
         post_first_comment(config, video_id, script.pinned_comment_text)
         upload_srt_caption(config, video_id, output_srt, language=config.default_language)
+        is_breaking = bool(getattr(args, "breaking", False))
         history.record(
             topic=trend.title,
             title=script.title,
             video_id=video_id,
-            source=trend.source,
+            source="breaking_extra" if is_breaking else trend.source,
             privacy=effective_privacy,
             topic_entity=script.topic_entity,
         )
@@ -423,7 +429,7 @@ def run_agent(args: argparse.Namespace) -> None:
         audit_entry = {
             "timestamp": datetime.now().isoformat(),
             "topic": trend.title,
-            "source": trend.source,
+            "source": "breaking_extra" if getattr(args, "breaking", False) else trend.source,
             "topic_entity": script.topic_entity,
             "title": script.title,
             "video_id": video_id,
@@ -443,15 +449,28 @@ def run_agent(args: argparse.Namespace) -> None:
     if video_id:
         watch_url = f"https://youtube.com/shorts/{video_id}"
         logger.info("Watch URL: %s", watch_url)
-        summary_msg = (
-            f"✅ {config.channel_name} Uploaded!\n"
-            f"Title: {script.title}\n"
-            f"URL: {watch_url}\n"
-            f"Duration: {qa_report.duration:.1f}s | Exact media: {real_media_count}/{len(medias)}\n"
-            f"Pin comment idea: {script.pinned_comment_text or 'N/A'}"
-        )
+        is_breaking = bool(getattr(args, "breaking", False))
+        if is_breaking:
+            summary_msg = (
+                f"🚨 BREAKING NEWS POSTED — {config.channel_name}!\n"
+                f"Type: Extra Breaking News (separate from daily 2 fixed posts)\n"
+                f"Title: {script.title}\n"
+                f"URL: {watch_url}\n"
+                f"Duration: {qa_report.duration:.1f}s | Exact media: {real_media_count}/{len(medias)}\n"
+                f"Pin comment idea: {script.pinned_comment_text or 'N/A'}"
+            )
+            email_subject = f"🚨 BREAKING NEWS [{config.channel_name}]: {script.title[:60]}"
+        else:
+            summary_msg = (
+                f"✅ {config.channel_name} Uploaded!\n"
+                f"Title: {script.title}\n"
+                f"URL: {watch_url}\n"
+                f"Duration: {qa_report.duration:.1f}s | Exact media: {real_media_count}/{len(medias)}\n"
+                f"Pin comment idea: {script.pinned_comment_text or 'N/A'}"
+            )
+            email_subject = f"[{config.channel_name}] Posted: {script.title[:65]}"
         send_alert(summary_msg)
-        send_email_alert(f"[{config.channel_name}] Posted: {script.title[:65]}", summary_msg)
+        send_email_alert(email_subject, summary_msg)
 
 
 if __name__ == "__main__":

@@ -77,6 +77,10 @@ jobs:
                   for item in items:
                       ts = str(item.get("timestamp", ""))
                       vid = item.get("video_id")
+                      src = str(item.get("source", "")).lower()
+                      if src.startswith("breaking"):
+                          # Extra 46+ breaking Shorts do NOT count as the 2 fixed daily posts
+                          continue
                       if not ts or not vid:
                           continue
                       dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))

@@ -341,6 +341,7 @@ def run_breaking_monitor(
         lang,
         "--topic",
         best["title"],
+        "--breaking",
     ]
     proc = subprocess.run(cmd, cwd=str(config.root_dir))
     if proc.returncode != 0:
