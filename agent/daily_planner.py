@@ -42,7 +42,7 @@ EXTRA_GLOBAL_NEWS_FEEDS: list[tuple[str, str]] = [
 ]
 
 
-def _is_fresh_entry(entry: Any, max_age_hours: int = 48) -> bool:
+def _is_fresh_entry(entry: Any, max_age_hours: int = 24) -> bool:
     """Return True if an RSS entry was published within `max_age_hours` (or has no timestamp)."""
     pub = entry.get("published_parsed") or entry.get("updated_parsed")
     if not pub:
@@ -62,7 +62,7 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
 
     headers = {"User-Agent": "Mozilla/5.0 (compatible; BanglaTrendzPlanner/1.0)"}
 
-    # 2. Top World, India, Science & Tech RSS headlines (fresh last 48h only!)
+    # 2. Top World, India, Science & Tech RSS headlines (fresh last 24h only!)
     for source, url in EXTRA_GLOBAL_NEWS_FEEDS:
         try:
             resp = requests.get(url, headers=headers, timeout=12)
@@ -73,7 +73,7 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
             for entry in feed.entries[:10]:
                 if added >= 6:
                     break
-                if not _is_fresh_entry(entry, max_age_hours=48):
+                if not _is_fresh_entry(entry, max_age_hours=24):
                     continue
                 title = (entry.get("title") or "").strip()
                 if title:
@@ -82,7 +82,7 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                             title=title[:140],
                             source=source,
                             region="GLOBAL" if source == "world_top" else "IN",
-                            context=f"[{source}] Top breaking headline (last 48h)",
+                            context=f"[{source}] Top breaking headline (last 24h)",
                             traffic="breaking",
                         )
                     )
@@ -90,9 +90,9 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
         except Exception as exc:
             logger.debug("Skipped %s: %s", source, exc)
 
-    # 3. All 10 universal 50/50 categories — enforce `when:2d` + <=48h recency check!
+    # 3. All 10 universal 50/50 categories — enforce `when:1d` + <=24h recency check!
     for category, query in NEWS_CATEGORY_QUERIES:
-        recent_query = f"{query} when:2d"
+        recent_query = f"{query} when:1d"
         url = f"https://news.google.com/rss/search?q={urllib.parse.quote(recent_query)}&hl=en-IN&gl=IN&ceid=IN:en"
         try:
             resp = requests.get(url, headers=headers, timeout=12)
@@ -103,7 +103,7 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
             for entry in feed.entries[:8]:
                 if added >= 3:
                     break
-                if not _is_fresh_entry(entry, max_age_hours=48):
+                if not _is_fresh_entry(entry, max_age_hours=24):
                     continue
                 title = (entry.get("title") or "").strip()
                 if title:
@@ -112,7 +112,7 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                             title=title[:140],
                             source=f"news_{category}",
                             region="IN",
-                            context=f"[{category}] Latest trend (last 48h)",
+                            context=f"[{category}] Latest trend (last 24h)",
                             traffic="trending",
                         )
                     )
@@ -392,7 +392,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
     prompt = (
         f"You are the Chief Editor & Audience-Retention Analyst for '{channel_label}' ({audience_desc}).\n"
         f"{brain_block}{radar_block}"
-        f"From these {len(pool)} balanced fresh 48h WORLD + INDIA headlines, FIRST shortlist the top 8 most promising stories "
+        f"From these {len(pool)} balanced fresh 24h WORLD + INDIA headlines, FIRST shortlist the top 8 most promising stories "
         "and SCORE each one on 5 REAL Audience signals (each 1-10, total out of 50):\n"
         "  1. `name_recognition` (1-10): Does an ordinary Shorts viewer instantly recognize the star/brand/subject? (e.g. Ronaldo, Messi, Kohli, ISRO, NASA, iPhone, GTA, Elon Musk = 9-10; obscure names/committees = 2-3)\n"
         "  2. `emotion_curiosity` (1-10): Does it spark awe, pride, rivalry, shock, or urgent curiosity? (dry geopolitics/diplomatic/parliamentary statements = low unless directly impacting everyday viewers!)\n"
@@ -526,7 +526,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
     email_subject = f"[{channel_label}] {target_date} TOP 2 Shorts Plan (M:{m_score}/50, E:{e_score}/50)"
     email_body = (
         f"Hi! Here are the researched TOP 2 viral stories for {channel_label} ({target_date}):\n"
-        f"(Scanned: {len(raw)} fresh 48h stories | Balanced Pool: {len(pool)} | BD & PK excluded | Cross-channel deduplicated)\n\n"
+        f"(Scanned: {len(raw)} fresh 24h stories | Balanced Pool: {len(pool)} | BD & PK excluded | Cross-channel deduplicated)\n\n"
         f"🌅 1) Morning Post (~08:30 AM IST) | Public Interest: {m.get('public_interest_score', 0)}/50\n"
         f"Title: {m['topic']}\n"
         f"Source: {m['source']} | Region: {m['region']}\n"
