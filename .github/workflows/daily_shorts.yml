@@ -57,12 +57,12 @@ jobs:
           hour = now.hour
           today = now.strftime("%Y-%m-%d")
 
-          if 7 <= hour < 14:
+          if 8 <= hour < 14:
               slot = "morning"
-              lo, hi = 7, 14
-          elif 17 <= hour < 23:
+              lo, hi = 8, 14
+          elif 18 <= hour < 23:
               slot = "evening"
-              lo, hi = 17, 23
+              lo, hi = 18, 23
           else:
               print(f"Off-peak IST hour {hour:02d}:{now.minute:02d} -> skipping safely.")
               with open(os.environ["GITHUB_ENV"], "a") as f:
