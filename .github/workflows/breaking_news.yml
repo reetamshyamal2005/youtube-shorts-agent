@@ -79,7 +79,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/history.json data/history_en.json data/breaking_state.json data/breaking_state_en.json data/run_log.jsonl data/strategy_config.json data/strategy_config_en.json; do
+          for f in data/history.json data/history_en.json data/breaking_state.json data/breaking_state_en.json data/agent_brain.json data/agent_brain_en.json data/learnings.json data/learnings_en.json data/run_log.jsonl data/strategy_config.json data/strategy_config_en.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if git diff --staged --quiet; then

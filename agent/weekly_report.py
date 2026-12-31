@@ -303,8 +303,10 @@ def run_weekly_report(send_email: bool = True, keep_pdf: bool = False) -> tuple[
     bn_text, bn_snap, bn_info = _fetch_channel_report("Bangla Trendz", "token.json", "YOUTUBE_TOKEN_JSON", prev_all.get("bn", {}))
     en_text, en_snap, en_info = _fetch_channel_report("Global Trends", "token_en.json", "YOUTUBE_TOKEN_JSON_EN", prev_all.get("en", {}))
 
+    from agent.history import atomic_write_json
+
     new_all = {"bn": bn_snap, "en": en_snap, "last_report_ist": now_ist.isoformat()}
-    snap_path.write_text(json.dumps(new_all, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(snap_path, new_all)
 
     pdf_path: Path | None = cfg.output_dir / f"weekly_growth_report_{now_ist.strftime('%Y%m%d')}.pdf"
     try:
@@ -325,7 +327,7 @@ def run_weekly_report(send_email: bool = True, keep_pdf: bool = False) -> tuple[
         f"📎 Attached: 2-Page PDF Dashboard with Graphs (Page 1 = Bangla Trendz, Page 2 = Global Trends)\n\n"
         f"{bn_text}\n"
         f"{en_text}\n"
-        "Reminder: Full YPP monetization needs 1,000 subscribers + (4,000 Watch Hours OR 10M Shorts views).\n"
+        "Reminder (from Feb 1, 2027): Early YPP needs 500 subs + (3,000 Watch Hours OR 3M Shorts views). Full YPP needs 1,000 subs + (8,000 Watch Hours OR 20M Shorts views).\n"
         "Keep posting consistently — avoid deleting videos so YouTube Shorts feed trust stays strong!\n"
         "— Your 100% Free Dual-Channel YouTube Super Agent"
     )

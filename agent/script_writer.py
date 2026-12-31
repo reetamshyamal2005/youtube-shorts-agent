@@ -564,7 +564,7 @@ Return STRICT JSON:
                     temperature=0.1,
                 ),
             )
-            result = json.loads(resp.text)
+            result = _parse_gemini_json(resp.text)
             supported = bool(result.get("supported", True))
             reason = str(result.get("reason", "")).strip()
             if supported:

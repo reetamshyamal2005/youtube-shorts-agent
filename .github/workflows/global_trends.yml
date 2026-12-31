@@ -86,7 +86,7 @@ jobs:
         run: |
           git config user.name "youtube-shorts-agent"
           git config user.email "actions@users.noreply.github.com"
-          for f in data/history_en.json data/daily_queue_en.json data/run_log.jsonl; do
+          for f in data/history_en.json data/daily_queue_en.json data/agent_brain_en.json data/strategy_config_en.json data/learnings_en.json data/run_log.jsonl; do
             if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
               git add -A "$f"
             fi
