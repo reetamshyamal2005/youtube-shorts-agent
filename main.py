@@ -183,17 +183,36 @@ def run_agent(args: argparse.Namespace) -> None:
                     slot = other
                     slot_data = dq[other]
             if dq.get("date") == now_ist.strftime("%Y-%m-%d") and slot_data.get("topic") and not slot_data.get("posted"):
-                scheduled_topic = str(slot_data["topic"]).strip()
-                scheduled_source = str(slot_data.get("source") or "daily_queue").strip()
-                research_facts = str(slot_data.get("research_facts") or "").strip()
-                extra_kws = slot_data.get("visual_keywords") or []
-                ctx_parts = [f"Nightly TOP-2 {slot} pick: {slot_data.get('reason', '')}"]
-                if research_facts:
-                    ctx_parts.append(f"Pre-researched verified facts:\n{research_facts}")
-                if extra_kws:
-                    ctx_parts.append(f"Suggested photo keywords: {', '.join(str(k) for k in extra_kws[:4])}")
-                scheduled_context = "\n".join(ctx_parts)
-                used_queue_slot = slot
+                # Freshness guard: if the nightly queue pick is >12h old (e.g. evening post),
+                # skip it and pull LIVE freshest <=24h news right now instead!
+                queue_age_h = 0.0
+                rs_ts = str(slot_data.get("researched_at_ist") or "").strip()
+                if rs_ts:
+                    try:
+                        rs_dt = datetime.fromisoformat(rs_ts.replace("Z", "+00:00"))
+                        if rs_dt.tzinfo is None:
+                            rs_dt = rs_dt.replace(tzinfo=timezone(timedelta(hours=5, minutes=30)))
+                        queue_age_h = (now_ist - rs_dt).total_seconds() / 3600.0
+                    except Exception:
+                        queue_age_h = 0.0
+                if queue_age_h > 12.0:
+                    logger.info(
+                        "Queued %s pick is %.1fh old (>12h) — scanning LIVE freshest <24h news right now!",
+                        slot,
+                        queue_age_h,
+                    )
+                else:
+                    scheduled_topic = str(slot_data["topic"]).strip()
+                    scheduled_source = str(slot_data.get("source") or "daily_queue").strip()
+                    research_facts = str(slot_data.get("research_facts") or "").strip()
+                    extra_kws = slot_data.get("visual_keywords") or []
+                    ctx_parts = [f"Nightly TOP-2 {slot} pick: {slot_data.get('reason', '')}"]
+                    if research_facts:
+                        ctx_parts.append(f"Pre-researched verified facts:\n{research_facts}")
+                    if extra_kws:
+                        ctx_parts.append(f"Suggested photo keywords: {', '.join(str(k) for k in extra_kws[:4])}")
+                    scheduled_context = "\n".join(ctx_parts)
+                    used_queue_slot = slot
         except Exception:
             pass
 

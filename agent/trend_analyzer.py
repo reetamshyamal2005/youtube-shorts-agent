@@ -219,19 +219,21 @@ def _fetch_google_news_categories(
                 continue
             feed = feedparser.parse(resp.text)
             added = 0
-            for entry in feed.entries[: max(max_per_cat * 3, 6)]:
+            for entry in feed.entries[: max(max_per_cat * 4, 10)]:
                 if added >= max_per_cat:
                     break
                 pub = entry.get("published_parsed") or entry.get("updated_parsed")
-                if pub:
-                    try:
-                        from datetime import datetime, timezone
+                if not pub:
+                    continue
+                try:
+                    from datetime import datetime, timezone
 
-                        pub_dt = datetime(*pub[:6], tzinfo=timezone.utc)
-                        if (datetime.now(timezone.utc) - pub_dt).total_seconds() / 3600.0 > 24.0:
-                            continue
-                    except Exception:
-                        pass
+                    pub_dt = datetime(*pub[:6], tzinfo=timezone.utc)
+                    age_h = (datetime.now(timezone.utc) - pub_dt).total_seconds() / 3600.0
+                    if age_h < -2.0 or age_h > 24.0:
+                        continue
+                except Exception:
+                    continue
                 title = (entry.get("title") or "").strip()
                 if not title:
                     continue
@@ -241,8 +243,8 @@ def _fetch_google_news_categories(
                         title=title[:140],
                         source=f"news_{category}",
                         region="IN",
-                        context=f"[{category}] Latest Google News headline (last 24h)",
-                        traffic="breaking",
+                        context=f"[{category}] Published {max(0.1, age_h):.1f}h ago",
+                        traffic=f"{max(0.1, age_h):.1f}h",
                         article_url=article_url,
                     )
                 )
@@ -250,6 +252,16 @@ def _fetch_google_news_categories(
         except Exception as exc:
             logger.debug("Google News fetch skipped for %s: %s", category, exc)
 
+    def _news_age(cand: TrendCandidate) -> float:
+        t = str(cand.traffic or "").strip().lower()
+        if t.endswith("h"):
+            try:
+                return float(t[:-1])
+            except Exception:
+                pass
+        return 24.0
+
+    candidates.sort(key=_news_age)
     return candidates
 
 

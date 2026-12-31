@@ -42,17 +42,24 @@ EXTRA_GLOBAL_NEWS_FEEDS: list[tuple[str, str]] = [
 ]
 
 
-def _is_fresh_entry(entry: Any, max_age_hours: int = 24) -> bool:
-    """Return True if an RSS entry was published within `max_age_hours` (or has no timestamp)."""
+def _entry_age_hours(entry: Any) -> float | None:
+    """Return article age in hours from RSS published/updated timestamp, or None if missing."""
     pub = entry.get("published_parsed") or entry.get("updated_parsed")
     if not pub:
-        return True
+        return None
     try:
         pub_dt = datetime(*pub[:6], tzinfo=timezone.utc)
-        age_hours = (datetime.now(timezone.utc) - pub_dt).total_seconds() / 3600.0
-        return -2.0 <= age_hours <= max_age_hours
+        return (datetime.now(timezone.utc) - pub_dt).total_seconds() / 3600.0
     except Exception:
-        return True
+        return None
+
+
+def _is_fresh_entry(entry: Any, max_age_hours: int = 24) -> bool:
+    """Strict freshness check: reject undated entries and anything older than `max_age_hours`."""
+    age_hours = _entry_age_hours(entry)
+    if age_hours is None:
+        return False
+    return -2.0 <= age_hours <= max_age_hours
 
 
 def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
@@ -70,10 +77,11 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                 continue
             feed = feedparser.parse(resp.text)
             added = 0
-            for entry in feed.entries[:10]:
+            for entry in feed.entries[:12]:
                 if added >= 6:
                     break
-                if not _is_fresh_entry(entry, max_age_hours=24):
+                age_h = _entry_age_hours(entry)
+                if age_h is None or age_h < -2.0 or age_h > 24.0:
                     continue
                 title = (entry.get("title") or "").strip()
                 if title:
@@ -82,8 +90,8 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                             title=title[:140],
                             source=source,
                             region="GLOBAL" if source == "world_top" else "IN",
-                            context=f"[{source}] Top breaking headline (last 24h)",
-                            traffic="breaking",
+                            context=f"[{source}] Published {max(0.1, age_h):.1f}h ago",
+                            traffic=f"{max(0.1, age_h):.1f}h",
                         )
                     )
                     added += 1
@@ -100,10 +108,11 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                 continue
             feed = feedparser.parse(resp.text)
             added = 0
-            for entry in feed.entries[:8]:
+            for entry in feed.entries[:10]:
                 if added >= 3:
                     break
-                if not _is_fresh_entry(entry, max_age_hours=24):
+                age_h = _entry_age_hours(entry)
+                if age_h is None or age_h < -2.0 or age_h > 24.0:
                     continue
                 title = (entry.get("title") or "").strip()
                 if title:
@@ -112,8 +121,8 @@ def _fetch_all_sources(config: AgentConfig) -> list[TrendCandidate]:
                             title=title[:140],
                             source=f"news_{category}",
                             region="IN",
-                            context=f"[{category}] Latest trend (last 24h)",
-                            traffic="trending",
+                            context=f"[{category}] Published {max(0.1, age_h):.1f}h ago",
+                            traffic=f"{max(0.1, age_h):.1f}h",
                         )
                     )
                     added += 1
@@ -297,7 +306,17 @@ def run_nightly_plan(lang: str = "bn") -> None:
     # Balanced diverse candidate pool (prevents world_top from starving science/tech/sports/gaming!)
     from collections import defaultdict as _dd
 
-    random.shuffle(fresh)
+    # Sort NEWEST-FIRST (lowest age_h first) instead of random shuffle!
+    def _age_sort_key(cand: TrendCandidate) -> float:
+        t = str(cand.traffic or "").strip().lower()
+        if t.endswith("h"):
+            try:
+                return float(t[:-1])
+            except Exception:
+                pass
+        return 12.0  # neutral rank for live Google Trends items without explicit hour stamp
+
+    fresh.sort(key=_age_sort_key)
     by_source: dict[str, list[TrendCandidate]] = _dd(list)
     for c in fresh:
         by_source[c.source].append(c)
@@ -404,6 +423,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
         "- `evening_index`: Highest debate, share & replay potential (MUST be a different category/source than morning!).\n"
         "Rules:\n"
         "- Penalize dry diplomatic/parliamentary geopolitics unless massive everyday impact.\n"
+        "- STRICT RECENCY PRIORITY: Strongly prefer the NEWEST stories (e.g. <6h-12h old over older 18-24h items).\n"
         "- NO gender filtering.\n"
         "- STRICTLY EXCLUDE any Bangladesh or Pakistan news.\n"
         "- Avoid graphic violence, hate speech, defamation, or partisan political fights.\n"
