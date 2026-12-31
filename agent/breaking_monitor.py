@@ -118,17 +118,48 @@ def compute_total_score(entry: dict[str, Any]) -> int:
     return total
 
 
+def _is_strictly_fresh(entry: Any, max_age_hours: int = 6) -> bool:
+    """Strict freshness check for breaking news: undated entries are REJECTED."""
+    pub = entry.get("published_parsed") or entry.get("updated_parsed")
+    if not pub:
+        return False
+    return _is_fresh_entry(entry, max_age_hours=max_age_hours)
+
+
+def _looks_like_evergreen_guide(title: str) -> bool:
+    """Reject updated guide/roundup/schedule articles that masquerade as breaking news."""
+    tl = (title or "").lower()
+    # Strip trailing publisher name so brand text like 'ABC News - Breaking News' never fools us
+    head = tl.split(" - ")[0].strip()
+    guide_markers = (
+        "details",
+        "everything we know",
+        "what we know",
+        "how to watch",
+        "where to watch",
+        "most anticipated",
+        "full list",
+        "roundup",
+        "explained:",
+        "guide:",
+        "recap",
+    )
+    return any(m in head for m in guide_markers)
+
+
 def _fetch_ultra_fresh_breaking(max_age_hours: int = 6) -> list[TrendCandidate]:
-    """Fetch only the freshest breaking headlines from the last few hours."""
+    """Fetch only strictly fresh verified Top Headlines from real news sections (last 6h)."""
     raw: list[TrendCandidate] = []
     headers = {"User-Agent": "Mozilla/5.0 (compatible; BreakingNewsMonitor/1.0)"}
 
-    # NOTE: Do NOT feed bare Google Trends search queries here!
-    # A bare query like "china invades taiwan" can be a rumor/wargame/hypothetical clip.
-    # Breaking News Monitor ONLY scores verified RSS headlines with real publishers & <6h timestamps.
+    # NOTE: Do NOT feed bare Google Trends queries OR keyword searches matching publisher names
+    # like 'ABC News - Breaking News'. Use ONLY official Google News section headline feeds.
+    breaking_feeds = list(EXTRA_GLOBAL_NEWS_FEEDS) + [
+        ("sports_top", "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-IN&gl=IN&ceid=IN:en"),
+        ("entertainment_top", "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-IN&gl=IN&ceid=IN:en"),
+    ]
 
-    # Top World, India, Science & Tech headlines published within max_age_hours
-    for source, url in EXTRA_GLOBAL_NEWS_FEEDS:
+    for source, url in breaking_feeds:
         try:
             resp = requests.get(url, headers=headers, timeout=12)
             if resp.status_code != 200:
@@ -138,46 +169,23 @@ def _fetch_ultra_fresh_breaking(max_age_hours: int = 6) -> list[TrendCandidate]:
             for entry in feed.entries[:12]:
                 if added >= 6:
                     break
-                if not _is_fresh_entry(entry, max_age_hours=max_age_hours):
+                if not _is_strictly_fresh(entry, max_age_hours=max_age_hours):
                     continue
                 title = (entry.get("title") or "").strip()
-                if title:
-                    raw.append(
-                        TrendCandidate(
-                            title=title[:140],
-                            source=source,
-                            region="GLOBAL" if source == "world_top" else "IN",
-                            context=f"[{source}] Breaking headline (last {max_age_hours}h)",
-                            traffic="breaking",
-                        )
+                if not title or _looks_like_evergreen_guide(title):
+                    continue
+                raw.append(
+                    TrendCandidate(
+                        title=title[:140],
+                        source=source,
+                        region="GLOBAL" if source == "world_top" else "IN",
+                        context=f"[{source}] Verified headline (last {max_age_hours}h)",
+                        traffic="breaking",
                     )
-                    added += 1
+                )
+                added += 1
         except Exception as exc:
             logger.debug("Breaking feed skipped (%s): %s", source, exc)
-
-    # Extra breaking search query
-    bq = urllib.parse.quote("breaking news major announcement record launch when:1d")
-    search_url = f"https://news.google.com/rss/search?q={bq}&hl=en-IN&gl=IN&ceid=IN:en"
-    try:
-        resp = requests.get(search_url, headers=headers, timeout=12)
-        if resp.status_code == 200:
-            feed = feedparser.parse(resp.text)
-            for entry in feed.entries[:10]:
-                if not _is_fresh_entry(entry, max_age_hours=max_age_hours):
-                    continue
-                title = (entry.get("title") or "").strip()
-                if title:
-                    raw.append(
-                        TrendCandidate(
-                            title=title[:140],
-                            source="breaking_search",
-                            region="GLOBAL",
-                            context=f"[breaking_search] Fresh alert (last {max_age_hours}h)",
-                            traffic="breaking",
-                        )
-                    )
-    except Exception as exc:
-        logger.debug("Breaking search skipped: %s", exc)
 
     return raw
 
