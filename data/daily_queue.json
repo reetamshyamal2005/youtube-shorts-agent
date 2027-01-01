@@ -1,38 +1,38 @@
 {
-  "date": "2027-01-01",
-  "generated_at_ist": "2027-01-01T00:29:05.210745+05:30",
-  "candidates_scanned": 109,
-  "pool_size": 72,
+  "date": "2027-01-02",
+  "generated_at_ist": "2027-01-02T00:00:42.305438+05:30",
+  "candidates_scanned": 102,
+  "pool_size": 68,
   "shortlist": [
     {
-      "title": "হ্যাপি নিউ ইয়ার",
-      "source": "google_trends",
-      "total_score": 46,
+      "title": "Be a friend, not Hitler: Shami takes brutal swipe at Gambhir's coaching style - India Today",
+      "source": "sports_top",
+      "total_score": 49,
       "breakdown": {
         "name": 10,
-        "emotion": 9,
-        "debate": 8,
+        "emotion": 10,
+        "debate": 10,
         "visual": 9,
         "fit": 10
       },
-      "why": "Massive Google Trends breakout for New Year greetings in Bengali. Perfect fit for scheduled_special and google_trends categories with unmatched instant local re"
+      "why": "Extremely high name recognition for Mohammed Shami and Gautam Gambhir in India/West Bengal, coupled with a controversial and fiery quote that will drive massive"
     },
     {
-      "title": "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
-      "source": "news_tech_ai",
-      "total_score": 44,
+      "title": "Demon Slayer Fan Uses AI to Animate Manga’s Ending For $2,000 Ahead of Infinity Castle Sequels But Sony Has Already Stepped In - www.levelup",
+      "source": "news_anime",
+      "total_score": 45,
       "breakdown": {
         "name": 9,
         "emotion": 9,
-        "debate": 8,
+        "debate": 9,
         "visual": 9,
         "fit": 9
       },
-      "why": "High-interest futuristic tech topic involving Apple and OpenAI smart gadgets for 2027. Excellent visual potential and strong audience retention history."
+      "why": "Demon Slayer and AI animation are immensely popular among Indian YouTube Shorts viewers, especially youth. The clash between fan-made AI content and Sony adds s"
     },
     {
-      "title": "Hello, 2027! New Zealand, Australia welcome New Year with spectacular fireworks - India Today",
-      "source": "world_top",
+      "title": "Spirit Pre-Teaser: Prabhas and Triptii Dimris romance takes centre stage in Sandeep Reddy Vangas cop flick glimpse - Bollywood Hungama",
+      "source": "entertainment_top",
       "total_score": 45,
       "breakdown": {
         "name": 9,
@@ -41,90 +41,85 @@
         "visual": 10,
         "fit": 9
       },
-      "why": "Global New Year celebrations with spectacular fireworks provide stunning visual appeal and instant emotional hook for viewers."
+      "why": "Prabhas and Sandeep Reddy Vanga combination guarantees huge visual appeal and instant excitement across Indian pop-culture audiences."
     },
     {
-      "title": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
-      "source": "news_world_records",
-      "total_score": 44,
-      "breakdown": {
-        "name": 8,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 9,
-        "fit": 9
-      },
-      "why": "Fascinating world record story about the oldest living cat with high emotional curiosity and shareability among animal lovers."
-    },
-    {
-      "title": "Mount Litera Zee School, Kalaburagi, Makes History As 100 Students Receive Guinness World Records Certificates And Medals - The Tribune",
-      "source": "news_world_records",
+      "title": "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
+      "source": "tech_top",
       "total_score": 43,
       "breakdown": {
-        "name": 8,
-        "emotion": 9,
+        "name": 9,
+        "emotion": 8,
         "debate": 8,
         "visual": 9,
         "fit": 9
       },
-      "why": "Inspiring national achievement involving Guinness World Records that drives high regional pride and viewer engagement."
+      "why": "Samsung flagship phone leaks have strong tech-savvy audience pull with great visual mockup photos."
     },
     {
-      "title": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
-      "source": "science_top",
-      "total_score": 44,
+      "title": "‘Star Wars: Ahsoka’ season 2 trailer released: Fans of the Rosario Dawson starrer hail Rory McCann’s entr - The Times of India",
+      "source": "news_movies_ott",
+      "total_score": 41,
       "breakdown": {
-        "name": 9,
-        "emotion": 10,
+        "name": 8,
+        "emotion": 8,
         "debate": 8,
         "visual": 9,
         "fit": 8
       },
-      "why": "Deep space discoveries by the James Webb telescope consistently trigger massive curiosity, awe, and strong retention."
+      "why": "Global sci-fi/fantasy pop-culture franchise trailer release with strong visual appeal for trailer breakdowns."
+    },
+    {
+      "title": "Britain becomes first in Europe to enforce generational tobacco sales ban - Reuters",
+      "source": "world_top",
+      "total_score": 40,
+      "breakdown": {
+        "name": 7,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 7,
+        "fit": 8
+      },
+      "why": "A historic global policy shift that sparks strong lifestyle debates among viewers."
     }
   ],
   "morning": {
-    "topic": "হ্যাপি নিউ ইয়ার",
-    "source": "google_trends",
+    "topic": "Be a friend, not Hitler: Shami takes brutal swipe at Gambhir's coaching style - India Today",
+    "source": "sports_top",
     "region": "IN",
-    "public_interest_score": 46,
+    "public_interest_score": 49,
     "score_out_of": 50,
-    "reason": "Categorized under google_trends/scheduled_special, the Bengali New Year greeting query 'হ্যাপি নিউ ইয়ার' captures peak morning regional search intent, highest name recognition, and immediate audience connection.",
-    "research_facts": "- The search query 'হ্যাপি নিউ ইয়ার' captures peak morning regional search intent and high audience connection for New Year greetings.\n- Related global trends feature news and updates surrounding Happy New Year 2027 live kickoff times, WhatsApp scam alerts, and messaging wishes.\n- Jawhar Sircar is a former Indian civil servant, public intellectual, and former Rajya Sabha MP from Kolkata who resigned in September 2024.",
+    "reason": "Mohammed Shami's explosive quote on Gautam Gambhir has supreme name recognition and immediate emotional hook for Indian cricket fans, making it the ultimate morning curiosity driver.",
+    "research_facts": "- Indian cricketer Mohammed Shami made a brutal swipe at Gautam Gambhir's coaching style.\n- Shami publicly advised Gambhir to 'be a friend, not Hitler'.\n- The explosive comments have sparked massive discussions among cricket fans regarding the Indian team's coaching dynamics.",
     "related_headlines": [
-      "!![𝙸𝚅𝙴]WATCH!!] Happy New Year 2027 LIVE Kick off time TV - Steady",
-      "100+ Happy New Year 2027 wishes: Messages, WhatsApp status to share on December 31 and January 1 - Moneycontrol.com",
-      "Happy New Year and best wishes for 2027 - IBA - International Boxing Association",
-      "Happy New Year WhatsApp Scam Alert: From 31 December, do not click on any random APK file or loose money - India TV News"
+      "Be a friend, not Hitler: Shami takes brutal swipe at Gambhir's coaching style - India Today",
+      "Enzo Maresca rues costly errors as Villa end Manchester City's perfect league run - India Today",
+      "Jhumka Patola: Beauty of old school romance, Shreya's magic in new Yeh Prem... song - India Today",
+      "R Ashwin sees a different Rishabh Pant today, questions his decision-making - India Today"
     ],
     "visual_keywords": [
-      "Happy New Year celebration",
-      "Kolkata West Bengal news",
-      "Digital security warning"
+      "Mohammed Shami India cricketer",
+      "Gautam Gambhir coach India",
+      "Indian cricket team press conference"
     ],
-    "researched_at_ist": "2027-01-01T00:29:56.169430+05:30",
+    "researched_at_ist": "2027-01-02T00:00:58.447973+05:30",
     "posted": false
   },
   "evening": {
-    "topic": "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
-    "source": "news_tech_ai",
+    "topic": "Demon Slayer Fan Uses AI to Animate Manga’s Ending For $2,000 Ahead of Infinity Castle Sequels But Sony Has Already Stepped In - www.levelup",
+    "source": "news_anime",
     "region": "IN",
-    "public_interest_score": 44,
+    "public_interest_score": 45,
     "score_out_of": 50,
-    "reason": "Belonging to news_tech_ai, the anticipation of Apple smart glasses and OpenAI gadgets in 2027 sparks future-focused curiosity, tech debates, and high evening engagement.",
-    "research_facts": "- Business Today reports that Apple smart glasses and OpenAI's first device are among the coolest tech gadgets to watch out for in 2027.\n- BBC highlights VR glasses, new Xbox consoles, and 116-inch TVs as key gadgets to look out for in 2027.\n- CES is an annual consumer electronics trade show typically held in January at the Las Vegas Convention Center in Nevada.\n- Tech editors and publications like The Independent and NewsBytes have compiled highly anticipated gadget lists for 2027.",
-    "related_headlines": [
-      "From Apple smart glasses to OpenAI’s first device: 5 coolest tech gadgets to watch out for in 2027 - Business Today",
-      "VR glasses, new Xbox and 116-inch TVs - five gadgets to look out for in 2027 - BBC",
-      "I’m a tech editor – these are the 10 gadgets I can’t wait to get my hands on in 2027 - The Independent",
-      "Heading to the hills for New Year? Snowfall, road closures and avalanche alerts raise concerns - Business Today"
-    ],
+    "reason": "The intersection of Demon Slayer, AI generation, and Sony's crackdown creates an intense debate and high replay/comment potential for the evening slot among younger digital audiences.",
+    "research_facts": "- A Demon Slayer fan used AI tools to animate the manga's ending at a cost of $2,000 ahead of the Infinity Castle sequels.\n- The unauthorized AI-animated project has drawn the attention of Sony, who has already stepped in regarding the matter.\n- The incident highlights the growing collision between fan-made AI creations and major corporate copyright enforcement in anime.",
+    "related_headlines": [],
     "visual_keywords": [
-      "Apple smart glasses 2027",
-      "OpenAI futuristic gadget",
-      "CES tech convention Las Vegas"
+      "Demon Slayer Infinity Castle",
+      "AI anime animation",
+      "Sony Pictures anime"
     ],
-    "researched_at_ist": "2027-01-01T00:30:01.051385+05:30",
+    "researched_at_ist": "2027-01-02T00:01:00.151905+05:30",
     "posted": false
   }
 }
