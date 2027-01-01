@@ -13,8 +13,36 @@ from typing import Any
 _STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "into", "over", "after",
     "says", "will", "what", "how", "why", "news", "latest", "update", "breaking",
-    "shorts", "short", "video", "report", "india", "world", "new", "live",
+    "shorts", "short", "video", "report", "india", "world", "new", "live", "today",
+    "check", "here", "year", "years", "prices", "price", "rates", "rate", "record",
+    "down", "hits", "tops", "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december", "times",
+    "business", "moneycontrol", "ndtv", "reuters", "bbc", "com", "rs", "lakh",
+    "crore", "million", "billion", "could", "when", "first", "biggest", "major",
 }
+
+# Core recurring subjects that MUST NOT repeat within 4 days on the same channel
+_SINGLE_WORD_SUBJECTS = {
+    "gold", "silver", "bitcoin", "crypto", "ethereum", "petrol", "diesel", "lpg",
+    "iphone", "samsung", "pixel", "oneplus", "iqoo", "tesla", "spacex", "isro", "nasa",
+    "ronaldo", "messi", "kohli", "rohit", "dhoni", "bumrah", "mbappe", "lebron",
+    "gta", "minecraft", "fortnite", "bgmi", "valorant", "avengers", "spiderman",
+    "arijit", "srk", "salman", "trump", "putin", "modi", "musk", "taiwan",
+    "সোনা", "রুপো", "রোনাল্ডো", "মেসি", "কোহলি", "অরিজিৎ",
+}
+
+
+def _shares_recent_subject(a: str, b: str) -> bool:
+    """Return True if two headlines share a core subject keyword or >=2 meaningful tokens."""
+    ta, tb = _tokens(a), _tokens(b)
+    common = ta & tb
+    if not common:
+        return False
+    if common & _SINGLE_WORD_SUBJECTS:
+        return True
+    # Two+ shared distinctive words (>=4 chars) across headlines within 4 days = same story angle
+    long_common = {w for w in common if len(w) >= 4}
+    return len(long_common) >= 2
 
 
 def atomic_write_json(path: Path, data: Any, indent: int = 2) -> None:
@@ -127,8 +155,8 @@ class TopicHistory:
                 items.add(_normalize(item["topic_entity"]))
         return items
 
-    def is_entity_on_cooldown(self, topic_entity: str, cooldown_hours: int = 24) -> bool:
-        """Enforce a hard 24h cooldown lock per canonical entity."""
+    def is_entity_on_cooldown(self, topic_entity: str, cooldown_hours: int = 72) -> bool:
+        """Enforce a hard 72h (3-day) cooldown lock per canonical entity."""
         ent_norm = _normalize(topic_entity)
         if not ent_norm:
             return False
@@ -153,10 +181,13 @@ class TopicHistory:
         if not norm_topic and not _normalize(topic_entity) and not _normalize(title):
             return True
 
+        cutoff_4d = datetime.now(timezone.utc) - timedelta(days=4)
         for item in self._recent_entries(days=days):
             ex_topic = str(item.get("topic", ""))
             ex_entity = str(item.get("topic_entity", ""))
             ex_title = str(item.get("title", ""))
+            dt = _parse_iso_utc(str(item.get("timestamp", "")))
+            is_within_4d = (dt is None) or (dt >= cutoff_4d)
 
             # 1. Exact canonical entity match (prevents GTA VI 3x / Ronaldo 2x!)
             if topic_entity and ex_entity:
@@ -168,6 +199,9 @@ class TopicHistory:
                 if ex_topic and is_fuzzy_duplicate(topic, ex_topic, seq_threshold=0.65, jaccard_threshold=0.55):
                     return True
                 if ex_entity and is_fuzzy_duplicate(topic, ex_entity, seq_threshold=0.75, jaccard_threshold=0.65):
+                    return True
+                # 2b. 4-day core subject cooldown (stops Gold price repeating 2 days in a row!)
+                if is_within_4d and _shares_recent_subject(topic, f"{ex_topic} {ex_entity}"):
                     return True
 
             # 3. Fuzzy title similarity against previous titles

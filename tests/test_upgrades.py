@@ -73,6 +73,19 @@ class TestUpgrades(unittest.TestCase):
             )
             # Distinct topic allowed
             self.assertFalse(hist.is_covered("ISRO launches new Mars weather satellite", topic_entity="ISRO Mars satellite"))
+            # Same core subject (Gold) within 4 days MUST be blocked even with different wording!
+            hist.record(
+                topic="Gold Down From Rs 1,75,340 Record to Rs 1,27,160 Today: When Could Prices Recover in 2027? - NiftyTrader",
+                topic_entity="gold bullion coins stock market index chart",
+                title="সোনায় বিরাট ধস! ১ লক্ষ ৭৫ হাজার থেকে দাম নামল কোথায়? #Shorts",
+                video_id="r7IFbOZGKSA",
+            )
+            self.assertTrue(
+                hist.is_covered(
+                    "Gold, silver prices on January 1, 2027: Yellow metal tops Rs 1.24 lakh - Business Today",
+                    topic_entity="Gold Price India",
+                )
+            )
 
     def test_publish_at_validation(self) -> None:
         future = (datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
