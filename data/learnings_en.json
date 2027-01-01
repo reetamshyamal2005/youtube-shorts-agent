@@ -1,15 +1,16 @@
 {
   "lang": "en",
-  "total_uploads": 7,
+  "total_uploads": 8,
   "analytics_videos_measured": 0,
-  "recent_avg_duration_sec": 31.9,
-  "recent_photo_match_pct": 95.8,
-  "top_recent_source": "india_top",
+  "recent_avg_duration_sec": 31.6,
+  "recent_photo_match_pct": 95.7,
+  "top_recent_source": "science_top",
   "lessons": [
-    "Avoid repeating the style/subject of recent titles: Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts | Why 125 Chinese Warships Just Blockaded Taiwan #Shorts | Why Shah Rukh Khan Deleted King Trailer #Shorts",
-    "Recently covered subjects (pick a fresh angle/entity): iPhone 20 screen technology, earth ancient giant mountains complex life, rare all white panda china, China Taiwan military drills, Shah Rukh Khan King movie trailer removal",
-    "Most used recent source is `india_top` (1x) — bring a fresh twist so every Short feels new.",
-    "Top-performing Shorts on YOUR real channel: 'Ronaldo Chases 1,000 Goals! #Shorts' (1225v, 97l, 1c); 'Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts' (440v, 13l, 0c); 'Why 125 Chinese Warships Just Blockaded Taiwan #Shor' (357v, 9l, 2c). Emulate their hook energy & curiosity!",
-    "Strongest proven categories so far: news_sports, news_nature_wildlife, breaking_extra."
+    "Avoid repeating the style/subject of recent titles: Why 125 Chinese Warships Just Blockaded Taiwan #Shorts | Why Shah Rukh Khan Deleted King Trailer #Shorts | What Are These Two Mysterious Red Eyes in Space? #Shorts",
+    "Recently covered subjects (pick a fresh angle/entity): earth ancient giant mountains complex life, rare all white panda china, China Taiwan military drills, Shah Rukh Khan King movie trailer removal, James Webb Space Telescope early universe red objects",
+    "Most used recent source is `science_top` (2x) — bring a fresh twist so every Short feels new.",
+    "Top-performing Shorts on YOUR real channel: 'Ronaldo Chases 1,000 Goals! #Shorts' (1225v, 97l, 1c); 'Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts' (476v, 14l, 0c); 'Why 125 Chinese Warships Just Blockaded Taiwan #Shor' (369v, 9l, 2c). Emulate their hook energy & curiosity!",
+    "Strongest proven categories so far: news_sports, news_nature_wildlife, breaking_extra.",
+    "Lower-performing recent categories (only pick if HUGE breaking news): science_top."
   ]
 }
