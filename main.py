@@ -311,15 +311,7 @@ def run_agent(args: argparse.Namespace) -> None:
         base_delay=2.0,
     )
 
-    # Auto-append unique CC attribution credits from Wikimedia Commons to YouTube description
-    unique_credits: list[str] = []
-    for m in medias:
-        if m.credit and m.credit not in unique_credits:
-            unique_credits.append(m.credit)
-    if unique_credits:
-        credit_block = "\n\nImage credits:\n" + "\n".join(f"- {c}" for c in unique_credits[:5])
-        if len(script.description) + len(credit_block) <= 4950:
-            script.description += credit_block
+    # Image credits auto-append disabled per user preference (note: verify CC-BY attribution if needed).
 
     # 5. Compose 9:16 YouTube Short + export clean .srt from WordBoundary timings
     output_video = config.output_dir / f"short_{run_id}.mp4"
