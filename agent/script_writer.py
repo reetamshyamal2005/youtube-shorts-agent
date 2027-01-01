@@ -327,11 +327,11 @@ IMPORTANT RULES:
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping English words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B English question to post as the channel's first comment.
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
-- `title_candidates`: Generate EXACTLY 5 distinct high-CTR English Shorts titles matching the **3 PROVEN 10.3M-view viral patterns**, each scored 1-100:
-  1. **Curiosity-gap "why/how/secret" hook** (1 visual mystery + 1 clear question, e.g. "What's Inside a Golf Ball? #Shorts", "The True Secret of Flying Cars! #Shorts")
-  2. **Named celebrity / athlete concrete moment** (lead with the FAMOUS name + 1 specific gesture/decision, e.g. "Will Cristiano Ronaldo retire after 1,000 goals? #Shorts")
-  3. **Simple single-moment description** (1 plain, immediate idea — NO two-clause newsroom clutter!)
-  - **42–60 characters ideal** (put the STRONGEST words/name FIRST — mobile cuts off the end!), max 72 chars including `#Shorts`.
+- `title_candidates`: Generate EXACTLY 5 distinct high-CTR English Shorts titles matching Global Trends' **3 PROVEN 11.4M-view viral patterns** (97 Shorts data), each scored 1-100:
+  1. **Curiosity-gap question (ends with `?` or `?!`)** — direct, surprising question (e.g. "How Big Is Elon Musk's Rocket Really? #Shorts", "Death Valley Has a MASSIVE Lake Again?! #Shorts")
+  2. **Extraordinary "The [Person] Who..." story** — spotlight one specific person doing something unusual/extreme (e.g. "The Artist Who Fooled Google Maps and AI #Shorts")
+  3. **Specific numbers & scale contrast** — concrete numbers, timeframes, or sharp comparisons (e.g. "A 400-day honeymoon across 48 countries #Shorts", "When $6 TRILLION Sits at One Table #Shorts")
+  - **42–60 characters ideal** (put the STRONGEST words/name/number FIRST — mobile cuts off the end!), max 72 chars including `#Shorts`.
   - One idea per title, NO repeated words, at most ONE word in ALL CAPS.
   - Simple words a 14-year-old understands. 100% truthful — NO fake "shocking" or "gone wrong"!
 - `title`: Copy your #1 highest-scoring title here.
