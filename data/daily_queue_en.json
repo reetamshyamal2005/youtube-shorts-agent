@@ -1,130 +1,130 @@
 {
-  "date": "2027-01-01",
-  "generated_at_ist": "2027-01-01T00:30:02.873842+05:30",
-  "candidates_scanned": 109,
-  "pool_size": 72,
+  "date": "2027-01-02",
+  "generated_at_ist": "2027-01-02T00:10:38.254129+05:30",
+  "candidates_scanned": 103,
+  "pool_size": 68,
   "shortlist": [
     {
-      "title": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
-      "source": "science_top",
-      "total_score": 48,
+      "title": "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
+      "source": "tech_top",
+      "total_score": 45,
       "breakdown": {
         "name": 9,
-        "emotion": 10,
+        "emotion": 8,
         "debate": 9,
         "visual": 10,
-        "fit": 10
+        "fit": 9
       },
-      "why": "Extremely high name recognition for the James Webb Telescope, high curiosity and visual appeal regarding the early universe, perfectly aligns with top channel c"
+      "why": "Extremely strong tech angle with instant mass-market visual appeal; Samsung flagship leaks drive high global search and comment engagement."
     },
     {
-      "title": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
-      "source": "news_world_records",
-      "total_score": 45,
+      "title": "‘Star Wars: Ahsoka’ season 2 trailer released: Fans of the Rosario Dawson starrer hail Rory McCann’s entr - The Times of India",
+      "source": "news_movies_ott",
+      "total_score": 44,
       "breakdown": {
         "name": 9,
         "emotion": 9,
         "debate": 9,
         "visual": 9,
-        "fit": 9
+        "fit": 8
       },
-      "why": "Universal appeal, viral animal/world record topic with massive shareability and comment engagement, fits extremely well into news_world_records and nature theme"
+      "why": "Massive global pop-culture franchise recognition, strong visual trailer assets, and high fan commentary potential."
     },
     {
-      "title": "Hello, 2027! New Zealand, Australia welcome New Year with spectacular fireworks - India Today",
+      "title": "Britain becomes first in Europe to enforce generational tobacco sales ban - Reuters",
       "source": "world_top",
-      "total_score": 44,
+      "total_score": 41,
+      "breakdown": {
+        "name": 8,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 7,
+        "fit": 8
+      },
+      "why": "Pioneering public health legislation with major international talking points and high debate value."
+    },
+    {
+      "title": "In Springfield, Virginia, Kimberly Winter broke her own Guinness World Records title by producing a 108-d - The Times of India",
+      "source": "news_world_records",
+      "total_score": 41,
       "breakdown": {
         "name": 8,
         "emotion": 9,
         "debate": 8,
-        "visual": 10,
-        "fit": 9
+        "visual": 8,
+        "fit": 8
       },
-      "why": "High visual appeal with New Year fireworks and massive global relevance, fitting strong breaking news and global events categories."
+      "why": "Guinness World Record hook guarantees high curiosity and excellent viral short-form retention."
     },
     {
-      "title": "Apple iPhone Security at Risk as Hackers Target Newly Discovered iOS Flaws - Modern Diplomacy",
-      "source": "tech_top",
-      "total_score": 44,
+      "title": "Shakira Sets Record With Las Mujeres Ya No Lloran Tour - KarloBag.eu",
+      "source": "news_music_celebs",
+      "total_score": 42,
       "breakdown": {
         "name": 10,
-        "emotion": 9,
+        "emotion": 8,
         "debate": 8,
-        "visual": 8,
-        "fit": 9
+        "visual": 9,
+        "fit": 7
       },
-      "why": "Instant name recognition with Apple/iPhone security, great tech_top category fit and high urgency curiosity."
+      "why": "Shakira possesses massive global name recognition and tour milestone appeal that performs well globally."
     },
     {
-      "title": "2027 will be the year of the AI gadget - Financial Times",
-      "source": "news_tech_ai",
-      "total_score": 44,
+      "title": "Toho Shares Surge 50% as Godzilla and Anime Hits Outperform Japan’s Tech Stocks - IMDb",
+      "source": "news_anime",
+      "total_score": 42,
       "breakdown": {
         "name": 9,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 8,
-        "fit": 9
+        "emotion": 8,
+        "debate": 8,
+        "visual": 9,
+        "fit": 8
       },
-      "why": "Strong tech and AI trends focus, high comment and debate potential regarding future gadgets and tech shifts."
-    },
-    {
-      "title": "11-year-old Bodhana has her eyes on chess history - Rediff.com",
-      "source": "news_sports",
-      "total_score": 43,
-      "breakdown": {
-        "name": 8,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 8,
-        "fit": 9
-      },
-      "why": "Compelling human interest story about a young prodigy chasing history, excellent fit for news_sports and human triumph themes."
+      "why": "Godzilla and anime market dominance combined with financial shock value makes for a compelling short."
     }
   ],
   "morning": {
-    "topic": "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
-    "source": "science_top",
-    "region": "IN",
-    "public_interest_score": 48,
-    "score_out_of": 50,
-    "reason": "The James Webb Telescope discovering mysterious 'Red Eyes' in the early universe offers mind-blowing visuals, stellar name recognition, and unmatched science curiosity to kickstart the day.",
-    "research_facts": "- The James Webb Space Telescope has discovered two mysterious objects known as 'Red Eyes' in the early universe.\n- These objects are hiding inside an early galaxy.\n- The telescope also recently spotted the oldest and closest pair of black holes in the early universe.",
-    "related_headlines": [
-      "James Webb telescope discovers two mysterious 'Red Eyes' objects in early universe, may be... - Moneycontrol.com",
-      "Webb finds a pair of ‘Red Eyes’ hiding in an early galaxy - Tech Explorist",
-      "James Webb telescope just spotted the oldest, closest pair of black holes in the early universe - Live Science",
-      "Black Hole Star: Mirage or Miracle? - Institute of Science and Technology Austria (ISTA)"
-    ],
-    "visual_keywords": [
-      "James Webb Space Telescope",
-      "early universe red objects",
-      "cosmic black holes"
-    ],
-    "researched_at_ist": "2027-01-01T00:30:43.259955+05:30",
-    "posted": true
-  },
-  "evening": {
-    "topic": "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
-    "source": "news_world_records",
+    "topic": "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
+    "source": "tech_top",
     "region": "IN",
     "public_interest_score": 45,
     "score_out_of": 50,
-    "reason": "Flossie the 31-year-old cat turning a milestone age is pure viral gold that sparks immense emotional engagement, comment debates about pet longevity, and massive evening shareability.",
-    "research_facts": "Flossie has been officially recognized as the world's oldest living cat by Guinness World Records. She has remarkably reached the milestone age of 31 years old. In human years, her age equates to over 140 human years. Despite her advanced age, she still maintains a healthy appetite and asks for breakfast.",
+    "reason": "Samsung flagship smartphone leaks boast elite global name recognition and incredible visual appeal, fitting the top-performing tech category perfectly.",
+    "research_facts": "- Dummy units of the upcoming Samsung Galaxy S27 Ultra and Galaxy S27 Pro have surfaced, revealing a brand-new design.\n- The leaked dummy models showcase a blockier overall aesthetic along with a major camera makeover.\n- Tech enthusiasts and global audiences are closely tracking these early design leaks as indicators for Samsung's future flagship lineup.",
     "related_headlines": [
-      "Flossie, the world's oldest living cat, turns 31: How old is she in human years? - The Times of India",
-      "This cat just turned 31. Can you guess her age in human years? - India Today - India Today",
-      "The world's oldest cat has turned 31 - Наша Ніва",
-      "The world’s oldest cat just turned 31, and she still wants breakfast - IMDb"
+      "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
+      "Samsung Galaxy S27 Ultra price: Dummy units reveal blockier design, major camera makeover; check expected - The Economic Times",
+      "My top 5 phones of 2026 - Ro - GSMArena.com news - GSMArena.com",
+      "Samsung Galaxy S27 Ultra release date expectations, price estimates, and upgrades - PhoneArena"
     ],
     "visual_keywords": [
-      "Flossie oldest cat Guinness World Records",
-      "31 year old cat Flossie",
-      "elderly domestic cat close up"
+      "Samsung Galaxy S27 Ultra dummy unit",
+      "Samsung S27 Pro design leak",
+      "Galaxy S27 camera makeover"
     ],
-    "researched_at_ist": "2027-01-01T00:30:48.804004+05:30",
+    "researched_at_ist": "2027-01-02T00:10:51.397350+05:30",
+    "posted": false
+  },
+  "evening": {
+    "topic": "‘Star Wars: Ahsoka’ season 2 trailer released: Fans of the Rosario Dawson starrer hail Rory McCann’s entr - The Times of India",
+    "source": "news_movies_ott",
+    "region": "IN",
+    "public_interest_score": 44,
+    "score_out_of": 50,
+    "reason": "Star Wars franchise appeal paired with major trailer drops drives heavy fan debate, high shares, and massive replay potential across global audiences.",
+    "research_facts": "- The official trailer for Star Wars: Ahsoka season 2 has been released, featuring Rosario Dawson in the title role.\n- Fans of the Rosario Dawson starrer have been enthusiastically hailing Rory McCann's thrilling new entry into the series.\n- Ahsoka is a Disney+ space fantasy series created by Dave Filoni, serving as a spin-off from The Mandalorian within the Star Wars franchise.\n- The storyline follows former Jedi apprentice Ahsoka Tano and her allies defending the New Republic against Galactic Empire remnants after Return of the Jedi.",
+    "related_headlines": [
+      "‘Star Wars: Ahsoka’ season 2 trailer released: Fans of the Rosario Dawson starrer hail Rory McCann’s entr - The Times of India",
+      "Bodkin Web Series: Release Date, OTT Platforms, Review, Trailer, Star Cast, Songs, Posters - The Times of India",
+      "Sathyaraj News - The Times of India",
+      "Bawari: The Silence Movie: Showtimes, Review, Songs, Trailer, Posters, News & Videos | eTimes - The Times of India"
+    ],
+    "visual_keywords": [
+      "Ahsoka season 2 trailer",
+      "Rosario Dawson Ahsoka",
+      "Rory McCann Star Wars"
+    ],
+    "researched_at_ist": "2027-01-02T00:10:53.913513+05:30",
     "posted": false
   }
 }
