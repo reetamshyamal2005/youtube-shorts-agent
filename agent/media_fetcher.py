@@ -497,7 +497,7 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
     work_dir.mkdir(parents=True, exist_ok=True)
     media_list: list[SceneMedia] = []
     vision_checks = 0
-    max_vision_checks = 6
+    max_vision_checks = 8
     topic_label = f"{script.topic_entity or script.topic}"
 
     def _accept(candidate: SceneMedia | None, allow_vision: bool = True) -> SceneMedia | None:
@@ -520,11 +520,22 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
             hero_path = wiki_hero.path
     used_wiki_urls: set[str] = set()
     pollinations_ok = True
-    # Extract meaningful topic keywords (len >= 4) so Wikimedia NEVER returns random off-topic photos
+    # Extract meaningful topic keywords (len >= 4) excluding generic filler words
+    # so Wikimedia NEVER returns random off-topic photos for words like "movie", "price", or "market"!
+    _generic_media_words = {
+        "news", "latest", "india", "video", "short", "shorts", "today", "live",
+        "movie", "movies", "trailer", "removal", "price", "prices", "market",
+        "chart", "index", "stock", "stocks", "warning", "security", "digital",
+        "update", "updates", "first", "early", "objects", "secret", "world",
+        "global", "record", "records", "launch", "release", "details", "series",
+        "match", "game", "games", "trophy", "awards", "award", "scam", "happy",
+        "year", "years", "rare", "giant", "ancient", "complex", "life", "device",
+        "hardware", "software", "system", "story", "report", "breaking", "viral",
+    }
     entity_keywords = [
         w.lower()
         for w in re.sub(r"[^a-zA-Z0-9\s]", " ", entity).split()
-        if len(w) >= 4 and w.lower() not in {"news", "latest", "india", "video", "short", "shorts", "today", "live"}
+        if len(w) >= 4 and w.lower() not in _generic_media_words
     ]
 
     # Track EVERY approved real photo from this Short so we ALWAYS show crisp real photos (never swirling gradients!)
@@ -568,11 +579,11 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
                 if media is not None:
                     break
 
-        # Try free Pexels / Pixabay if API keys are set
+        # Try free Pexels / Pixabay if API keys are set (now also Vision-Judge verified!)
         if media is None:
-            media = _search_pexels(config.pexels_api_key, entity or query, work_dir, idx)
+            media = _accept(_search_pexels(config.pexels_api_key, entity or query, work_dir, idx))
         if media is None:
-            media = _search_pixabay(config.pixabay_api_key, entity or query, work_dir, idx)
+            media = _accept(_search_pixabay(config.pixabay_api_key, entity or query, work_dir, idx))
 
         # Try custom AI art specifically matching this exact news scene
         if media is None and pollinations_ok and config.visual_style in {"cartoon", "anime", "anime_mix"}:
