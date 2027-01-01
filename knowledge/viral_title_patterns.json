@@ -1,0 +1,79 @@
+{
+  "updated_at": "2027-01-01",
+  "source": "Real 30-day top-performing Shorts analysis (user-supplied niche benchmarks)",
+  "bn": {
+    "channel": "Bangla Trendz",
+    "sample": "100 top Shorts, ~10.3M views (last 30 days)",
+    "patterns": [
+      {
+        "name": "curiosity_gap_why_how_secret",
+        "rule": "Frame one clear visual mystery or surprising fact as an open question (কেন / কীভাবে / গোপন).",
+        "examples": [
+          "The True Secret of Flying Cars! (666K)",
+          "What's Inside a Golf Ball? (540K)",
+          "সৈন্যরা কেন তাদের বিমানে বিশেষ দাগ দিতেন (343K)"
+        ]
+      },
+      {
+        "name": "named_celebrity_athlete_moment",
+        "rule": "Lead with a famous person's name + one concrete moment, gift, decision, or gesture.",
+        "examples": [
+          "Lamine Yamal receives a golden sword as a gift! (1.05M)",
+          "বন্ধুর জন্য সবকিছু করলেন Neymar! (346K)",
+          "Will Cristiano Ronaldo retire after 1,000 goals? (286K)"
+        ]
+      },
+      {
+        "name": "simple_single_moment",
+        "rule": "One plain, immediate surprising idea with zero two-clause newsroom clutter.",
+        "examples": [
+          "That Was a Close Call (851K)",
+          "She found a clever way to watch youtube shorts (336K)"
+        ]
+      }
+    ],
+    "avoid": [
+      "Vague fear titles without a famous name or visual object (e.g. 'নতুন বছরের শুরুতেই বড় স্ক্যাম! সর্বনাশ')",
+      "Double-clause textbook headlines",
+      "Dry geopolitics without everyday personal impact"
+    ]
+  },
+  "en": {
+    "channel": "Global Trends",
+    "sample": "97 top Shorts, ~11.4M views (last 30 days)",
+    "patterns": [
+      {
+        "name": "curiosity_gap_question",
+        "rule": "Pose a direct, surprising question or end with '?!' to highlight an unexpected fact.",
+        "examples": [
+          "How Big Is Elon Musk's Rocket Really? (686K)",
+          "How Many Countries Claim Antarctica? (560K)",
+          "Death Valley Has a MASSIVE Lake Again?! (459K)"
+        ]
+      },
+      {
+        "name": "the_person_who_story",
+        "rule": "Spotlight one specific person doing something unusual, extreme, or memorable.",
+        "examples": [
+          "Simon Weckert: The Artist Who Fooled Google Maps and AI (365K)",
+          "The Prisoner of War Who Kept His Promise (266K)",
+          "The Man Who Put a Giant Shark on His Roof (119K)"
+        ]
+      },
+      {
+        "name": "specific_numbers_scale_contrast",
+        "rule": "Anchor the title in concrete numbers, timeframes, or sharp side-by-side contrasts.",
+        "examples": [
+          "A 400-day honeymoon across 48 countries (1.9M)",
+          "When $6 TRILLION Sits at One Table (122K)",
+          "Norway Brought 6 km. The Bahamas Brought 9 Metres (110K)"
+        ]
+      }
+    ],
+    "avoid": [
+      "Omitting the famous brand/telescope/entity name (e.g. say 'James Webb', not 'in Space')",
+      "Two-clause newsroom summaries",
+      "Generic clickbait words with no concrete fact or number"
+    ]
+  }
+}
