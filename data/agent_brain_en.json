@@ -2,8 +2,8 @@
   "agent_name": "Global Trends Super Agent",
   "lang": "en",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 2,
-  "last_learned_utc": "2026-12-31T13:31:07.970219+00:00",
+  "evolution_count": 3,
+  "last_learned_utc": "2027-01-01T03:30:51.558355+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,19 +13,20 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 1953,
-    "likes": 120,
+    "views": 2337,
+    "likes": 123,
     "comments": 5,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
-    "news_sports": 2704.0,
-    "news_nature_wildlife": 524.0,
-    "breaking_extra": 296.0,
-    "tech_top": 171.0,
-    "science_top": 120.0,
-    "india_top": 88.0
+    "news_sports": 2710.0,
+    "news_nature_wildlife": 635.0,
+    "breaking_extra": 552.0,
+    "tech_top": 176.0,
+    "science_top": 125.0,
+    "india_top": 88.0,
+    "news_movies_ott": 46.0
   },
   "retention_by_source": {},
   "winning_patterns": {
@@ -36,16 +37,16 @@
       "tech_top"
     ],
     "title_length_avg": {
-      "sweet_43_62": 192.0,
-      "short_<=42": 879.8
+      "sweet_43_62": 320.0,
+      "short_<=42": 738.4
     },
     "hook_style_avg": {
-      "reveal_shock": 721.4,
-      "statement": 296.0
+      "reveal_shock": 746.8,
+      "statement": 299.0
     },
     "duration_bucket_avg": {
-      "<30s": 185.0,
-      "30_42s": 1116.0
+      "<30s": 272.0,
+      "30_42s": 879.0
     }
   },
   "avoid_low_performers": [],
@@ -54,7 +55,7 @@
       "video_id": "amnbmhLnhcI",
       "title": "Ronaldo Chases 1,000 Goals! #Shorts",
       "source": "news_sports",
-      "views": 1219,
+      "views": 1225,
       "likes": 97,
       "comments": 1,
       "shares": 0,
@@ -62,13 +63,13 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 35.6,
-      "score": 2704
+      "score": 2710
     },
     {
       "video_id": "fVT5HkIN9IA",
       "title": "Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts",
       "source": "news_nature_wildlife",
-      "views": 329,
+      "views": 440,
       "likes": 13,
       "comments": 0,
       "shares": 0,
@@ -76,27 +77,27 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 30.2,
-      "score": 524
+      "score": 635
     },
     {
       "video_id": "E2zueyPhTJw",
       "title": "Why 125 Chinese Warships Just Blockaded Taiwan #Shorts",
       "source": "breaking_extra",
-      "views": 146,
-      "likes": 6,
+      "views": 357,
+      "likes": 9,
       "comments": 2,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 29.9,
-      "score": 296
+      "score": 552
     },
     {
       "video_id": "JqJJbrS46xo",
       "title": "iPhone 20 Screen Secret Revealed! #Shorts",
       "source": "tech_top",
-      "views": 111,
+      "views": 116,
       "likes": 2,
       "comments": 1,
       "shares": 0,
@@ -104,13 +105,13 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 29.7,
-      "score": 171
+      "score": 176
     },
     {
       "video_id": "1-TavvQSR3Y",
       "title": "Earth's Secret Life Maker Found #Shorts",
       "source": "science_top",
-      "views": 60,
+      "views": 65,
       "likes": 2,
       "comments": 1,
       "shares": 0,
@@ -118,7 +119,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 33.3,
-      "score": 120
+      "score": 125
     },
     {
       "video_id": "O46EuAqdugA",
