@@ -263,5 +263,14 @@
     "video_id": "r7IFbOZGKSA",
     "source": "news_money_facts",
     "privacy": "public"
+  },
+  {
+    "timestamp": "2027-01-01T03:03:01.380233+00:00",
+    "topic": "হ্যাপি নিউ ইয়ার",
+    "topic_entity": "Digital security warning Happy New Year",
+    "title": "নতুন বছরের শুরুতেই বড় স্ক্যাম! সাবধান না হলে সর্বনাশ #Shorts",
+    "video_id": "7lPhISqhq4s",
+    "source": "google_trends",
+    "privacy": "public"
   }
 ]

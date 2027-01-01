@@ -1,11 +1,11 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 18,
+  "tuning_cycle": 19,
   "active_editing_preset": "dramatic_reveal",
   "preferred_voice_rate": "+12%",
   "preferred_bgm_volume": 0.09,
   "preferred_sfx_volume": 0.22,
-  "preferred_hook_style": "secret_or_shock_reveal",
+  "preferred_hook_style": "curiosity_question",
   "preferred_cta_style": "share_trigger_plus_ab_comment",
   "preferred_duration_sec": 30,
   "top_categories": [
@@ -16,9 +16,9 @@
   ],
   "low_categories": [],
   "notes": [
-    "Winning hook pattern from real stats: secret_or_shock_reveal.",
+    "Winning hook pattern from real stats: curiosity_question.",
     "Using dramatic_reveal ~30s preset + share CTA."
   ],
-  "last_tuned_utc": "2026-12-31T12:42:06.114027+00:00",
+  "last_tuned_utc": "2027-01-01T03:01:02.838007+00:00",
   "lang": "bn"
 }
