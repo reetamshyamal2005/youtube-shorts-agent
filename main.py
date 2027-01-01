@@ -259,6 +259,8 @@ def run_agent(args: argparse.Namespace) -> None:
         logger.error("%s", msg)
         send_alert(msg)
         send_email_alert(f"[{config.channel_name}] Fact-Check Stopped Upload", msg)
+        if getattr(args, "breaking", False):
+            raise SystemExit(2)
         return
 
     metadata_path = config.output_dir / f"short_{run_id}_meta.json"
@@ -355,17 +357,23 @@ def run_agent(args: argparse.Namespace) -> None:
         not args.topic.strip()
         and (
             history.is_covered(trend.title, topic_entity=script.topic_entity, title=script.title, days=14)
-            or history.is_entity_on_cooldown(script.topic_entity, cooldown_hours=24)
+            or history.is_entity_on_cooldown(script.topic_entity, cooldown_hours=72)
         )
     )
     if args.skip_upload:
         logger.info("Upload skipped (--skip-upload). Video saved at: %s", output_video)
     elif not qa_report.passed:
         logger.error("Upload aborted by QA Agent: %s", "; ".join(qa_report.issues))
+        if getattr(args, "breaking", False):
+            raise SystemExit(2)
     elif not allowed_24h:
         logger.warning("Safety Lock: 24h upload cap reached (%d uploads). Skipping upload to protect channel!", count_24h)
+        if getattr(args, "breaking", False):
+            raise SystemExit(2)
     elif dup_blocked:
-        logger.warning("Duplicate Gate: '%s' (%s) already covered or on 24h cooldown. Skipping upload!", trend.title[:60], script.topic_entity)
+        logger.warning("Duplicate Gate: '%s' (%s) already covered or on 72h cooldown. Skipping upload!", trend.title[:60], script.topic_entity)
+        if getattr(args, "breaking", False):
+            raise SystemExit(2)
     else:
         video_id = retry_step(
             "youtube_upload",

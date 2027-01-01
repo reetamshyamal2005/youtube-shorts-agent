@@ -280,12 +280,8 @@ def _pick_best_with_gemini(
         return candidates[0]
 
     client = genai.Client(api_key=config.gemini_api_key)
-    # Shuffle slightly so Gemini gets a balanced mix of all categories inside the top 30
-    import random
-
-    pool = list(candidates)
-    random.shuffle(pool)
-    pool = pool[:30]
+    # Keep newest-first ordering (NO random shuffle!) so freshest headlines always reach Gemini first
+    pool = list(candidates)[:30]
 
     items_payload = [
         {
@@ -362,22 +358,31 @@ def _pick_best_with_gemini(
 
 
 def select_trending_topic(config: AgentConfig, history: TopicHistory) -> TrendCandidate:
-    """Gather trends from all free social & news sources, deduplicate against history, and pick the winner."""
+    """Gather trends from all free social & news sources, deduplicate against both channels, and pick the winner."""
     raw: list[TrendCandidate] = []
-    # Pull a rich balanced pool (Google Trends IN/BD + top universal categories)
+    # Pull a rich balanced pool (Google Trends + YouTube Trending + <=24h Google News)
     raw.extend(_fetch_google_trends(config.trend_regions))
     raw.extend(_fetch_youtube_trending(config.youtube_api_key, config.trend_regions))
     raw.extend(_fetch_google_news_categories(max_per_cat=2))
 
+    # Cross-channel deduplication: never repeat what the sibling channel already covered!
+    is_en = getattr(config, "default_language", "bn") == "en"
+    other_hist_path = config.data_dir / ("history.json" if is_en else "history_en.json")
+    other_history = TopicHistory(other_hist_path, include_run_log=False)
+
     blocked_regions = ("bangladesh", "pakistan", "dhaka", "karachi", "lahore", "islamabad", "sheikh hasina", "বাংলাদেশ", "পাকিস্তান")
-    # Deduplicate in-batch and against past uploads
+    # Deduplicate in-batch, against past uploads (4-day subject cooldown), and against sibling channel
     seen: set[str] = set()
     fresh: list[TrendCandidate] = []
     for cand in raw:
         key = cand.title.strip().lower()
         if any(b in key for b in blocked_regions):
             continue
-        if key in seen or history.is_covered(cand.title):
+        if " - " in cand.title:
+            pub = cand.title.rsplit(" - ", 1)[-1].strip()
+            if any(ord(ch) >= 0x0370 for ch in pub):
+                continue
+        if key in seen or history.is_covered(cand.title) or other_history.is_covered(cand.title):
             continue
         seen.add(key)
         fresh.append(cand)
