@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 26,
-  "last_learned_utc": "2027-01-01T03:01:03.163414+00:00",
+  "evolution_count": 28,
+  "last_learned_utc": "2027-01-01T12:32:21.659888+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,19 +13,19 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 5607,
-    "likes": 85,
+    "views": 5683,
+    "likes": 86,
     "comments": 6,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
     "scheduled_special": 1222.0,
-    "google_trends": 960.0,
-    "news_sports": 771.0,
+    "google_trends": 960.5,
+    "news_sports": 815.5,
     "manual_override": 418.0,
+    "news_money_facts": 268.0,
     "news_gaming": 267.6,
-    "news_money_facts": 267.0,
     "news_psychology_facts": 170.0,
     "news_anime": 110.0,
     "world_top": 68.0,
@@ -40,17 +40,17 @@
       "manual_override"
     ],
     "title_length_avg": {
-      "sweet_43_62": 483.8,
+      "sweet_43_62": 490.8,
       "short_<=42": 301.0,
       "long_>62": 170.0
     },
     "hook_style_avg": {
-      "question": 420.6,
-      "reveal_shock": 457.6
+      "question": 420.9,
+      "reveal_shock": 467.4
     },
     "duration_bucket_avg": {
       ">42s": 278.5,
-      "30_42s": 737.4,
+      "30_42s": 750.4,
       "<30s": 68.0
     }
   },
@@ -60,7 +60,7 @@
       "video_id": "7GnSmPQPkPQ",
       "title": "ট্রাফিকে আটকে স্কুটারে অরিজিৎ সিং! আসল সত্যিটা কী? #Shorts",
       "source": "google_trends",
-      "views": 1263,
+      "views": 1264,
       "likes": 31,
       "comments": 0,
       "shares": 0,
@@ -68,21 +68,21 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 32.3,
-      "score": 1728
+      "score": 1729
     },
     {
       "video_id": "CV-LPmTMyc8",
       "title": "ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
       "source": "news_sports",
-      "views": 928,
-      "likes": 33,
+      "views": 1002,
+      "likes": 34,
       "comments": 2,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 33.5,
-      "score": 1483
+      "score": 1572
     },
     {
       "video_id": "qEYI1i6Y7l0",
