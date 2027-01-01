@@ -381,12 +381,15 @@ def run_agent(args: argparse.Namespace) -> None:
             base_delay=4.0,
         )
         # Auto-generate & upload a crisp 1080x1920 high-CTR Shorts cover/thumbnail (100% free Pillow)
+        # Prefer a DISTINCT photo (different from Scene 0!) when multiple verified photos exist.
         thumb_path = config.output_dir / f"short_{run_id}_thumb.jpg"
         try:
-            hero_media = next((m.path for m in medias if m.media_type == "image" and m.path.exists()), None)
+            img_paths = [m.path for m in medias if m.kind == "image" and m.path.exists()]
+            distinct_non_first = [p for p in img_paths[1:] if p != (img_paths[0] if img_paths else None)]
+            thumb_media = distinct_non_first[0] if distinct_non_first else (img_paths[0] if img_paths else None)
             make_short_thumbnail(
                 thumb_path,
-                hero_media,
+                thumb_media,
                 config.channel_name,
                 script.hook_headline or script.title,
                 fallback_entity=script.topic_entity,

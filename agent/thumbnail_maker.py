@@ -81,14 +81,25 @@ def _enhance_hero_photo(bg_image: Path | None, tw: int, th: int) -> Image.Image:
     if bg_image and bg_image.exists():
         try:
             base = Image.open(bg_image).convert("RGB")
-            base = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS)
-            base = ImageEnhance.Contrast(base).enhance(1.18)
-            base = ImageEnhance.Color(base).enhance(1.22)
-            base = ImageEnhance.Sharpness(base).enhance(1.30)
+            # Top-third centering (0.5, 0.25) keeps faces & heads cleanly framed!
+            base = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS, centering=(0.5, 0.25))
+            base = ImageEnhance.Contrast(base).enhance(1.22)
+            base = ImageEnhance.Color(base).enhance(1.28)
+            base = ImageEnhance.Sharpness(base).enhance(1.38)
             return base
         except Exception:
             pass
     return Image.new("RGB", (tw, th), (8, 16, 38))
+
+
+_EXCITEMENT_HOOKS = (
+    "WAIT FOR IT!",
+    "HUGE TWIST!",
+    "MUST SEE NOW!",
+    "REAL TRUTH!",
+    "BIG UPDATE!",
+    "JUST HAPPENED!",
+)
 
 
 def _apply_smooth_gradient(img: Image.Image, top_alpha: int = 165, top_h: float = 0.24, bot_alpha: int = 235, bot_h: float = 0.42) -> Image.Image:
@@ -173,23 +184,37 @@ def make_short_thumbnail(
     f_ch = _load_font(42, bold=True)
     d.text((right_x + 28, 134), channel.upper()[:18], font=f_ch, fill=(0, 229, 255))
 
+    # Bold excitement kicker badge right above the main headline (high-CTR!)
+    import hashlib as _hl
+
+    hook_idx = int(_hl.md5((headline or fallback_entity or "x").encode("utf-8", errors="ignore")).hexdigest(), 16) % len(_EXCITEMENT_HOOKS)
+    kicker = _EXCITEMENT_HOOKS[hook_idx]
+    f_kick = _load_font(44, bold=True)
+    kbb = d.textbbox((0, 0), kicker, font=f_kick)
+    kw = kbb[2] - kbb[0]
+    kp_w = kw + 60
+    kx = (tw - kp_w) // 2
+    ky = th - 620
+    d.rounded_rectangle((kx, ky, kx + kp_w, ky + 70), radius=14, fill=(220, 38, 38))
+    d.text((kx + 30, ky + 10), kicker, font=f_kick, fill=(255, 255, 255))
+
     # Bold centered headline in lower safe zone with alternating white/gold highlight line!
     safe_text, use_bn = _pick_safe_headline(headline, fallback_entity, lang)
     lines = _wrap_words(safe_text, max_chars_per_line=14 if not use_bn else 18, max_lines=2)
-    f_head = _load_font(102 if len(lines) <= 1 else 90, bold=True, unicode_bn=use_bn)
-    y = th - 510 if len(lines) == 2 else th - 445
+    f_head = _load_font(104 if len(lines) <= 1 else 92, bold=True, unicode_bn=use_bn)
+    y = th - 515 if len(lines) == 2 else th - 450
     for idx, ln in enumerate(lines):
         bb = d.textbbox((0, 0), ln, font=f_head)
         lw = bb[2] - bb[0]
         x = (tw - lw) // 2
         color = (255, 213, 79) if idx == 1 else (255, 255, 255)
-        _draw_outlined_text(d, (x, y), ln, f_head, fill=color, outline_px=5)
+        _draw_outlined_text(d, (x, y), ln, f_head, fill=color, outline_px=6)
         y += 120
 
     # Bottom yellow TV-news ticker accent strip
     d.rounded_rectangle((170, th - 220, tw - 170, th - 144), radius=18, fill=(255, 213, 79))
     f_cta = _load_font(38, bold=True)
-    cta = "WATCH FULL REPORT  •  40 SEC"
+    cta = "WATCH FULL REPORT  •  30 SEC"
     bb = d.textbbox((0, 0), cta, font=f_cta)
     d.text(((tw - (bb[2] - bb[0])) // 2, th - 204), cta, font=f_cta, fill=(10, 16, 30))
 
