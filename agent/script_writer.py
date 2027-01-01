@@ -327,8 +327,11 @@ IMPORTANT RULES:
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping English words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B English question to post as the channel's first comment.
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
-- `title_candidates`: Generate EXACTLY 5 distinct high-CTR English Shorts titles (vary styles: open question, real number/result, warning, contrast, plain promise), each scored 1-100:
-  - **45–60 characters ideal** (put the STRONGEST words FIRST — mobile cuts off the end!), max 72 chars including `#Shorts`.
+- `title_candidates`: Generate EXACTLY 5 distinct high-CTR English Shorts titles matching the **3 PROVEN 10.3M-view viral patterns**, each scored 1-100:
+  1. **Curiosity-gap "why/how/secret" hook** (1 visual mystery + 1 clear question, e.g. "What's Inside a Golf Ball? #Shorts", "The True Secret of Flying Cars! #Shorts")
+  2. **Named celebrity / athlete concrete moment** (lead with the FAMOUS name + 1 specific gesture/decision, e.g. "Will Cristiano Ronaldo retire after 1,000 goals? #Shorts")
+  3. **Simple single-moment description** (1 plain, immediate idea — NO two-clause newsroom clutter!)
+  - **42–60 characters ideal** (put the STRONGEST words/name FIRST — mobile cuts off the end!), max 72 chars including `#Shorts`.
   - One idea per title, NO repeated words, at most ONE word in ALL CAPS.
   - Simple words a 14-year-old understands. 100% truthful — NO fake "shocking" or "gone wrong"!
 - `title`: Copy your #1 highest-scoring title here.
@@ -392,9 +395,12 @@ IMPORTANT RULES:
 - `hook_headline`: 3-5 ULTRA-punchy scroll-stopping Bengali words shown as a giant badge from 0.0s to 2.5s!
 - `pinned_comment_text`: A super short, friendly 1-word A/B Bengali question to post as the channel's first comment (e.g. "আপনার মতে কোনটা সেরা—A নাকি B? কমেন্টে লিখুন!").
 - Make the final scene's closing words flow naturally back into Scene 1's opening hook for a **seamless replay loop**!
-- `title_candidates`: Generate EXACTLY 5 distinct high-CTR Bengali Shorts titles (vary styles: open question, real number/result, warning, contrast, plain promise), each scored 1-100:
-  - **45–60 characters ideal** (সবচেয়ে শক্তিশালী শব্দ শুরুতে — মোবাইলে শেষের অংশ কেটে যায়!), max 72 chars including `#Shorts`.
-  - One idea per title, NO repeated words, simple everyday Bengali words. 100% truthful — NO fake clickbait!
+- `title_candidates`: Generate EXACTLY 5 distinct high-CTR Bengali Shorts titles matching the **3 PROVEN 10.3M-view viral patterns**, each scored 1-100:
+  1. **Curiosity-gap "কেন / কীভাবে / গোপন" hook** (১টা স্পষ্ট প্রশ্ন বা রহস্য, যেমন: "সৈন্যরা কেন বিমানে বিশেষ দাগ দিতেন? #Shorts")
+  2. **Named celebrity / athlete concrete moment** (শুরুতেই বিখ্যাত নাম + ১টা নির্দিষ্ট ঘটনা, যেমন: "বন্ধুর জন্য সবকিছু করলেন Neymar! #Shorts")
+  3. **Simple single-moment description** (১টা সহজ, সরাসরি চমকপ্রদ আইডিয়া — লম্বা ২-বাক্যের খবরের হেডলাইন নয়!)
+  - **42–60 characters ideal** (সবচেয়ে শক্তিশালী শব্দ/নাম শুরুতে — মোবাইলে শেষের অংশ কেটে যায়!), max 72 chars including `#Shorts`.
+  - One idea per title, NO repeated words, simple everyday Bengali words. 100% truthful — NO vague "বড় স্ক্যাম / সর্বনাশ" titles without a real named subject!
 - `title`: Copy your #1 highest-scoring title here.
 - `description`: First 2 lines (~150 chars, visible before "more") = crisp summary with main search words; then 1 short CTA line ("এরকম আরও তাজা খবরের জন্য Subscribe করুন!") + 3–5 tightly relevant hashtags including `#Shorts #BanglaFacts #Trending`.
 - `tags`: 8-12 clean search tags mixing Bengali and English (include alternate spellings people type in search).
