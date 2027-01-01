@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 29,
-  "last_learned_utc": "2027-01-01T13:01:16.737111+00:00",
+  "evolution_count": 30,
+  "last_learned_utc": "2027-01-01T14:17:41.467308+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,7 +13,7 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 5683,
+    "views": 5690,
     "likes": 86,
     "comments": 6,
     "shares": 0,
@@ -24,9 +24,9 @@
     "google_trends": 960.5,
     "news_sports": 815.5,
     "manual_override": 418.0,
-    "news_money_facts": 268.0,
     "news_gaming": 267.6,
     "news_psychology_facts": 170.0,
+    "news_money_facts": 137.5,
     "news_anime": 110.0,
     "world_top": 68.0,
     "news_nature": 7.0
@@ -40,21 +40,23 @@
       "manual_override"
     ],
     "title_length_avg": {
-      "sweet_43_62": 490.8,
+      "sweet_43_62": 456.3,
       "short_<=42": 301.0,
       "long_>62": 170.0
     },
     "hook_style_avg": {
-      "question": 420.9,
+      "question": 369.1,
       "reveal_shock": 467.4
     },
     "duration_bucket_avg": {
       ">42s": 278.5,
-      "30_42s": 750.4,
+      "30_42s": 657.5,
       "<30s": 68.0
     }
   },
-  "avoid_low_performers": [],
+  "avoid_low_performers": [
+    "news_money_facts"
+  ],
   "top_winning_shorts": [
     {
       "video_id": "7GnSmPQPkPQ",

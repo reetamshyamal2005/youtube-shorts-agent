@@ -1,6 +1,6 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 21,
+  "tuning_cycle": 22,
   "active_editing_preset": "dramatic_reveal",
   "preferred_voice_rate": "+12%",
   "preferred_bgm_volume": 0.09,
@@ -19,6 +19,6 @@
     "Winning hook pattern from real stats: secret_or_shock_reveal.",
     "Using dramatic_reveal ~30s preset + share CTA."
   ],
-  "last_tuned_utc": "2027-01-01T13:01:07.777718+00:00",
+  "last_tuned_utc": "2027-01-01T14:17:39.859528+00:00",
   "lang": "bn"
 }
