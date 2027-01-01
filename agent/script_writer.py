@@ -250,6 +250,20 @@ def generate_short_script(
         except Exception:
             pass
 
+    # Load channel-specific 30-day viral title patterns benchmark (bn vs en)
+    vtp_path = config.root_dir / "knowledge" / "viral_title_patterns.json"
+    if vtp_path.exists():
+        try:
+            vtp_all = json.loads(vtp_path.read_text(encoding="utf-8"))
+            vtp_ch = vtp_all.get("en" if config.default_language == "en" else "bn") or {}
+            if vtp_ch:
+                p_lines = [f"- {p.get('name')}: {p.get('rule')} (e.g. {', '.join(p.get('examples', [])[:2])})" for p in vtp_ch.get("patterns", [])]
+                avoid_lines = [f"- AVOID: {a}" for a in vtp_ch.get("avoid", [])]
+                vtp_block = f"30-DAY VIRAL TITLE BENCHMARK ({vtp_ch.get('sample', '')}):\n" + "\n".join(p_lines + avoid_lines)
+                playbook_text = f"{playbook_text}\n\n{vtp_block}".strip()
+        except Exception:
+            pass
+
     # Self-learning feedback loop: review our own past uploads & improve automatically!
     learnings_block = ""
     try:
