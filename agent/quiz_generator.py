@@ -71,7 +71,9 @@ Return STRICT JSON ONLY:
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.8),
             )
-            data = json.loads(resp.text)
+            from agent.script_writer import _parse_gemini_json
+
+            data = _parse_gemini_json(resp.text)
             if data.get("question") and isinstance(data.get("options"), list) and len(data["options"]) == 4:
                 return data
         except Exception as exc:

@@ -21,8 +21,9 @@ from google import genai
 from google.genai import types
 
 from agent.config import AgentConfig
-from agent.history import TopicHistory
+from agent.history import TopicHistory, atomic_write_json
 from agent.notifier import send_email_alert
+from agent.script_writer import _parse_gemini_json
 from agent.trend_analyzer import NEWS_CATEGORY_QUERIES, TrendCandidate, _fetch_google_trends
 
 logging.basicConfig(
@@ -246,7 +247,7 @@ def _research_topic_context(
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.2),
             )
-            parsed = json.loads(r.text)
+            parsed = _parse_gemini_json(r.text)
             facts = _normalize_research_facts(parsed.get("research_facts"), "")
             kws = parsed.get("visual_keywords")
             if facts:
@@ -460,7 +461,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.25),
             )
-            result = json.loads(resp.text)
+            result = _parse_gemini_json(resp.text)
             logger.info("Planner scored 5 signals (/50) & selected TOP 2 via %s!", model_name)
             break
         except Exception as exc:
@@ -546,7 +547,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
     }
 
     q_path = config.data_dir / queue_name
-    q_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(q_path, queue)
     logger.info("[%s] Saved researched TOP 2 queue to %s:", channel_label, q_path.name)
     logger.info("  MORNING: %s (%s, %d/50)", queue["morning"]["topic"], queue["morning"]["source"], m_score)
     logger.info("  EVENING: %s (%s, %d/50)", queue["evening"]["topic"], queue["evening"]["source"], e_score)

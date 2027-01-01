@@ -67,7 +67,7 @@ def _fmt_ass_time(seconds: float) -> str:
 
 
 def _select_top5_stories(config: AgentConfig, lang: str) -> list[dict[str, str]]:
-    """Collect 5 distinct top recent stories (history + live fresh 48h feeds, excluding BD/PK)."""
+    """Collect 5 distinct top recent stories (history + live fresh 24h feeds, excluding BD/PK)."""
     blocked = (
         "bangladesh", "pakistan", "dhaka", "karachi", "lahore", "islamabad",
         "sheikh hasina", "মুহাম্মদ ইউনূস", "বাংলাদেশ", "পাকিস্তান",
@@ -75,7 +75,7 @@ def _select_top5_stories(config: AgentConfig, lang: str) -> list[dict[str, str]]
     stories: list[dict[str, str]] = []
     seen: set[str] = set()
 
-    # 1. Start with fresh live 48h global headlines
+    # 1. Start with fresh live 24h global headlines
     try:
         live = _fetch_all_sources(config)
         for c in live:
@@ -165,7 +165,9 @@ Candidate Headlines:
                 contents=prompt,
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.5),
             )
-            data = json.loads(resp.text)
+            from agent.script_writer import _parse_gemini_json
+
+            data = _parse_gemini_json(resp.text)
             logger.info("Long video script generated via %s!", model_name)
             break
         except Exception as exc:

@@ -431,7 +431,9 @@ def run_agent(args: argparse.Namespace) -> None:
                     daily_queue_file.unlink(missing_ok=True)
                     logger.info("Both daily posts completed! Cleared daily_queue.json for tonight's fresh 12AM IST research cycle.")
                 else:
-                    daily_queue_file.write_text(json.dumps(dq, ensure_ascii=False, indent=2), encoding="utf-8")
+                    from agent.history import atomic_write_json
+
+                    atomic_write_json(daily_queue_file, dq)
                     logger.info("Marked daily_queue slot '%s' as posted.", used_queue_slot)
             except Exception as exc:
                 logger.warning("Could not update daily_queue.json: %s", exc)

@@ -478,11 +478,13 @@ def _verify_image_relevance(config: AgentConfig, img_path: Path, topic_desc: str
                 temperature=0.0,
             ),
         )
-        data = json.loads(resp.text)
+        from agent.script_writer import _parse_gemini_json
+
+        data = _parse_gemini_json(resp.text)
         relevant = bool(data.get("relevant", True))
         score = int(data.get("score", 7))
         reason = str(data.get("reason", "")).strip()
-        if not relevant or score < 5:
+        if not relevant or score < 6:
             logger.warning("Vision Judge REJECTED unrelated photo (%s, score=%d): %s", img_path.name, score, reason)
             return False
         logger.info("Vision Judge APPROVED photo (%s, score=%d): %s", img_path.name, score, reason)

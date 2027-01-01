@@ -338,7 +338,9 @@ def _pick_best_with_gemini(
                     temperature=0.5,
                 ),
             )
-            result: dict[str, Any] = json.loads(response.text)
+            from agent.script_writer import _parse_gemini_json
+
+            result: dict[str, Any] = _parse_gemini_json(response.text)
             idx = int(result.get("selected_index", 0))
             angle = str(result.get("angle", "")).strip()
             if 0 <= idx < len(pool):
