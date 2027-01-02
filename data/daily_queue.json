@@ -1,130 +1,112 @@
 {
-  "date": "2027-01-02",
-  "generated_at_ist": "2027-01-02T00:00:42.305438+05:30",
+  "date": "2027-01-03",
+  "generated_at_ist": "2027-01-03T00:00:48.638136+05:30",
   "candidates_scanned": 102,
-  "pool_size": 68,
+  "pool_size": 60,
   "shortlist": [
     {
-      "title": "Be a friend, not Hitler: Shami takes brutal swipe at Gambhir's coaching style - India Today",
+      "title": "Border Gavaskar Trophy: India seek to make Australia sweat with black soil tracks - Rediff.com",
       "source": "sports_top",
-      "total_score": 49,
+      "total_score": 48,
       "breakdown": {
         "name": 10,
-        "emotion": 10,
+        "emotion": 9,
         "debate": 10,
         "visual": 9,
         "fit": 10
       },
-      "why": "Extremely high name recognition for Mohammed Shami and Gautam Gambhir in India/West Bengal, coupled with a controversial and fiery quote that will drive massive"
+      "why": "Massive cricket rivalry (India vs Australia) guarantees extreme viewer retention and debate among Bengali sports fans."
     },
     {
-      "title": "Demon Slayer Fan Uses AI to Animate Manga’s Ending For $2,000 Ahead of Infinity Castle Sequels But Sony Has Already Stepped In - www.levelup",
+      "title": "West Bengal GST revenue rises 14% on-year to Rs 5,447 crore in December - Moneycontrol.com",
+      "source": "news_money_facts",
+      "total_score": 45,
+      "breakdown": {
+        "name": 9,
+        "emotion": 9,
+        "debate": 9,
+        "visual": 8,
+        "fit": 10
+      },
+      "why": "Direct local relevance for West Bengal viewers regarding economic growth and state revenue milestones."
+    },
+    {
+      "title": "Watch: Russian couple hangs from moving Mumbai local train buffers 'for fun'; RPF detains both at Dadar s - The Times of India",
+      "source": "india_top",
+      "total_score": 46,
+      "breakdown": {
+        "name": 8,
+        "emotion": 10,
+        "debate": 9,
+        "visual": 10,
+        "fit": 9
+      },
+      "why": "Shocking viral stunt involving Mumbai local trains provides high visual curiosity and endless comment debate."
+    },
+    {
+      "title": "Attack on Titan falls behind as Fullmetal Alchemist: Brotherhood crosses 1,150,000 perfect ratings on MyA - The Times of India",
       "source": "news_anime",
       "total_score": 45,
       "breakdown": {
         "name": 9,
         "emotion": 9,
-        "debate": 9,
+        "debate": 10,
         "visual": 9,
-        "fit": 9
+        "fit": 8
       },
-      "why": "Demon Slayer and AI animation are immensely popular among Indian YouTube Shorts viewers, especially youth. The clash between fan-made AI content and Sony adds s"
+      "why": "Massive anime community debate over top-tier anime rankings drives phenomenal engagement among young Indian viewers."
     },
     {
-      "title": "Spirit Pre-Teaser: Prabhas and Triptii Dimris romance takes centre stage in Sandeep Reddy Vangas cop flick glimpse - Bollywood Hungama",
-      "source": "entertainment_top",
+      "title": "Quadrantid meteor shower set to provide a light show across the skies tomorrow night | The Guardian - newspaper - Magzter",
+      "source": "science_top",
       "total_score": 45,
       "breakdown": {
-        "name": 9,
-        "emotion": 9,
+        "name": 8,
+        "emotion": 10,
         "debate": 8,
         "visual": 10,
         "fit": 9
       },
-      "why": "Prabhas and Sandeep Reddy Vanga combination guarantees huge visual appeal and instant excitement across Indian pop-culture audiences."
-    },
-    {
-      "title": "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
-      "source": "tech_top",
-      "total_score": 43,
-      "breakdown": {
-        "name": 9,
-        "emotion": 8,
-        "debate": 8,
-        "visual": 9,
-        "fit": 9
-      },
-      "why": "Samsung flagship phone leaks have strong tech-savvy audience pull with great visual mockup photos."
-    },
-    {
-      "title": "‘Star Wars: Ahsoka’ season 2 trailer released: Fans of the Rosario Dawson starrer hail Rory McCann’s entr - The Times of India",
-      "source": "news_movies_ott",
-      "total_score": 41,
-      "breakdown": {
-        "name": 8,
-        "emotion": 8,
-        "debate": 8,
-        "visual": 9,
-        "fit": 8
-      },
-      "why": "Global sci-fi/fantasy pop-culture franchise trailer release with strong visual appeal for trailer breakdowns."
-    },
-    {
-      "title": "Britain becomes first in Europe to enforce generational tobacco sales ban - Reuters",
-      "source": "world_top",
-      "total_score": 40,
-      "breakdown": {
-        "name": 7,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 7,
-        "fit": 8
-      },
-      "why": "A historic global policy shift that sparks strong lifestyle debates among viewers."
+      "why": "Stunning celestial event with universal appeal, beautiful imagery, and high curiosity for science enthusiasts."
     }
   ],
   "morning": {
-    "topic": "Be a friend, not Hitler: Shami takes brutal swipe at Gambhir's coaching style - India Today",
+    "topic": "Border Gavaskar Trophy: India seek to make Australia sweat with black soil tracks - Rediff.com",
     "source": "sports_top",
     "region": "IN",
-    "public_interest_score": 49,
+    "public_interest_score": 48,
     "score_out_of": 50,
-    "reason": "Mohammed Shami's explosive quote on Gautam Gambhir has supreme name recognition and immediate emotional hook for Indian cricket fans, making it the ultimate morning curiosity driver.",
-    "research_facts": "- Indian cricketer Mohammed Shami made a brutal swipe at Gautam Gambhir's coaching style.\n- Shami publicly advised Gambhir to 'be a friend, not Hitler'.\n- The explosive comments have sparked massive discussions among cricket fans regarding the Indian team's coaching dynamics.",
-    "related_headlines": [
-      "Be a friend, not Hitler: Shami takes brutal swipe at Gambhir's coaching style - India Today",
-      "Enzo Maresca rues costly errors as Villa end Manchester City's perfect league run - India Today",
-      "Jhumka Patola: Beauty of old school romance, Shreya's magic in new Yeh Prem... song - India Today",
-      "R Ashwin sees a different Rishabh Pant today, questions his decision-making - India Today"
-    ],
+    "reason": "Cricket content featuring the Border Gavaskar Trophy sits squarely in the channel's highest-performing sports category with maximum name recognition and viewer passion.",
+    "research_facts": "- India is preparing black soil tracks for the Border Gavaskar Trophy series.\n- The strategic use of black soil pitches aims to make Australia sweat during the competition.\n- The Border Gavaskar Trophy is a high-profile cricket rivalry featuring intense competition between the teams.",
+    "related_headlines": [],
     "visual_keywords": [
-      "Mohammed Shami India cricketer",
-      "Gautam Gambhir coach India",
-      "Indian cricket team press conference"
+      "Border Gavaskar Trophy",
+      "black soil cricket pitch",
+      "India vs Australia cricket"
     ],
-    "researched_at_ist": "2027-01-02T00:00:58.447973+05:30",
+    "researched_at_ist": "2027-01-03T00:01:17.376798+05:30",
     "posted": false
   },
   "evening": {
-    "topic": "Kusha Kapila calls controversial remark about male staff 'misplaced joke', issues apology - Telegraph India",
-    "source": "entertainment_top",
+    "topic": "West Bengal GST revenue rises 14% on-year to Rs 5,447 crore in December - Moneycontrol.com",
+    "source": "news_money_facts",
     "region": "IN",
-    "public_interest_score": 50,
+    "public_interest_score": 45,
     "score_out_of": 50,
-    "reason": "Kusha Kapila's controversial remark and subsequent apology is a high-engagement entertainment story with immense debate and share potential among Indian social media audiences, perfectly fitting the 'Bangla Trendz' vibe for YouTube Shorts.",
-    "research_facts": "- Content creator and actress Kusha Kapila recently issued an apology following heavy backlash over a controversial remark regarding male staff.\n- Her original comment involving phrases like 'wash our feet' and a 'Kanjak' joke drew significant criticism on social media, with critics calling it in poor taste.\n- Addressing the controversy, Kapila clarified that the remark was not misandry but rather a misplaced joke.\n- She also highlighted that she faced severe backlash, including death threats, following the viral incident.",
+    "reason": "West Bengal's economic and financial milestone touches local pride and hits the top-performing 'news_money_facts' category with strong retention power.",
+    "research_facts": "- West Bengal's GST revenue registered a 14% year-on-year growth in December, reaching Rs 5,447 crore.\n- The financial milestone highlights strong economic activity and tax collection performance within the state.\n- Despite the positive 14% growth, the state's GST collection expansion trailed the national growth average.",
     "related_headlines": [
-      "Kusha Kapila calls controversial remark about male staff 'misplaced joke', issues apology - Telegraph India",
-      "Kusha Kapila apologises for ‘wash our feet’ remark: ‘Not misandry but a misplaced joke’ - The Indian Express",
-      "Kusha Kapila apologises for ‘Kanjak’ joke about male servers, says, “It was not misandry but a misplaced joke” - NewsGram",
-      "'In poor taste': Kusha Kapila issues apology after backlash over joke about male staff, flags death threats - WION"
+      "West Bengal GST revenue rises 14% on-year to Rs 5,447 crore in December - Moneycontrol.com",
+      "West Bengal GST collection rises 14% to ₹5,447 crore in December 2026 - BusinessLine",
+      "West Bengal GST Collections Rise 14% To Rs 5,447 Cr In December, Trail National Growth - BW Businessworld",
+      "West Bengal’s GST Revenue Rises 14 Per Cent to Rs. 5,447 Crore in December, Below National Growth Average - The Hawk"
     ],
     "visual_keywords": [
-      "Kusha Kapila",
-      "Kusha Kapila apology social media",
-      "Kusha Kapila viral controversy"
+      "West Bengal tax office building",
+      "Indian currency rupees graph",
+      "GST India financial growth"
     ],
-    "researched_at_ist": "2027-01-02T01:55:30.198233+05:30",
+    "researched_at_ist": "2027-01-03T00:01:22.906459+05:30",
     "posted": false
   }
 }
