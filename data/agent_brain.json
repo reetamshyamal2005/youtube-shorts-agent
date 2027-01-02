@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 30,
-  "last_learned_utc": "2027-01-01T14:17:41.467308+00:00",
+  "evolution_count": 31,
+  "last_learned_utc": "2027-01-02T00:30:51.324596+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,20 +13,21 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 5690,
-    "likes": 86,
+    "views": 7863,
+    "likes": 107,
     "comments": 6,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
     "scheduled_special": 1222.0,
+    "breaking_extra": 1120.0,
     "google_trends": 960.5,
-    "news_sports": 815.5,
+    "news_money_facts": 820.5,
+    "news_sports": 816.0,
     "manual_override": 418.0,
-    "news_gaming": 267.6,
+    "news_gaming": 267.8,
     "news_psychology_facts": 170.0,
-    "news_money_facts": 137.5,
     "news_anime": 110.0,
     "world_top": 68.0,
     "news_nature": 7.0
@@ -35,28 +36,26 @@
   "winning_patterns": {
     "top_sources": [
       "scheduled_special",
+      "breaking_extra",
       "google_trends",
-      "news_sports",
-      "manual_override"
+      "news_money_facts"
     ],
     "title_length_avg": {
-      "sweet_43_62": 456.3,
-      "short_<=42": 301.0,
+      "sweet_43_62": 591.7,
+      "short_<=42": 301.5,
       "long_>62": 170.0
     },
     "hook_style_avg": {
-      "question": 369.1,
-      "reveal_shock": 467.4
+      "question": 604.3,
+      "reveal_shock": 467.7
     },
     "duration_bucket_avg": {
-      ">42s": 278.5,
-      "30_42s": 657.5,
+      ">42s": 278.8,
+      "30_42s": 860.8,
       "<30s": 68.0
     }
   },
-  "avoid_low_performers": [
-    "news_money_facts"
-  ],
+  "avoid_low_performers": [],
   "top_winning_shorts": [
     {
       "video_id": "7GnSmPQPkPQ",
@@ -76,7 +75,7 @@
       "video_id": "CV-LPmTMyc8",
       "title": "ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
       "source": "news_sports",
-      "views": 1002,
+      "views": 1003,
       "likes": 34,
       "comments": 2,
       "shares": 0,
@@ -84,7 +83,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 33.5,
-      "score": 1572
+      "score": 1573
     },
     {
       "video_id": "qEYI1i6Y7l0",
@@ -101,46 +100,46 @@
       "score": 1222
     },
     {
-      "video_id": "G8hhynOqykw",
-      "title": "GTA VI-র এই গোপন সেটিংস জানলে চমকে যাবেন! #Shorts",
-      "source": "news_gaming",
-      "views": 456,
-      "likes": 3,
+      "video_id": "QYeaku93-HA",
+      "title": "কলকাতা কাঁপাতে চলে এলেন কিং কোহলি! ইডেনের টিকিটে হাহাকার #Shorts",
+      "source": "breaking_extra",
+      "views": 880,
+      "likes": 16,
       "comments": 0,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
-      "duration_sec": 44.2,
-      "score": 501
+      "duration_sec": 36.0,
+      "score": 1120
     },
     {
-      "video_id": "yogG83TtGcM",
-      "title": "চন্দ্রযান ৪ কি চাঁদের মাটি থেকে পাথর তুলে আনবে? #Shorts",
-      "source": "manual_override",
-      "views": 268,
-      "likes": 10,
+      "video_id": "O5kbxOUsTfA",
+      "title": "নতুন বছরে সোনা ১.২৪ লাখ! বিয়ের বাজারে বিরাট ধস? #Shorts",
+      "source": "news_money_facts",
+      "views": 1023,
+      "likes": 4,
       "comments": 0,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
-      "duration_sec": 0.0,
-      "score": 418
+      "duration_sec": 34.8,
+      "score": 1083
     },
     {
-      "video_id": "o_gE1GQfNqE",
-      "title": "প্লেস্টেশন ভেঙে দিল গিনেস ওয়ার্ল্ড রেকর্ড! #Shorts",
-      "source": "news_gaming",
-      "views": 374,
-      "likes": 0,
-      "comments": 0,
+      "video_id": "r7IFbOZGKSA",
+      "title": "সোনায় বিরাট ধস! ১ লক্ষ ৭৫ হাজার থেকে দাম নামল কোথায়? #Shorts",
+      "source": "news_money_facts",
+      "views": 513,
+      "likes": 1,
+      "comments": 1,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
-      "duration_sec": 48.4,
-      "score": 374
+      "duration_sec": 32.0,
+      "score": 558
     }
   ]
 }
