@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 33,
-  "last_learned_utc": "2027-01-02T12:38:50.739997+00:00",
+  "evolution_count": 34,
+  "last_learned_utc": "2027-01-02T13:01:21.140352+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,8 +13,8 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 8805,
-    "likes": 127,
+    "views": 8786,
+    "likes": 126,
     "comments": 6,
     "shares": 0,
     "subscribers_gained": 0
@@ -22,10 +22,10 @@
   "category_performance_avg": {
     "scheduled_special": 1225.0,
     "google_trends": 961.5,
-    "news_money_facts": 867.5,
+    "sports_top": 841.0,
+    "news_money_facts": 836.5,
     "news_sports": 818.0,
-    "sports_top": 810.0,
-    "breaking_extra": 725.5,
+    "breaking_extra": 724.0,
     "manual_override": 419.0,
     "news_gaming": 267.8,
     "news_psychology_facts": 172.0,
@@ -37,21 +37,21 @@
     "top_sources": [
       "scheduled_special",
       "google_trends",
-      "news_money_facts",
-      "news_sports"
+      "sports_top",
+      "news_money_facts"
     ],
     "title_length_avg": {
-      "sweet_43_62": 632.2,
+      "sweet_43_62": 630.1,
       "short_<=42": 301.5,
       "long_>62": 172.0
     },
     "hook_style_avg": {
-      "question": 587.0,
-      "reveal_shock": 557.8
+      "question": 580.5,
+      "reveal_shock": 561.2
     },
     "duration_bucket_avg": {
       ">42s": 279.2,
-      "30_42s": 817.4,
+      "30_42s": 814.3,
       "<30s": 69.0
     }
   },
@@ -89,7 +89,7 @@
       "video_id": "QYeaku93-HA",
       "title": "কলকাতা কাঁপাতে চলে এলেন কিং কোহলি! ইডেনের টিকিটে হাহাকার #Shorts",
       "source": "breaking_extra",
-      "views": 1067,
+      "views": 1064,
       "likes": 21,
       "comments": 0,
       "shares": 0,
@@ -97,7 +97,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 36.0,
-      "score": 1382
+      "score": 1379
     },
     {
       "video_id": "qEYI1i6Y7l0",
@@ -131,15 +131,15 @@
       "video_id": "6H1feBfZMMw",
       "title": "গৌতম গম্ভীরের কোচিং নিয়ে বোমা ফাটালেন শামি! #Shorts",
       "source": "sports_top",
-      "views": 585,
-      "likes": 15,
+      "views": 631,
+      "likes": 14,
       "comments": 0,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 31.8,
-      "score": 810
+      "score": 841
     }
   ]
 }
