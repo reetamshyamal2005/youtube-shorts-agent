@@ -2,8 +2,8 @@
   "agent_name": "Global Trends Super Agent",
   "lang": "en",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 5,
-  "last_learned_utc": "2027-01-01T13:31:36.749144+00:00",
+  "evolution_count": 6,
+  "last_learned_utc": "2027-01-02T03:30:43.362681+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,88 +13,101 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 2443,
-    "likes": 127,
+    "views": 3104,
+    "likes": 138,
     "comments": 5,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
-    "news_sports": 2710.0,
-    "news_nature_wildlife": 686.0,
-    "breaking_extra": 564.0,
+    "news_sports": 2696.0,
+    "breaking_extra": 1015.0,
+    "news_nature_wildlife": 892.0,
+    "science_top": 185.5,
     "tech_top": 177.0,
-    "science_top": 111.5,
     "india_top": 88.0,
-    "news_movies_ott": 50.0
+    "news_movies_ott": 65.0,
+    "news_tech_ai": 20.0
   },
   "retention_by_source": {},
   "winning_patterns": {
     "top_sources": [
       "news_sports",
-      "news_nature_wildlife",
       "breaking_extra",
-      "tech_top"
+      "news_nature_wildlife",
+      "science_top"
     ],
     "title_length_avg": {
-      "sweet_43_62": 249.3,
-      "short_<=42": 750.0
+      "sweet_43_62": 341.8,
+      "short_<=42": 791.4
     },
     "hook_style_avg": {
-      "reveal_shock": 757.6,
-      "statement": 307.0,
-      "question": 96.0
+      "reveal_shock": 796.0,
+      "statement": 366.7,
+      "question": 244.0
     },
     "duration_bucket_avg": {
-      "<30s": 231.2,
-      "30_42s": 893.2
+      "<30s": 308.8,
+      "30_42s": 945.0
     }
   },
-  "avoid_low_performers": [
-    "science_top"
-  ],
+  "avoid_low_performers": [],
   "top_winning_shorts": [
     {
       "video_id": "amnbmhLnhcI",
       "title": "Ronaldo Chases 1,000 Goals! #Shorts",
       "source": "news_sports",
-      "views": 1225,
-      "likes": 97,
+      "views": 1226,
+      "likes": 96,
       "comments": 1,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 35.6,
-      "score": 2710
-    },
-    {
-      "video_id": "fVT5HkIN9IA",
-      "title": "Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts",
-      "source": "news_nature_wildlife",
-      "views": 476,
-      "likes": 14,
-      "comments": 0,
-      "shares": 0,
-      "subscribers_gained": 0,
-      "avg_view_duration": 0.0,
-      "avg_view_pct": 0.0,
-      "duration_sec": 30.2,
-      "score": 686
+      "score": 2696
     },
     {
       "video_id": "E2zueyPhTJw",
       "title": "Why 125 Chinese Warships Just Blockaded Taiwan #Shorts",
       "source": "breaking_extra",
-      "views": 369,
-      "likes": 9,
+      "views": 760,
+      "likes": 13,
       "comments": 2,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 29.9,
-      "score": 564
+      "score": 1015
+    },
+    {
+      "video_id": "fVT5HkIN9IA",
+      "title": "Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts",
+      "source": "news_nature_wildlife",
+      "views": 592,
+      "likes": 20,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 30.2,
+      "score": 892
+    },
+    {
+      "video_id": "iJZH_nMpMwk",
+      "title": "What Are These Two Mysterious Red Eyes in Space? #Shorts",
+      "source": "science_top",
+      "views": 169,
+      "likes": 5,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 28.5,
+      "score": 244
     },
     {
       "video_id": "JqJJbrS46xo",
@@ -123,20 +136,6 @@
       "avg_view_pct": 0.0,
       "duration_sec": 33.3,
       "score": 127
-    },
-    {
-      "video_id": "iJZH_nMpMwk",
-      "title": "What Are These Two Mysterious Red Eyes in Space? #Shorts",
-      "source": "science_top",
-      "views": 51,
-      "likes": 3,
-      "comments": 0,
-      "shares": 0,
-      "subscribers_gained": 0,
-      "avg_view_duration": 0.0,
-      "avg_view_pct": 0.0,
-      "duration_sec": 28.5,
-      "score": 96
     }
   ]
 }
