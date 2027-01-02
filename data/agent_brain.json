@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 31,
-  "last_learned_utc": "2027-01-02T00:30:51.324596+00:00",
+  "evolution_count": 32,
+  "last_learned_utc": "2027-01-02T03:01:04.710482+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,7 +13,7 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 7863,
+    "views": 7866,
     "likes": 107,
     "comments": 6,
     "shares": 0,
@@ -21,10 +21,10 @@
   },
   "category_performance_avg": {
     "scheduled_special": 1222.0,
-    "breaking_extra": 1120.0,
     "google_trends": 960.5,
     "news_money_facts": 820.5,
     "news_sports": 816.0,
+    "breaking_extra": 561.5,
     "manual_override": 418.0,
     "news_gaming": 267.8,
     "news_psychology_facts": 170.0,
@@ -36,22 +36,22 @@
   "winning_patterns": {
     "top_sources": [
       "scheduled_special",
-      "breaking_extra",
       "google_trends",
-      "news_money_facts"
+      "news_money_facts",
+      "news_sports"
     ],
     "title_length_avg": {
-      "sweet_43_62": 591.7,
+      "sweet_43_62": 554.9,
       "short_<=42": 301.5,
       "long_>62": 170.0
     },
     "hook_style_avg": {
-      "question": 604.3,
+      "question": 544.2,
       "reveal_shock": 467.7
     },
     "duration_bucket_avg": {
       ">42s": 278.8,
-      "30_42s": 860.8,
+      "30_42s": 775.0,
       "<30s": 68.0
     }
   },
@@ -103,7 +103,7 @@
       "video_id": "QYeaku93-HA",
       "title": "কলকাতা কাঁপাতে চলে এলেন কিং কোহলি! ইডেনের টিকিটে হাহাকার #Shorts",
       "source": "breaking_extra",
-      "views": 880,
+      "views": 881,
       "likes": 16,
       "comments": 0,
       "shares": 0,
@@ -111,7 +111,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 36.0,
-      "score": 1120
+      "score": 1121
     },
     {
       "video_id": "O5kbxOUsTfA",
