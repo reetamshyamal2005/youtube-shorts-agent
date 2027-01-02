@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 34,
-  "last_learned_utc": "2027-01-02T13:01:21.140352+00:00",
+  "evolution_count": 35,
+  "last_learned_utc": "2027-01-02T13:31:58.707284+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,24 +13,24 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 8786,
+    "views": 8846,
     "likes": 126,
-    "comments": 6,
+    "comments": 8,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
-    "scheduled_special": 1225.0,
-    "google_trends": 961.5,
-    "sports_top": 841.0,
-    "news_money_facts": 836.5,
-    "news_sports": 818.0,
-    "breaking_extra": 724.0,
+    "scheduled_special": 1223.0,
+    "google_trends": 961.0,
+    "sports_top": 934.0,
+    "news_money_facts": 837.5,
+    "news_sports": 817.5,
+    "breaking_extra": 739.0,
     "manual_override": 419.0,
     "news_gaming": 267.8,
     "news_psychology_facts": 172.0,
     "news_anime": 111.0,
-    "world_top": 69.0
+    "world_top": 68.0
   },
   "retention_by_source": {},
   "winning_patterns": {
@@ -41,27 +41,29 @@
       "news_money_facts"
     ],
     "title_length_avg": {
-      "sweet_43_62": 630.1,
+      "sweet_43_62": 637.6,
       "short_<=42": 301.5,
       "long_>62": 172.0
     },
     "hook_style_avg": {
-      "question": 580.5,
-      "reveal_shock": 561.2
+      "question": 583.5,
+      "reveal_shock": 571.2
     },
     "duration_bucket_avg": {
       ">42s": 279.2,
-      "30_42s": 814.3,
-      "<30s": 69.0
+      "30_42s": 825.3,
+      "<30s": 68.0
     }
   },
-  "avoid_low_performers": [],
+  "avoid_low_performers": [
+    "news_gaming"
+  ],
   "top_winning_shorts": [
     {
       "video_id": "7GnSmPQPkPQ",
       "title": "ট্রাফিকে আটকে স্কুটারে অরিজিৎ সিং! আসল সত্যিটা কী? #Shorts",
       "source": "google_trends",
-      "views": 1265,
+      "views": 1264,
       "likes": 31,
       "comments": 0,
       "shares": 0,
@@ -69,13 +71,13 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 32.3,
-      "score": 1730
+      "score": 1729
     },
     {
       "video_id": "CV-LPmTMyc8",
       "title": "ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
       "source": "news_sports",
-      "views": 1004,
+      "views": 1003,
       "likes": 34,
       "comments": 2,
       "shares": 0,
@@ -83,7 +85,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 33.5,
-      "score": 1574
+      "score": 1573
     },
     {
       "video_id": "QYeaku93-HA",
@@ -103,7 +105,7 @@
       "video_id": "qEYI1i6Y7l0",
       "title": "মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Shorts",
       "source": "scheduled_special",
-      "views": 1195,
+      "views": 1193,
       "likes": 2,
       "comments": 0,
       "shares": 0,
@@ -111,7 +113,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 34.8,
-      "score": 1225
+      "score": 1223
     },
     {
       "video_id": "O5kbxOUsTfA",
@@ -131,15 +133,15 @@
       "video_id": "6H1feBfZMMw",
       "title": "গৌতম গম্ভীরের কোচিং নিয়ে বোমা ফাটালেন শামি! #Shorts",
       "source": "sports_top",
-      "views": 631,
+      "views": 694,
       "likes": 14,
-      "comments": 0,
+      "comments": 1,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 31.8,
-      "score": 841
+      "score": 934
     }
   ]
 }

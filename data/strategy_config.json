@@ -1,6 +1,6 @@
 {
   "version": "1.0-auto-tuned",
-  "tuning_cycle": 26,
+  "tuning_cycle": 27,
   "active_editing_preset": "dramatic_reveal",
   "preferred_voice_rate": "+12%",
   "preferred_bgm_volume": 0.09,
@@ -11,14 +11,14 @@
   "top_categories": [
     "scheduled_special",
     "google_trends",
-    "news_money_facts",
-    "news_sports"
+    "sports_top",
+    "news_money_facts"
   ],
   "low_categories": [],
   "notes": [
     "Winning hook pattern from real stats: curiosity_question.",
     "Using dramatic_reveal ~30s preset + share CTA."
   ],
-  "last_tuned_utc": "2027-01-02T13:01:12.486565+00:00",
+  "last_tuned_utc": "2027-01-02T13:31:31.256439+00:00",
   "lang": "bn"
 }
