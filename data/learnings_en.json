@@ -1,15 +1,16 @@
 {
   "lang": "en",
-  "total_uploads": 9,
+  "total_uploads": 10,
   "analytics_videos_measured": 0,
   "recent_avg_duration_sec": 31.9,
   "recent_photo_match_pct": 92.9,
-  "top_recent_source": "science_top",
+  "top_recent_source": "tech_top",
   "lessons": [
-    "Avoid repeating the style/subject of recent titles: Why Shah Rukh Khan Deleted King Trailer #Shorts | What Are These Two Mysterious Red Eyes in Space? #Shorts | Apple Prepares First Smart Glasses for Market #Shorts",
-    "Recently covered subjects (pick a fresh angle/entity): rare all white panda china, China Taiwan military drills, Shah Rukh Khan King movie trailer removal, James Webb Space Telescope early universe red objects, OpenAI Apple Meta AI hardware",
-    "Most used recent source is `science_top` (2x) — bring a fresh twist so every Short feels new.",
-    "Top-performing Shorts on YOUR real channel: 'Ronaldo Chases 1,000 Goals! #Shorts' (1226v, 96l, 1c); 'Why 125 Chinese Warships Just Blockaded Taiwan #Shor' (760v, 13l, 2c); 'Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts' (592v, 20l, 0c). Emulate their hook energy & curiosity!",
-    "Strongest proven categories so far: news_sports, breaking_extra, news_nature_wildlife."
+    "Avoid repeating the style/subject of recent titles: What Are These Two Mysterious Red Eyes in Space? #Shorts | Apple Prepares First Smart Glasses for Market #Shorts | Why the New Galaxy S27 Pro Changes Everything #Shorts",
+    "Recently covered subjects (pick a fresh angle/entity): China Taiwan military drills, Shah Rukh Khan King movie trailer removal, James Webb Space Telescope early universe red objects, OpenAI Apple Meta AI hardware, Samsung Galaxy S27 Ultra",
+    "Most used recent source is `tech_top` (2x) — bring a fresh twist so every Short feels new.",
+    "Top-performing Shorts on YOUR real channel: 'Ronaldo Chases 1,000 Goals! #Shorts' (1226v, 96l, 1c); 'Why 125 Chinese Warships Just Blockaded Taiwan #Shor' (760v, 13l, 2c); 'Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts' (593v, 20l, 0c). Emulate their hook energy & curiosity!",
+    "Strongest proven categories so far: news_sports, breaking_extra, news_nature_wildlife.",
+    "Lower-performing recent categories (only pick if HUGE breaking news): tech_top."
   ]
 }

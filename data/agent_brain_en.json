@@ -2,8 +2,8 @@
   "agent_name": "Global Trends Super Agent",
   "lang": "en",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 6,
-  "last_learned_utc": "2027-01-02T03:30:43.362681+00:00",
+  "evolution_count": 8,
+  "last_learned_utc": "2027-01-02T06:31:08.552517+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,8 +13,8 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 3104,
-    "likes": 138,
+    "views": 3118,
+    "likes": 139,
     "comments": 5,
     "shares": 0,
     "subscribers_gained": 0
@@ -22,12 +22,12 @@
   "category_performance_avg": {
     "news_sports": 2696.0,
     "breaking_extra": 1015.0,
-    "news_nature_wildlife": 892.0,
-    "science_top": 185.5,
-    "tech_top": 177.0,
+    "news_nature_wildlife": 893.0,
+    "science_top": 186.5,
+    "tech_top": 100.0,
     "india_top": 88.0,
     "news_movies_ott": 65.0,
-    "news_tech_ai": 20.0
+    "news_tech_ai": 23.0
   },
   "retention_by_source": {},
   "winning_patterns": {
@@ -38,20 +38,22 @@
       "science_top"
     ],
     "title_length_avg": {
-      "sweet_43_62": 341.8,
-      "short_<=42": 791.4
+      "sweet_43_62": 279.0,
+      "short_<=42": 791.6
     },
     "hook_style_avg": {
-      "reveal_shock": 796.0,
-      "statement": 366.7,
-      "question": 244.0
+      "reveal_shock": 796.2,
+      "statement": 281.5,
+      "question": 246.0
     },
     "duration_bucket_avg": {
-      "<30s": 308.8,
-      "30_42s": 945.0
+      "<30s": 262.0,
+      "30_42s": 945.2
     }
   },
-  "avoid_low_performers": [],
+  "avoid_low_performers": [
+    "tech_top"
+  ],
   "top_winning_shorts": [
     {
       "video_id": "amnbmhLnhcI",
@@ -85,7 +87,7 @@
       "video_id": "fVT5HkIN9IA",
       "title": "Wildlife Tracked Rare Ghost Panda 7 Years! #Shorts",
       "source": "news_nature_wildlife",
-      "views": 592,
+      "views": 593,
       "likes": 20,
       "comments": 0,
       "shares": 0,
@@ -93,13 +95,13 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 30.2,
-      "score": 892
+      "score": 893
     },
     {
       "video_id": "iJZH_nMpMwk",
       "title": "What Are These Two Mysterious Red Eyes in Space? #Shorts",
       "source": "science_top",
-      "views": 169,
+      "views": 171,
       "likes": 5,
       "comments": 0,
       "shares": 0,
@@ -107,7 +109,7 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 28.5,
-      "score": 244
+      "score": 246
     },
     {
       "video_id": "JqJJbrS46xo",

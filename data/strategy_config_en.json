@@ -1,6 +1,6 @@
 {
   "version": "2.1-30s-share-tuned",
-  "tuning_cycle": 5,
+  "tuning_cycle": 6,
   "active_editing_preset": "clean_explainer",
   "preferred_voice_rate": "+10%",
   "preferred_bgm_volume": 0.07,
@@ -10,17 +10,15 @@
   "preferred_duration_sec": 30,
   "top_categories": [
     "news_sports",
-    "news_nature_wildlife",
     "breaking_extra",
-    "tech_top"
-  ],
-  "low_categories": [
+    "news_nature_wildlife",
     "science_top"
   ],
+  "low_categories": [],
   "notes": [
     "Winning hook pattern from real stats: secret_or_shock_reveal.",
-    "Strong engagement (like=5.2%, ret=0.0%) — keeping crisp ~30s + share CTA."
+    "Strong engagement (like=4.4%, ret=0.0%) — keeping crisp ~30s + share CTA."
   ],
   "lang": "en",
-  "last_tuned_utc": "2027-01-02T03:30:43.095716+00:00"
+  "last_tuned_utc": "2027-01-02T06:30:50.410118+00:00"
 }
