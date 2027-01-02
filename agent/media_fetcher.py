@@ -441,7 +441,7 @@ def _generate_gradient_fallback(dest_dir: Path, idx: int, width: int, height: in
     return SceneMedia(index=idx, path=dest, kind="image", query=query)
 
 
-def _verify_image_relevance(config: AgentConfig, img_path: Path, topic_desc: str) -> bool:
+def _verify_image_relevance(config: AgentConfig, img_path: Path, topic_desc: str, min_score: int = 6) -> bool:
     """Use Gemini Vision (free tier) to reject unrelated/wrong photos automatically.
 
     Safely returns True if API is unavailable or key is missing so daily runs never break.
@@ -462,9 +462,10 @@ def _verify_image_relevance(config: AgentConfig, img_path: Path, topic_desc: str
             img_bytes = buf.getvalue()
 
         client = genai.Client(api_key=config.gemini_api_key)
+        ch_lbl = "English" if getattr(config, "default_language", "bn") == "en" else "Bengali"
         prompt = (
-            f'Topic for a Bengali YouTube Short: "{topic_desc}".\n'
-            "Does this image clearly match this topic (NOT a wrong person, unrelated object, blank page, or tiny text logo)?\n"
+            f'Topic for an {ch_lbl} YouTube video: "{topic_desc}".\n'
+            "Does this image clearly match this topic (NOT a wrong person, unrelated object, weird random cartoon, blank page, or tiny text logo)?\n"
             'Return STRICT JSON ONLY: {"relevant": true, "score": 8, "reason": "short reason"}'
         )
         resp = client.models.generate_content(
@@ -484,8 +485,8 @@ def _verify_image_relevance(config: AgentConfig, img_path: Path, topic_desc: str
         relevant = bool(data.get("relevant", True))
         score = int(data.get("score", 7))
         reason = str(data.get("reason", "")).strip()
-        if not relevant or score < 6:
-            logger.warning("Vision Judge REJECTED unrelated photo (%s, score=%d): %s", img_path.name, score, reason)
+        if not relevant or score < min_score:
+            logger.warning("Vision Judge REJECTED unrelated photo (%s, score=%d < %d): %s", img_path.name, score, min_score, reason)
             return False
         logger.info("Vision Judge APPROVED photo (%s, score=%d): %s", img_path.name, score, reason)
         return True
@@ -502,13 +503,13 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
     max_vision_checks = 8
     topic_label = f"{script.topic_entity or script.topic}"
 
-    def _accept(candidate: SceneMedia | None, allow_vision: bool = True) -> SceneMedia | None:
+    def _accept(candidate: SceneMedia | None, allow_vision: bool = True, min_score: int = 6) -> SceneMedia | None:
         nonlocal vision_checks
         if candidate is None or candidate.kind != "image":
             return candidate
         if allow_vision and vision_checks < max_vision_checks:
             vision_checks += 1
-            if not _verify_image_relevance(config, candidate.path, topic_label):
+            if not _verify_image_relevance(config, candidate.path, topic_label, min_score=min_score):
                 candidate.path.unlink(missing_ok=True)
                 return None
         return candidate
@@ -587,13 +588,16 @@ def fetch_scene_media(config: AgentConfig, script: ShortScript, work_dir: Path) 
         if media is None:
             media = _accept(_search_pixabay(config.pixabay_api_key, entity or query, work_dir, idx))
 
-        # Try custom AI art specifically matching this exact news scene
+        # Try custom AI art ONLY as a last resort AND enforce strict Vision Judge (score >= 7/10)!
+        # Any weird/off-topic AI image is rejected immediately and replaced by verified real photos.
         if media is None and pollinations_ok and config.visual_style in {"cartoon", "anime", "anime_mix"}:
             cartoon_desc = scene.cartoon_prompt or f"{entity} {query}".strip()
-            media = _generate_cartoon_pollinations(cartoon_desc, work_dir, idx, config.visual_style)
-            if media is None:
+            ai_cand = _generate_cartoon_pollinations(cartoon_desc, work_dir, idx, config.visual_style)
+            if ai_cand is None:
                 # Circuit-breaker: stop hammering Pollinations for the rest of this run
                 pollinations_ok = False
+            else:
+                media = _accept(ai_cand, min_score=7)
 
         # Save any newly fetched unique real photo into our pool
         if media is not None and media.kind == "image":
