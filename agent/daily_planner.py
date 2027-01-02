@@ -433,7 +433,7 @@ def run_nightly_plan(lang: str = "bn") -> None:
         "  3. `comment_debate` (1-10): Will viewers like, debate, pick a side, or share it with friends?\n"
         "  4. `visual_appeal` (1-10): Are crisp, recognizable real photos widely available for it?\n"
         "  5. `channel_fit_history` (1-10): How well does it match the channel's proven top-performing categories & real retention memory above?\n"
-        "Then pick the **TOP 2 DISTINCT stories (DIFFERENT categories!)**:\n"
+        "Then pick the **TOP 2 DISTINCT stories (DIFFERENT categories!)**, targeting **`>= 45/50`** quality for BOTH slots (reject mediocre <45 stories whenever 45+ candidates exist!):\n"
         "- `morning_index`: Highest curiosity & instant name recognition.\n"
         "- `evening_index`: Highest debate, share & replay potential (MUST be a different category/source than morning!).\n"
         "Rules:\n"

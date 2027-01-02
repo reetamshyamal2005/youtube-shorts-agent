@@ -120,17 +120,18 @@ def _select_top5_stories(config: AgentConfig, lang: str) -> list[dict[str, str]]
     except Exception as exc:
         logger.warning("Live feed fetch warning: %s", exc)
 
-    # 2. Supplement with latest non-phone high-performing topics from own channel history
-    hist_path = config.data_dir / ("history_en.json" if is_en else "history.json")
-    hist = TopicHistory(hist_path)
-    for e in reversed(hist.entries[-12:]):
-        t = str(e.get("topic", "")).strip()
-        k = t.lower()
-        if t and k not in seen and not any(b in k for b in blocked) and not _is_boring_phone_fluff(t):
-            seen.add(k)
-            stories.append({"title": t, "context": str(e.get("source", "top_news"))})
-        if len(stories) >= 30:
-            break
+    # 2. Only fall back to recent history if fewer than 10 fresh <=24h stories were found
+    if len(stories) < 10:
+        hist_path = config.data_dir / ("history_en.json" if is_en else "history.json")
+        hist = TopicHistory(hist_path)
+        for e in reversed(hist.entries[-12:]):
+            t = str(e.get("topic", "")).strip()
+            k = t.lower()
+            if t and k not in seen and not any(b in k for b in blocked) and not _is_boring_phone_fluff(t):
+                seen.add(k)
+                stories.append({"title": t, "context": str(e.get("source", "top_news"))})
+            if len(stories) >= 30:
+                break
 
     return stories
 
@@ -167,6 +168,7 @@ From the candidate headlines below, pick the **5 BIGGEST, MOST INTERESTING, DIST
 
 Rules:
 - {lang_rule}
+- **QUALITY FLOOR (`>= 45/50`):** Internally score every candidate on 5 signals (`name_recognition`, `emotion_curiosity`, `comment_debate`, `visual_appeal`, `channel_fit_history`, each 1–10). Pick ONLY the **5 strongest stories targeting `45+/50`** — reject mediocre, niche, or low-interest filler!
 - STRICTLY exclude any Bangladesh or Pakistan news.
 - Do NOT invent fake numbers or defamatory claims — stick strictly to known facts in each headline.
 - Structure EXACTLY 7 segments:
