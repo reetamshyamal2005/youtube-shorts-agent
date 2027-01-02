@@ -381,12 +381,23 @@ def run_agent(args: argparse.Namespace) -> None:
             base_delay=4.0,
         )
         # Auto-generate & upload a crisp 1080x1920 high-CTR Shorts cover/thumbnail (100% free Pillow)
-        # Prefer a DISTINCT photo (different from Scene 0!) when multiple verified photos exist.
+        # ALWAYS prefer a REAL verified photo (NEVER a generic AI cartoon!) over cartoon art.
+        # If 2+ distinct real photos exist, pick the 2nd real photo so thumbnail feels fresh vs Scene 0.
         thumb_path = config.output_dir / f"short_{run_id}_thumb.jpg"
         try:
             img_paths = [m.path for m in medias if m.kind == "image" and m.path.exists()]
-            distinct_non_first = [p for p in img_paths[1:] if p != (img_paths[0] if img_paths else None)]
-            thumb_media = distinct_non_first[0] if distinct_non_first else (img_paths[0] if img_paths else None)
+            real_imgs = [p for p in img_paths if "cartoon" not in p.name.lower()]
+            # Deduplicate preserving order
+            uniq_real: list[Path] = []
+            for rp in real_imgs:
+                if rp not in uniq_real:
+                    uniq_real.append(rp)
+            if len(uniq_real) >= 2:
+                thumb_media = uniq_real[1]
+            elif uniq_real:
+                thumb_media = uniq_real[0]
+            else:
+                thumb_media = img_paths[0] if img_paths else None
             make_short_thumbnail(
                 thumb_path,
                 thumb_media,

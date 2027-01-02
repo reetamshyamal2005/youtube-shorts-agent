@@ -93,12 +93,12 @@ def _enhance_hero_photo(bg_image: Path | None, tw: int, th: int) -> Image.Image:
 
 
 _EXCITEMENT_HOOKS = (
-    "WAIT FOR IT!",
-    "HUGE TWIST!",
-    "MUST SEE NOW!",
-    "REAL TRUTH!",
     "BIG UPDATE!",
-    "JUST HAPPENED!",
+    "HUGE TWIST!",
+    "JUST IN!",
+    "REAL TRUTH!",
+    "LOOK CLOSELY!",
+    "UNBELIEVABLE!",
 )
 
 
