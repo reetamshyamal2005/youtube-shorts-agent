@@ -157,8 +157,16 @@ def _draw_outlined_text(
     draw.text((x, y), text, font=font, fill=fill)
 
 
-def _draw_breaking_news_banner(draw: ImageDraw.ImageDraw, x: int, y: int, width: int, height: int) -> None:
-    """Draw dramatic split TV banner: red `BREAKING` + white `NEWS`."""
+def _draw_breaking_news_banner(
+    draw: ImageDraw.ImageDraw,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    left_label: str = "BREAKING",
+    right_label: str = "NEWS",
+) -> None:
+    """Draw dramatic split TV banner: red `BREAKING`/`TRENDING` + white `NEWS`."""
     # Drop shadow
     draw.rounded_rectangle((x + 6, y + 8, x + width + 6, y + height + 8), radius=20, fill=(0, 0, 0))
     split_x = x + int(width * 0.62)
@@ -173,8 +181,8 @@ def _draw_breaking_news_banner(draw: ImageDraw.ImageDraw, x: int, y: int, width:
     draw.rectangle((split_x - 3, y, split_x + 3, y + height), fill=(255, 213, 79))
 
     f_ban = _load_font(int(height * 0.62), bold=True)
-    b_txt = "BREAKING"
-    n_txt = "NEWS"
+    b_txt = left_label
+    n_txt = right_label
     bbb = draw.textbbox((0, 0), b_txt, font=f_ban)
     nbb = draw.textbbox((0, 0), n_txt, font=f_ban)
     bx = x + ((split_x - x) - (bbb[2] - bbb[0])) // 2
@@ -215,6 +223,7 @@ def make_short_thumbnail(
     headline: str,
     fallback_entity: str = "",
     lang: str = "bn",
+    is_breaking: bool = False,
 ) -> Path:
     """Create a primetime TV-news broadcast 1080x1920 high-CTR Shorts cover/thumbnail."""
     tw, th = 1080, 1920
@@ -222,10 +231,12 @@ def make_short_thumbnail(
     img = _apply_smooth_gradient(img, top_alpha=190, top_h=0.22, bot_alpha=248, bot_h=0.46)
     d = ImageDraw.Draw(img)
 
-    # 1. Top primetime BREAKING | NEWS split banner
-    _draw_breaking_news_banner(d, 58, 118, tw - 116, 128)
-    # 2. Floating red ● LIVE badge on right + channel label on left
-    _draw_live_pill(d, tw - 245, 268, label="LIVE", height=58)
+    # 1. Top primetime banner: BREAKING | NEWS (only for real breaking) else TRENDING | NEWS
+    top_left = "BREAKING" if is_breaking else "TRENDING"
+    pill_lbl = "LIVE" if is_breaking else "HOT"
+    _draw_breaking_news_banner(d, 58, 118, tw - 116, 128, left_label=top_left, right_label="NEWS")
+    # 2. Floating red badge on right + channel label on left
+    _draw_live_pill(d, tw - 245, 268, label=pill_lbl, height=58)
     f_ch = _load_font(36, bold=True)
     d.text((68, 276), channel.upper()[:18], font=f_ch, fill=(0, 229, 255))
 

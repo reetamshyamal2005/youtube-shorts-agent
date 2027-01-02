@@ -405,6 +405,7 @@ def run_agent(args: argparse.Namespace) -> None:
                 script.hook_headline or script.title,
                 fallback_entity=script.topic_entity,
                 lang=config.default_language,
+                is_breaking=bool(getattr(args, "breaking", False)),
             )
             upload_thumbnail(config, video_id, thumb_path)
             thumb_path.unlink(missing_ok=True)
