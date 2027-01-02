@@ -317,11 +317,11 @@ def generate_short_script(
         except Exception:
             hooks_block = ""
 
-    scene_spec_en = "3 to 4" if short_mode else "4 to 5"
+    scene_spec_en = "3 to 4" if short_mode else "5"
     target_spec = (
         "**22 to 26 second** punchy high-speed YouTube Short (**3 to 4 scenes**, ~60 to 75 words total)"
         if short_mode
-        else f"**~{target_dur_sec} second (28–32s tight high-retention sweet spot!)** YouTube Short (**4 to 5 tight scenes**, ~78 to 95 words total)"
+        else f"**~{target_dur_sec} second (28–32s FULL reporter Short — NEVER under 25s!)** YouTube Short (**5 tight scenes**, **~82 to 96 words total** across Scenes 1–4 + 2s CTA in Scene 5!)"
     )
 
     if config.default_language == "en":
@@ -354,9 +354,9 @@ IMPORTANT RULES:
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news for accurate photo search.
 - `scenes`: Exactly {scene_spec_en} crisp, punchy scenes matching the target duration:
-  - Scene 1 MUST be a strong 3-second scroll-stopping hook.
-  - Middle scenes (2-5) explain the global trending topic clearly with verified facts, backstory, and why it matters.
-  - Final scene MUST be ULTRA-SHORT (**maximum 2 to 3 seconds / 5 to 7 words ONLY!**) — e.g. `"Like and subscribe for more!"` (with `caption_highlight`: `"Like & Subscribe!"`). Do NOT waste 6-7 seconds on a long share/comment/outro speech! Put the A/B debate question inside `pinned_comment_text` and description instead.
+  - Scene 1 MUST be a sharp 4-second scroll-stopping hook (~12–15 words).
+  - Scenes 2, 3, and 4 MUST deliver the FULL verified story (key facts, numbers, context, and why it matters — **~20–24 words EACH**, NEVER rushed!).
+  - Scene 5 (Final CTA) MUST be ULTRA-SHORT (**maximum 2 to 3 seconds / 5 to 7 words ONLY!**) — e.g. `"Like and subscribe for more!"` (with `caption_highlight`: `"Like & Subscribe!"`). Do NOT waste 6-7 seconds on a long share/comment/outro speech! Put the A/B debate question inside `pinned_comment_text` and description instead.
   - `visual_query`: 2-4 exact English words naming the real subject/entity.
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a bold vertical 9:16 cartoon explainer scene, NO text inside image.
   - `caption_highlight`: Very short punchy English phrase (2-4 words).
@@ -420,10 +420,10 @@ IMPORTANT RULES:
 - `tags`: 8-12 clean search tags mixing Bengali and English (include alternate spellings people type in search).
 - `category_id`: Best YouTube category ID as a string ("24"=Entertainment, "28"=Science & Tech, "22"=People & Blogs, "17"=Sports, "25"=News & Politics).
 - `topic_entity`: 2-4 exact English keywords naming the REAL main subject of this news (e.g. "Grand Theft Auto VI", "SEBI India", "Virat Kohli cricket", "Sensex stock market", "Cyclone rain India", "One Piece anime"). This is used to fetch exact matching photos!
-- `scenes`: Exactly 4-5 tight, zero-fluff reporter scenes so the total spoken audio lands right around **~30 seconds (28 to 32 second high-retention sweet spot)**:
-  - Scene 1 MUST be a sharp 3-second breaking-news hook (who/what just happened).
-  - Middle scenes explain the verified facts, key numbers, backstory, and why it matters right now (total spoken words **~75 to 92 Bengali words** — crisp, tight & fast!).
-  - Final scene MUST be ULTRA-SHORT (**সর্বোচ্চ ২ থেকে ৩ সেকেন্ড / ৫ থেকে ৭ শব্দ!**) — যেমন: `"লাইক আর সাবস্ক্রাইব করে দিন!"` (এবং `caption_highlight`: `"লাইক • সাবস্ক্রাইব!"`)। শেষে ৬–৭ সেকেন্ড ধরে লম্বা শেয়ার/কমেন্ট/আউট্রো বলবেন না! A/B কমেন্ট প্রশ্নটা শুধু `pinned_comment_text` ও description-এ রাখুন।
+- `scenes`: Exactly **5 crisp, full-value reporter scenes** so the total spoken audio lands right around **28 to 32 seconds (NEVER rushed 16s!)**:
+  - Scene 1 MUST be a sharp 4-second breaking-news hook (who/what just happened, ~12–15 words).
+  - Scenes 2, 3, and 4 MUST deliver the FULL verified story (key facts, numbers, context, and why it matters right now — **~22–25 Bengali words EACH**, ~68–75 words total!).
+  - Scene 5 (Final CTA) MUST be ULTRA-SHORT (**সর্বোচ্চ ২ থেকে ৩ সেকেন্ড / ৫ থেকে ৭ শব্দ!**) — যেমন: `"লাইক আর সাবস্ক্রাইব করে দিন!"` (এবং `caption_highlight`: `"লাইক • সাবস্ক্রাইব!"`)। শেষে ৬–৭ সেকেন্ড ধরে লম্বা শেয়ার/কমেন্ট/আউট্রো বলবেন না! A/B কমেন্ট প্রশ্নটা শুধু `pinned_comment_text` ও description-এ রাখুন।
   - `visual_query`: 2-4 exact English words that include the specific subject/entity of the news so photos ALWAYS match the real story (e.g. "GTA VI game poster", "Bombay Stock Exchange building", "Indian cricket stadium match"). NEVER use generic words like "table", "desk", "subscribe button", "person".
   - `cartoon_prompt`: Vivid 15-25 word English prompt describing a **bold viral YouTube Shorts cartoon explainer scene** (exaggerated funny expressive character reactions, vibrant saturated colors, clean comic-3D hybrid style, dramatic lighting, vertical 9:16 framing, **NO text/words/letters inside the image**).
   - `caption_highlight`: Very short punchy phrase in Bengali (2-4 words) for the scene highlight.
