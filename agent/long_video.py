@@ -66,8 +66,21 @@ def _fmt_ass_time(seconds: float) -> str:
     return f"{h}:{m:02d}:{s:02d}.{c:02d}"
 
 
+_BORING_PHONE_MARKERS = (
+    "dummy unit", "dummy units", "camera specs", "battery", "mah", "snapdragon",
+    "geekbench", "renders leaked", "phone leak", "redmi", "realme", "iqoo",
+    "oneplus", "vivo ", "oppo ", "poco ", "moto ", "smartphone launch",
+)
+
+
+def _is_boring_phone_fluff(title: str) -> bool:
+    tl = (title or "").lower()
+    return any(m in tl for m in _BORING_PHONE_MARKERS)
+
+
 def _select_top5_stories(config: AgentConfig, lang: str) -> list[dict[str, str]]:
-    """Collect 5 distinct top recent stories (history + live fresh 24h feeds, excluding BD/PK)."""
+    """Collect 5 distinct high-interest recent stories tailored to channel audience (en=Global, bn=World+India)."""
+    is_en = (lang or "bn").strip().lower() == "en"
     blocked = (
         "bangladesh", "pakistan", "dhaka", "karachi", "lahore", "islamabad",
         "sheikh hasina", "মুহাম্মদ ইউনূস", "বাংলাদেশ", "পাকিস্তান",
@@ -75,30 +88,48 @@ def _select_top5_stories(config: AgentConfig, lang: str) -> list[dict[str, str]]
     stories: list[dict[str, str]] = []
     seen: set[str] = set()
 
-    # 1. Start with fresh live 24h global headlines
+    # 1. Start with fresh live 24h headlines (newest-first, no boring phone leaks, no foreign scrapers!)
     try:
+        from agent.daily_planner import _is_clean_english_publisher
+
         live = _fetch_all_sources(config)
+        # Sort newest-first
+        def _age_key(cand: Any) -> float:
+            t = str(getattr(cand, "traffic", "") or "").strip().lower()
+            if t.endswith("h"):
+                try:
+                    return float(t[:-1])
+                except Exception:
+                    pass
+            return 12.0
+
+        live.sort(key=_age_key)
         for c in live:
             k = c.title.strip().lower()
             if any(b in k for b in blocked) or k in seen:
                 continue
+            if not _is_clean_english_publisher(c.title) or _is_boring_phone_fluff(c.title):
+                continue
+            # Global Trends: skip routine domestic Indian news (keep only global/science/space/sports/entertainment!)
+            if is_en and c.source == "india_top":
+                continue
             seen.add(k)
-            stories.append({"title": c.title, "context": f"{c.source} ({c.region})"})
-            if len(stories) >= 20:
+            stories.append({"title": c.title, "context": f"{c.source} ({c.region}, {c.traffic})"})
+            if len(stories) >= 24:
                 break
     except Exception as exc:
         logger.warning("Live feed fetch warning: %s", exc)
 
-    # 2. Supplement with latest covered topics from own channel history
-    hist_path = config.data_dir / ("history_en.json" if lang == "en" else "history.json")
+    # 2. Supplement with latest non-phone high-performing topics from own channel history
+    hist_path = config.data_dir / ("history_en.json" if is_en else "history.json")
     hist = TopicHistory(hist_path)
-    for e in reversed(hist.entries[-10:]):
+    for e in reversed(hist.entries[-12:]):
         t = str(e.get("topic", "")).strip()
         k = t.lower()
-        if t and k not in seen and not any(b in k for b in blocked):
+        if t and k not in seen and not any(b in k for b in blocked) and not _is_boring_phone_fluff(t):
             seen.add(k)
             stories.append({"title": t, "context": str(e.get("source", "top_news"))})
-        if len(stories) >= 25:
+        if len(stories) >= 30:
             break
 
     return stories
@@ -116,9 +147,23 @@ def _generate_long_script(config: AgentConfig, candidates: list[dict[str, str]],
             "Put `visual_query` in exact English words."
         )
     )
+    audience_rule = (
+        "AUDIENCE RULE (Global Trends — US, UK, Europe, Asia): Prioritize WORLD-FAMOUS global stories "
+        "(Space/NASA/James Webb/SpaceX, Football/Ronaldo/Messi/Mbappe/Yamal, Major Global Science/Wildlife/History, "
+        "Giant World Events, Viral Gaming/Anime). Do NOT pick local domestic India news UNLESS it is truly BIG/INTERNATIONAL "
+        "(e.g. ISRO global mission, major international impact, world record). Skip boring smartphone spec leaks!"
+        if is_en
+        else (
+            "AUDIENCE RULE (Bangla Trendz — Indian Bengali audience): Pick the BEST mix of BIG WORLD news AND BIG INDIA news "
+            "(Football/Cricket mega stars like Ronaldo/Messi/Kohli, Space/ISRO/NASA/James Webb, Major World Events, "
+            "Surprising Science/Wildlife/History, Big Entertainment/Viral moments). Indian viewers follow BOTH world & India! "
+            "Skip boring smartphone spec leaks!"
+        )
+    )
     prompt = f"""
 You are the lead news anchor & executive producer for '{channel}'.
-From the candidate headlines below, pick the **5 BIGGEST, MOST INTERESTING, DISTINCT** news stories and write a **4 to 5 minute Sunday Top 5 Weekly News Roundup** YouTube video (16:9 long format).
+{audience_rule}
+From the candidate headlines below, pick the **5 BIGGEST, MOST INTERESTING, DISTINCT, HIGH-RETENTION** news stories and write a **4 to 5 minute Sunday Top 5 Weekly News Roundup** YouTube video (16:9 long format).
 
 Rules:
 - {lang_rule}
@@ -203,11 +248,13 @@ def _fetch_segment_photo(config: AgentConfig, seg: LongSegment, media_dir: Path,
             m.path.unlink(missing_ok=True)
     except Exception:
         pass
-    # 2. Wikimedia Commons search
+    # 2. Wikimedia Commons search (Vision-Judge verified!)
     try:
         m = _search_wikimedia_commons(seg.visual_query, media_dir, idx)
         if m and m.path.exists():
-            return m.path
+            if _verify_image_relevance(config, m.path, seg.chapter_title or seg.visual_query):
+                return m.path
+            m.path.unlink(missing_ok=True)
     except Exception:
         pass
     # 3. Simple clean fallback keyword

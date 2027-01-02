@@ -438,7 +438,16 @@ def run_nightly_plan(lang: str = "bn") -> None:
         "- `evening_index`: Highest debate, share & replay potential (MUST be a different category/source than morning!).\n"
         "Rules:\n"
         "- Penalize dry diplomatic/parliamentary geopolitics unless massive everyday impact.\n"
-        "- Penalize trivial casual quotes or fluff headlines (e.g. celebrity casually mentioning a hobby).\n"
+        "- Penalize boring routine smartphone dummy/spec leaks (unless truly revolutionary breakthrough).\n"
+        + (
+            "- GLOBAL AUDIENCE RULE: Global viewers (US/UK/EU/Asia) do NOT care about local domestic Indian news! "
+            "ONLY pick India news if it is truly BIG/INTERNATIONAL (ISRO, world record, major global impact). "
+            "Strongly prefer Space/NASA/James Webb, Football/Ronaldo/Messi/Mbappe/Yamal, Major Global Science/Wildlife/History, and huge world events!\n"
+            if is_en
+            else "- BENGALI INDIA AUDIENCE RULE: Indian viewers love BOTH BIG WORLD news AND BIG INDIA news "
+            "(Football/Cricket mega stars, Space/ISRO/NASA/James Webb, major world events, viral science/history/entertainment)!\n"
+        )
+        + "- Penalize trivial casual quotes or fluff headlines (e.g. celebrity casually mentioning a hobby).\n"
         "- Prefer major verified events from trusted Tier-1 outlets (Reuters, BBC, AP, NDTV, TOI, IGN, Space.com, TechCrunch, etc.).\n"
         "- STRICT RECENCY PRIORITY: Strongly prefer the NEWEST stories (e.g. <6h-12h old over older 18-24h items).\n"
         "- NO gender filtering.\n"
