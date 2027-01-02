@@ -1,14 +1,17 @@
-"""100% FREE Broadcast-Grade High-CTR Thumbnail Maker for Shorts (9:16) & Weekly Long Videos (16:9).
+"""100% FREE Primetime TV-News Broadcast Thumbnail Maker for Shorts (9:16) & Long Videos (16:9).
 
-Uses only Pillow (zero new packages, ~0.2s CPU). Features:
-- Smooth vertical gradient vignette (no harsh flat boxes!)
-- Live-TV red BREAKING dot badge + glowing cyan/gold newsroom accent bars
-- Image sharpness, contrast & vibrancy boost so hero photos POP on mobile
-- Multi-layer drop-shadow headlines + safe English fallback when Pillow lacks HarfBuzz (`raqm`)
+Uses only Pillow (zero new packages, ~0.2s CPU). Inspired by dramatic primetime news posters:
+- Giant red/white split `BREAKING | NEWS` top banner with glowing border & drop shadow
+- Floating red `● LIVE` badge
+- Face-friendly top-third crop + contrast/color/sharpness boost on REAL verified photos
+- HUGE bold gold/orange outlined 3D headline with heavy shadow
+- Dark sub-banner flanked by yellow/black hazard chevron stripes
+- Automatic safe English fallback when Pillow lacks HarfBuzz (`raqm`)
 """
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 
@@ -28,6 +31,7 @@ def _load_font(size: int, bold: bool = True, unicode_bn: bool = False) -> ImageF
     candidates: list[str] = []
     if unicode_bn:
         candidates.extend([
+            "C:/Windows/Fonts/NirmalaB.ttf" if bold else "C:/Windows/Fonts/Nirmala.ttf",
             "C:/Windows/Fonts/Nirmala.ttc",
             "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
         ])
@@ -46,7 +50,7 @@ def _load_font(size: int, bold: bool = True, unicode_bn: bool = False) -> ImageF
     return ImageFont.load_default()
 
 
-def _wrap_words(text: str, max_chars_per_line: int = 15, max_lines: int = 2) -> list[str]:
+def _wrap_words(text: str, max_chars_per_line: int = 13, max_lines: int = 2) -> list[str]:
     words = text.strip().split()
     lines: list[str] = []
     cur = ""
@@ -67,7 +71,7 @@ def _wrap_words(text: str, max_chars_per_line: int = 15, max_lines: int = 2) -> 
 
 def _pick_safe_headline(headline: str, fallback_entity: str, lang: str) -> tuple[str, bool]:
     """Return (text, is_bengali_shaped) avoiding broken boxes when Pillow lacks raqm."""
-    h = headline.split("#")[0].strip()
+    h = (headline or "").split("#")[0].strip()
     is_ascii = all(ord(c) < 128 for c in h)
     if lang == "en" or is_ascii:
         return (h or fallback_entity or "BREAKING NEWS").upper(), False
@@ -81,29 +85,40 @@ def _enhance_hero_photo(bg_image: Path | None, tw: int, th: int) -> Image.Image:
     if bg_image and bg_image.exists():
         try:
             base = Image.open(bg_image).convert("RGB")
-            # Top-third centering (0.5, 0.25) keeps faces & heads cleanly framed!
-            base = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS, centering=(0.5, 0.25))
-            base = ImageEnhance.Contrast(base).enhance(1.22)
-            base = ImageEnhance.Color(base).enhance(1.28)
+            base = ImageOps.fit(base, (tw, th), method=Image.Resampling.LANCZOS, centering=(0.5, 0.24))
+            base = ImageEnhance.Contrast(base).enhance(1.24)
+            base = ImageEnhance.Color(base).enhance(1.30)
             base = ImageEnhance.Sharpness(base).enhance(1.38)
             return base
         except Exception:
             pass
-    return Image.new("RGB", (tw, th), (8, 16, 38))
+    return Image.new("RGB", (tw, th), (10, 16, 36))
 
 
-_EXCITEMENT_HOOKS = (
-    "BIG UPDATE!",
-    "HUGE TWIST!",
-    "JUST IN!",
-    "REAL TRUTH!",
-    "LOOK CLOSELY!",
-    "UNBELIEVABLE!",
+_SUBHEAD_HOOKS_EN = (
+    "THE FULL TRUTH REVEALED!",
+    "WHAT REALLY HAPPENED?",
+    "WATCH BEFORE IT'S GONE!",
+    "EVERYONE IS SHOCKED!",
+    "BIGGEST TWIST TODAY!",
+    "HERE'S THE REAL STORY!",
+)
+
+_SUBHEAD_HOOKS_BN = (
+    "আসল সত্যিটা কী?",
+    "পুরো ঘটনা জানুন!",
+    "বড় চমক সামনে!",
+    "সবাই চমকে গেছে!",
 )
 
 
-def _apply_smooth_gradient(img: Image.Image, top_alpha: int = 165, top_h: float = 0.24, bot_alpha: int = 235, bot_h: float = 0.42) -> Image.Image:
-    """Apply smooth top + bottom cinema gradients so center photo stays bright & vibrant."""
+def _apply_smooth_gradient(
+    img: Image.Image,
+    top_alpha: int = 185,
+    top_h: float = 0.22,
+    bot_alpha: int = 246,
+    bot_h: float = 0.48,
+) -> Image.Image:
     tw, th = img.size
     overlay = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
@@ -112,13 +127,13 @@ def _apply_smooth_gradient(img: Image.Image, top_alpha: int = 165, top_h: float 
     step = 4
     for y in range(0, top_px, step):
         t = 1.0 - (y / max(1, top_px))
-        a = int(top_alpha * (t ** 1.45))
-        od.rectangle((0, y, tw, min(th, y + step)), fill=(6, 12, 28, a))
+        a = int(top_alpha * (t ** 1.4))
+        od.rectangle((0, y, tw, min(th, y + step)), fill=(6, 10, 26, a))
     for i in range(0, bot_px, step):
         y = th - bot_px + i
         t = i / max(1, bot_px)
-        a = int(bot_alpha * (t ** 1.25))
-        od.rectangle((0, y, tw, min(th, y + step)), fill=(6, 11, 24, a))
+        a = int(bot_alpha * (t ** 1.15))
+        od.rectangle((0, y, tw, min(th, y + step)), fill=(8, 12, 28, a))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
@@ -128,37 +143,69 @@ def _draw_outlined_text(
     text: str,
     font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
     fill: tuple[int, int, int],
-    outline_px: int = 4,
+    outline_color: tuple[int, int, int] = (20, 6, 4),
+    outline_px: int = 7,
 ) -> None:
     x, y = pos
-    # Deep shadow + crisp outline for instant mobile legibility
-    draw.text((x + outline_px + 2, y + outline_px + 4), text, font=font, fill=(0, 0, 0))
-    for ox in (-outline_px, 0, outline_px):
-        for oy in (-outline_px, 0, outline_px):
+    # Deep 3D shadow
+    draw.text((x + outline_px + 4, y + outline_px + 6), text, font=font, fill=(0, 0, 0))
+    # Thick outer border
+    for ox in range(-outline_px, outline_px + 1, 2):
+        for oy in range(-outline_px, outline_px + 1, 2):
             if ox != 0 or oy != 0:
-                draw.text((x + ox, y + oy), text, font=font, fill=(4, 8, 18))
+                draw.text((x + ox, y + oy), text, font=font, fill=outline_color)
     draw.text((x, y), text, font=font, fill=fill)
 
 
-def _draw_live_breaking_pill(
-    draw: ImageDraw.ImageDraw,
-    x: int,
-    y: int,
-    label: str = "BREAKING",
-    height: int = 76,
-) -> int:
-    """Draw a sharp TV-newsroom red pill with white live dot; returns right edge x."""
-    font = _load_font(int(height * 0.56), bold=True)
+def _draw_breaking_news_banner(draw: ImageDraw.ImageDraw, x: int, y: int, width: int, height: int) -> None:
+    """Draw dramatic split TV banner: red `BREAKING` + white `NEWS`."""
+    # Drop shadow
+    draw.rounded_rectangle((x + 6, y + 8, x + width + 6, y + height + 8), radius=20, fill=(0, 0, 0))
+    split_x = x + int(width * 0.62)
+    # Full outer bright frame
+    draw.rounded_rectangle((x - 4, y - 4, x + width + 4, y + height + 4), radius=22, fill=(255, 213, 79))
+    # Left red half
+    draw.rounded_rectangle((x, y, x + width, y + height), radius=18, fill=(205, 18, 24))
+    # Right white half
+    draw.rounded_rectangle((split_x, y, x + width, y + height), radius=18, fill=(246, 248, 252))
+    draw.rectangle((split_x, y, split_x + 22, y + height), fill=(246, 248, 252))
+    # Crisp divider stripe
+    draw.rectangle((split_x - 3, y, split_x + 3, y + height), fill=(255, 213, 79))
+
+    f_ban = _load_font(int(height * 0.62), bold=True)
+    b_txt = "BREAKING"
+    n_txt = "NEWS"
+    bbb = draw.textbbox((0, 0), b_txt, font=f_ban)
+    nbb = draw.textbbox((0, 0), n_txt, font=f_ban)
+    bx = x + ((split_x - x) - (bbb[2] - bbb[0])) // 2
+    by = y + (height - (bbb[3] - bbb[1])) // 2 - 14
+    nx = split_x + ((x + width - split_x) - (nbb[2] - nbb[0])) // 2
+    ny = y + (height - (nbb[3] - nbb[1])) // 2 - 14
+    draw.text((bx + 3, by + 4), b_txt, font=f_ban, fill=(60, 0, 0))
+    draw.text((bx, by), b_txt, font=f_ban, fill=(255, 213, 79))
+    draw.text((nx, ny), n_txt, font=f_ban, fill=(205, 18, 24))
+
+
+def _draw_live_pill(draw: ImageDraw.ImageDraw, x: int, y: int, label: str = "LIVE", height: int = 58) -> None:
+    font = _load_font(int(height * 0.54), bold=True)
     bb = draw.textbbox((0, 0), label, font=font)
-    tw = bb[2] - bb[0]
-    pill_w = tw + int(height * 1.15)
-    draw.rounded_rectangle((x, y, x + pill_w, y + height), radius=16, fill=(220, 38, 38))
+    pill_w = (bb[2] - bb[0]) + int(height * 1.15)
+    draw.rounded_rectangle((x, y, x + pill_w, y + height), radius=14, fill=(220, 28, 28), outline=(255, 255, 255), width=2)
     dot_r = int(height * 0.16)
     cx = x + int(height * 0.42)
     cy = y + height // 2
     draw.ellipse((cx - dot_r, cy - dot_r, cx + dot_r, cy + dot_r), fill=(255, 255, 255))
-    draw.text((x + int(height * 0.76), y + int(height * 0.16)), label, font=font, fill=(255, 255, 255))
-    return x + pill_w
+    draw.text((x + int(height * 0.72), y + int(height * 0.18)), label, font=font, fill=(255, 255, 255))
+
+
+def _draw_hazard_strip(draw: ImageDraw.ImageDraw, x0: int, y: int, x1: int, h: int) -> None:
+    """Draw bold yellow/black caution chevron stripes flanking the dark sub-banner."""
+    draw.rectangle((x0, y, x1, y + h), fill=(18, 18, 22))
+    stripe_w = 24
+    for sx in range(x0 - h, x1 + stripe_w, stripe_w * 2):
+        poly = [(sx, y + h), (sx + stripe_w, y + h), (sx + stripe_w + h // 2, y), (sx + h // 2, y)]
+        clipped = [(max(x0, min(x1, px)), py) for px, py in poly]
+        draw.polygon(clipped, fill=(255, 196, 0))
 
 
 def make_short_thumbnail(
@@ -169,57 +216,56 @@ def make_short_thumbnail(
     fallback_entity: str = "",
     lang: str = "bn",
 ) -> Path:
-    """Create a broadcast-grade 1080x1920 high-CTR Shorts cover/thumbnail."""
+    """Create a primetime TV-news broadcast 1080x1920 high-CTR Shorts cover/thumbnail."""
     tw, th = 1080, 1920
     img = _enhance_hero_photo(bg_image, tw, th)
-    img = _apply_smooth_gradient(img, top_alpha=175, top_h=0.22, bot_alpha=242, bot_h=0.44)
+    img = _apply_smooth_gradient(img, top_alpha=190, top_h=0.22, bot_alpha=248, bot_h=0.46)
     d = ImageDraw.Draw(img)
 
-    # Crisp neon top/bottom broadcast framing lines
-    d.rectangle((0, 0, tw, 16), fill=(0, 229, 255))
-    d.rectangle((0, th - 16, tw, th), fill=(255, 213, 79))
+    # 1. Top primetime BREAKING | NEWS split banner
+    _draw_breaking_news_banner(d, 58, 118, tw - 116, 128)
+    # 2. Floating red ● LIVE badge on right + channel label on left
+    _draw_live_pill(d, tw - 245, 268, label="LIVE", height=58)
+    f_ch = _load_font(36, bold=True)
+    d.text((68, 276), channel.upper()[:18], font=f_ch, fill=(0, 229, 255))
 
-    # Top LIVE red BREAKING pill + channel tag
-    right_x = _draw_live_breaking_pill(d, 56, 118, label="BREAKING", height=82)
-    f_ch = _load_font(42, bold=True)
-    d.text((right_x + 28, 134), channel.upper()[:18], font=f_ch, fill=(0, 229, 255))
-
-    # Bold excitement kicker badge right above the main headline (high-CTR!)
-    import hashlib as _hl
-
-    hook_idx = int(_hl.md5((headline or fallback_entity or "x").encode("utf-8", errors="ignore")).hexdigest(), 16) % len(_EXCITEMENT_HOOKS)
-    kicker = _EXCITEMENT_HOOKS[hook_idx]
-    f_kick = _load_font(44, bold=True)
-    kbb = d.textbbox((0, 0), kicker, font=f_kick)
-    kw = kbb[2] - kbb[0]
-    kp_w = kw + 60
-    kx = (tw - kp_w) // 2
-    ky = th - 620
-    d.rounded_rectangle((kx, ky, kx + kp_w, ky + 70), radius=14, fill=(220, 38, 38))
-    d.text((kx + 30, ky + 10), kicker, font=f_kick, fill=(255, 255, 255))
-
-    # Bold centered headline in lower safe zone with alternating white/gold highlight line!
+    # 3. HUGE bold 3D gold/orange main headline
     safe_text, use_bn = _pick_safe_headline(headline, fallback_entity, lang)
-    lines = _wrap_words(safe_text, max_chars_per_line=14 if not use_bn else 18, max_lines=2)
-    f_head = _load_font(104 if len(lines) <= 1 else 92, bold=True, unicode_bn=use_bn)
-    y = th - 515 if len(lines) == 2 else th - 450
+    lines = _wrap_words(safe_text, max_chars_per_line=12 if not use_bn else 16, max_lines=2)
+    f_head = _load_font(126 if len(lines) <= 1 else 112, bold=True, unicode_bn=use_bn)
+    y = th - 640 if len(lines) == 2 else th - 545
     for idx, ln in enumerate(lines):
         bb = d.textbbox((0, 0), ln, font=f_head)
         lw = bb[2] - bb[0]
         x = (tw - lw) // 2
-        color = (255, 213, 79) if idx == 1 else (255, 255, 255)
-        _draw_outlined_text(d, (x, y), ln, f_head, fill=color, outline_px=6)
-        y += 120
+        fill_col = (255, 218, 56) if idx == 0 else (255, 128, 20)
+        _draw_outlined_text(d, (x, y), ln, f_head, fill=fill_col, outline_color=(28, 6, 4), outline_px=8)
+        y += 146
 
-    # Bottom yellow TV-news ticker accent strip
-    d.rounded_rectangle((170, th - 220, tw - 170, th - 144), radius=18, fill=(255, 213, 79))
-    f_cta = _load_font(38, bold=True)
-    cta = "WATCH FULL REPORT  •  30 SEC"
-    bb = d.textbbox((0, 0), cta, font=f_cta)
-    d.text(((tw - (bb[2] - bb[0])) // 2, th - 204), cta, font=f_cta, fill=(10, 16, 30))
+    # 4. Hazard caution stripes + dark sub-banner with curiosity question
+    sub_y, sub_h = th - 300, 96
+    _draw_hazard_strip(d, 0, sub_y + 10, tw, sub_h - 20)
+    d.rounded_rectangle((78, sub_y, tw - 78, sub_y + sub_h), radius=18, fill=(12, 16, 28), outline=(255, 196, 0), width=4)
+
+    use_bn_sub = use_bn and lang != "en"
+    pool = _SUBHEAD_HOOKS_BN if use_bn_sub else _SUBHEAD_HOOKS_EN
+    h_idx = int(hashlib.sha256((headline or fallback_entity or "x").encode("utf-8", errors="ignore")).hexdigest()[:8], 16) % len(pool)
+    sub_txt = pool[h_idx]
+    f_sub = _load_font(46, bold=True, unicode_bn=use_bn_sub)
+    sbb = d.textbbox((0, 0), sub_txt, font=f_sub)
+    sx = (tw - (sbb[2] - sbb[0])) // 2
+    sy = sub_y + (sub_h - (sbb[3] - sbb[1])) // 2 - 10
+    d.text((sx, sy), sub_txt, font=f_sub, fill=(255, 255, 255))
+
+    # 5. Crisp bottom accent bar + channel tag
+    d.rectangle((0, th - 14, tw, th), fill=(220, 28, 28))
+    f_foot = _load_font(32, bold=True)
+    foot = f"{channel.upper()}  •  30 SEC FULL REPORT"
+    fbb = d.textbbox((0, 0), foot, font=f_foot)
+    d.text(((tw - (fbb[2] - fbb[0])) // 2, th - 160), foot, font=f_foot, fill=(255, 213, 79))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, quality=93, optimize=True)
+    img.save(out_path, quality=94, optimize=True)
     return out_path
 
 
@@ -231,28 +277,26 @@ def make_long_thumbnail(
     fallback_entity: str = "",
     lang: str = "bn",
 ) -> Path:
-    """Create a broadcast-grade 1280x720 high-CTR YouTube Long Video thumbnail."""
+    """Create a primetime TV-news broadcast 1280x720 Long Video thumbnail."""
     tw, th = 1280, 720
     img = _enhance_hero_photo(bg_image, tw, th)
-    img = _apply_smooth_gradient(img, top_alpha=145, top_h=0.28, bot_alpha=242, bot_h=0.52)
+    img = _apply_smooth_gradient(img, top_alpha=155, top_h=0.28, bot_alpha=246, bot_h=0.52)
     d = ImageDraw.Draw(img)
 
-    # Top/bottom broadcast bars
-    d.rectangle((0, 0, tw, 12), fill=(0, 229, 255))
-    d.rectangle((0, th - 12, tw, th), fill=(255, 213, 79))
+    _draw_breaking_news_banner(d, 48, 36, 560, 88)
+    _draw_live_pill(d, tw - 210, 48, label="TOP 5", height=62)
 
-    # Top LIVE red TOP 5 pill + channel tag
-    right_x = _draw_live_breaking_pill(d, 48, 42, label="TOP 5 NEWS", height=72)
-    f_ch = _load_font(36, True)
-    d.text((right_x + 26, 56), channel.upper(), font=f_ch, fill=(0, 229, 255))
-
-    # Sharp vertical accent slash + bold headline
-    d.rectangle((48, th - 224, 64, th - 72), fill=(255, 213, 79))
     safe_text, use_bn = _pick_safe_headline(headline, fallback_entity or "WEEKLY TOP 5 NEWS", lang)
-    f_title = _load_font(72, True, unicode_bn=use_bn)
-    short_head = safe_text[:30]
-    _draw_outlined_text(d, (84, th - 224), short_head, f_title, fill=(255, 255, 255), outline_px=4)
-    d.text((86, th - 124), "WEEKLY BREAKING REPORT  •  FULL ROUNDUP", font=f_ch, fill=(255, 213, 79))
+    f_title = _load_font(78, True, unicode_bn=use_bn)
+    _draw_outlined_text(d, (54, th - 240), safe_text[:28], f_title, fill=(255, 218, 56), outline_color=(24, 6, 4), outline_px=6)
+
+    sub_y, sub_h = th - 122, 72
+    _draw_hazard_strip(d, 0, sub_y + 8, tw, sub_h - 16)
+    d.rounded_rectangle((48, sub_y, tw - 48, sub_y + sub_h), radius=14, fill=(12, 16, 28), outline=(255, 196, 0), width=3)
+    f_sub = _load_font(34, True)
+    sub = f"{channel.upper()}  •  WEEKLY BREAKING TOP 5 REPORT"
+    sbb = d.textbbox((0, 0), sub, font=f_sub)
+    d.text(((tw - (sbb[2] - sbb[0])) // 2, sub_y + 16), sub, font=f_sub, fill=(255, 255, 255))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, quality=94, optimize=True)
