@@ -1,125 +1,74 @@
 {
-  "date": "2027-01-02",
-  "generated_at_ist": "2027-01-02T00:10:38.254129+05:30",
-  "candidates_scanned": 103,
+  "date": "2027-01-03",
+  "generated_at_ist": "2027-01-03T00:11:22.740966+05:30",
+  "candidates_scanned": 102,
   "pool_size": 68,
   "shortlist": [
     {
-      "title": "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
-      "source": "tech_top",
-      "total_score": 45,
+      "title": "Iran threatens Gulf oil terminal attacks, Saudi Arabia says largest refinery hit - Reuters",
+      "source": "world_top",
+      "total_score": 47,
       "breakdown": {
         "name": 9,
-        "emotion": 8,
+        "emotion": 10,
+        "debate": 9,
+        "visual": 9,
+        "fit": 10
+      },
+      "why": "Major global breaking news regarding oil terminals and refinery strikes carries massive international urgency, high viewer anxiety, and intense debate with exce"
+    },
+    {
+      "title": "It has a massive, oddly-shaped nose, a pot belly and webbed feet – and throws up its food to chew it again - BBC Wildlife Magazine",
+      "source": "news_nature_wildlife",
+      "total_score": 47,
+      "breakdown": {
+        "name": 8,
+        "emotion": 10,
         "debate": 9,
         "visual": 10,
-        "fit": 9
+        "fit": 10
       },
-      "why": "Extremely strong tech angle with instant mass-market visual appeal; Samsung flagship leaks drive high global search and comment engagement."
-    },
-    {
-      "title": "‘Star Wars: Ahsoka’ season 2 trailer released: Fans of the Rosario Dawson starrer hail Rory McCann’s entr - The Times of India",
-      "source": "news_movies_ott",
-      "total_score": 44,
-      "breakdown": {
-        "name": 9,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 9,
-        "fit": 8
-      },
-      "why": "Massive global pop-culture franchise recognition, strong visual trailer assets, and high fan commentary potential."
-    },
-    {
-      "title": "Britain becomes first in Europe to enforce generational tobacco sales ban - Reuters",
-      "source": "world_top",
-      "total_score": 41,
-      "breakdown": {
-        "name": 8,
-        "emotion": 9,
-        "debate": 9,
-        "visual": 7,
-        "fit": 8
-      },
-      "why": "Pioneering public health legislation with major international talking points and high debate value."
-    },
-    {
-      "title": "In Springfield, Virginia, Kimberly Winter broke her own Guinness World Records title by producing a 108-d - The Times of India",
-      "source": "news_world_records",
-      "total_score": 41,
-      "breakdown": {
-        "name": 8,
-        "emotion": 9,
-        "debate": 8,
-        "visual": 8,
-        "fit": 8
-      },
-      "why": "Guinness World Record hook guarantees high curiosity and excellent viral short-form retention."
-    },
-    {
-      "title": "Shakira Sets Record With Las Mujeres Ya No Lloran Tour - KarloBag.eu",
-      "source": "news_music_celebs",
-      "total_score": 42,
-      "breakdown": {
-        "name": 10,
-        "emotion": 8,
-        "debate": 8,
-        "visual": 9,
-        "fit": 7
-      },
-      "why": "Shakira possesses massive global name recognition and tour milestone appeal that performs well globally."
-    },
-    {
-      "title": "Toho Shares Surge 50% as Godzilla and Anime Hits Outperform Japan’s Tech Stocks - IMDb",
-      "source": "news_anime",
-      "total_score": 42,
-      "breakdown": {
-        "name": 9,
-        "emotion": 8,
-        "debate": 8,
-        "visual": 9,
-        "fit": 8
-      },
-      "why": "Godzilla and anime market dominance combined with financial shock value makes for a compelling short."
+      "why": "Astonishing nature and wildlife stories with bizarre animal facts consistently drive extraordinary audience retention and curiosity on YouTube Shorts, backed by"
     }
   ],
   "morning": {
-    "topic": "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
-    "source": "tech_top",
-    "region": "IN",
-    "public_interest_score": 45,
-    "score_out_of": 50,
-    "reason": "Samsung flagship smartphone leaks boast elite global name recognition and incredible visual appeal, fitting the top-performing tech category perfectly.",
-    "research_facts": "- Dummy units of the upcoming Samsung Galaxy S27 Ultra and Galaxy S27 Pro have surfaced, revealing a brand-new design.\n- The leaked dummy models showcase a blockier overall aesthetic along with a major camera makeover.\n- Tech enthusiasts and global audiences are closely tracking these early design leaks as indicators for Samsung's future flagship lineup.",
-    "related_headlines": [
-      "Galaxy S27 Ultra and Galaxy S27 Pro dummy units show off Samsung's new design - GSMArena.com news - GSMArena.com",
-      "Samsung Galaxy S27 Ultra price: Dummy units reveal blockier design, major camera makeover; check expected - The Economic Times",
-      "My top 5 phones of 2026 - Ro - GSMArena.com news - GSMArena.com",
-      "Samsung Galaxy S27 Ultra release date expectations, price estimates, and upgrades - PhoneArena"
-    ],
-    "visual_keywords": [
-      "Samsung Galaxy S27 Ultra dummy unit",
-      "Samsung S27 Pro design leak",
-      "Galaxy S27 camera makeover"
-    ],
-    "researched_at_ist": "2027-01-02T00:10:51.397350+05:30",
-    "posted": true
-  },
-  "evening": {
-    "topic": "Demon Slayer Fan Uses AI to Animate Manga's Ending For $2,000 Ahead of Infinity Castle Sequels — Until Sony Stepped In",
-    "source": "news_anime",
+    "topic": "Iran threatens Gulf oil terminal attacks, Saudi Arabia says largest refinery hit - Reuters",
+    "source": "world_top",
     "region": "GLOBAL",
     "public_interest_score": 47,
     "score_out_of": 50,
-    "reason": "Tailored for Global Trends (US/UK/JP/IN English audience): fits the 11.4M-view 'The [Person] Who...' + specific '$2,000' scale pattern. Global anime fanbase + AI copyright debate with Sony = huge comments & shares!",
-    "research_facts": "- A Demon Slayer fan spent $2,000 using AI tools to animate the manga's ending ahead of Sony's Infinity Castle movie sequels.\n- The unauthorized AI-animated project drew a swift crackdown after Sony stepped in over copyright.\n- Global anime and tech viewers are fiercely debating whether fan AI animation hurts artists or shows the future of media.",
-    "related_headlines": [],
-    "visual_keywords": [
-      "Demon Slayer Infinity Castle",
-      "Sony Pictures anime",
-      "AI animation studio"
+    "reason": "High-impact global breaking news involving Middle East oil infrastructure hits top retention metrics with instant worldwide relevance and massive urgency.",
+    "research_facts": "Amid the ongoing war involving the US, Israel, and Iran that began on February 28, 2026, Iran has threatened attacks on Gulf oil terminals. Saudi Arabia confirmed that its largest refinery has been hit, impacting major oil infrastructure. Additionally, Houthis have threatened further escalation following a strike on the Saudi oil giant Aramco.",
+    "related_headlines": [
+      "Iran threatens Gulf oil terminal attacks, Saudi Arabia says largest refinery hit - Reuters",
+      "Iran threatens Gulf oil terminal attacks, Saudi Arabia says largest refinery hit - marketscreener.com",
+      "Iran threatens Gulf oil terminal attacks, Saudi Arabia says largest refinery hit - Internazionale",
+      "Iran Threatens Gulf Oil Terminals So Strait Of Hormuz Won’t Matter - https://houseofsaud.com/"
     ],
-    "researched_at_ist": "2027-01-02T01:55:30.198233+05:30",
+    "visual_keywords": [
+      "Saudi oil refinery fire",
+      "Gulf oil terminal",
+      "Middle East oil infrastructure"
+    ],
+    "researched_at_ist": "2027-01-03T00:11:43.682540+05:30",
+    "posted": false
+  },
+  "evening": {
+    "topic": "It has a massive, oddly-shaped nose, a pot belly and webbed feet – and throws up its food to chew it again - BBC Wildlife Magazine",
+    "source": "news_nature_wildlife",
+    "region": "IN",
+    "public_interest_score": 47,
+    "score_out_of": 50,
+    "reason": "Fascinating nature/wildlife curiosity piece with bizarre animal habits guarantees high comment engagement, replay value, and strong visual appeal for evening global audiences.",
+    "research_facts": "- The animal features a massive, oddly-shaped nose, a pot belly, and webbed feet.\n- It exhibits the unusual habit of throwing up its food in order to chew it again.\n- The bizarre creature and its unique habits are highlighted as a fascinating wildlife curiosity piece by BBC Wildlife Magazine.",
+    "related_headlines": [
+      "It has a massive, oddly-shaped nose, a pot belly and webbed feet – and throws up its food to chew it again - BBC Wildlife Magazine"
+    ],
+    "visual_keywords": [
+      "bizarre animal massive nose webbed feet",
+      "wildlife odd looking animal BBC"
+    ],
+    "researched_at_ist": "2027-01-03T00:11:45.851348+05:30",
     "posted": false
   }
 }
