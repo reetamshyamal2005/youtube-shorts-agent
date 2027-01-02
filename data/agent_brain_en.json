@@ -2,8 +2,8 @@
   "agent_name": "Global Trends Super Agent",
   "lang": "en",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 9,
-  "last_learned_utc": "2027-01-02T13:31:17.546017+00:00",
+  "evolution_count": 11,
+  "last_learned_utc": "2027-01-02T13:52:32.798386+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,8 +13,8 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 3414,
-    "likes": 147,
+    "views": 3423,
+    "likes": 146,
     "comments": 6,
     "shares": 0,
     "subscribers_gained": 0
@@ -23,10 +23,11 @@
     "news_sports": 2696.0,
     "breaking_extra": 1293.0,
     "news_nature_wildlife": 894.0,
-    "science_top": 260.0,
-    "tech_top": 135.0,
+    "science_top": 258.5,
+    "tech_top": 134.5,
     "india_top": 88.0,
-    "news_tech_ai": 38.0
+    "news_tech_ai": 36.0,
+    "news_history_mystery": 0.0
   },
   "retention_by_source": {},
   "winning_patterns": {
@@ -37,17 +38,17 @@
       "science_top"
     ],
     "title_length_avg": {
-      "sweet_43_62": 381.0,
-      "short_<=42": 973.5
+      "sweet_43_62": 379.8,
+      "short_<=42": 778.8
     },
     "hook_style_avg": {
       "reveal_shock": 796.4,
-      "statement": 474.7,
-      "question": 393.0
+      "statement": 473.7,
+      "question": 195.0
     },
     "duration_bucket_avg": {
-      "<30s": 347.0,
-      "30_42s": 1239.0
+      "<30s": 346.0,
+      "30_42s": 929.2
     }
   },
   "avoid_low_performers": [
@@ -100,15 +101,15 @@
       "video_id": "iJZH_nMpMwk",
       "title": "What Are These Two Mysterious Red Eyes in Space? #Shorts",
       "source": "science_top",
-      "views": 288,
-      "likes": 7,
+      "views": 300,
+      "likes": 6,
       "comments": 0,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 28.5,
-      "score": 393
+      "score": 390
     },
     {
       "video_id": "JqJJbrS46xo",

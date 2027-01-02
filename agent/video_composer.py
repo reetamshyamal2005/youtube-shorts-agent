@@ -398,15 +398,43 @@ def _render_scene_clip(
             overlay_fx = f",drawbox=x=0:y=0:w=iw:h=ih:color={glow_color}:t=fill"
 
         fade_out_start = max(0.1, dur - 0.16)
-        vf = (
-            f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,"
-            f"crop={w * 2}:{h * 2},"
-            f"{zp},"
-            f"unsharp=3:3:0.45:3:3:0.0,"
-            f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.20"
-            f"{overlay_fx},"
-            f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
-        )
+        # Smart 9:16 framing: portrait images stay full-bleed; wide/landscape photos (16:9 / 4:3)
+        # use blurred background fill so NOTHING important (faces, logos, text) gets cropped off!
+        is_landscape = False
+        try:
+            from PIL import Image as _PilImg
+
+            with _PilImg.open(media.path) as _im:
+                iw, ih = _im.size
+                is_landscape = ih > 0 and (iw / ih) > 1.05
+        except Exception:
+            is_landscape = False
+
+        if is_landscape:
+            # Blur-fit landscape photo cleanly inside 9:16 canvas (zero horizontal cropping!)
+            bg_fit = (
+                f"split=2[fg_src][bg_src];"
+                f"[bg_src]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=24:2,eq=brightness=-0.12[bg_blur];"
+                f"[fg_src]scale={w}:{h}:force_original_aspect_ratio=decrease[fg_fit];"
+                f"[bg_blur][fg_fit]overlay=(W-w)/2:(H-h)/2,"
+                f"scale={w * 2}:{h * 2},"
+                f"{zp},"
+                f"unsharp=3:3:0.45:3:3:0.0,"
+                f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.20"
+                f"{overlay_fx},"
+                f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
+            )
+            vf = bg_fit
+        else:
+            vf = (
+                f"scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,"
+                f"crop={w * 2}:{h * 2},"
+                f"{zp},"
+                f"unsharp=3:3:0.45:3:3:0.0,"
+                f"setsar=1,eq=brightness=-0.04:contrast=1.06:saturation=1.20"
+                f"{overlay_fx},"
+                f"fade=t=in:st=0:d=0.14,fade=t=out:st={fade_out_start:.2f}:d=0.16"
+            )
         if mascot_path:
             # Lively breathing + bouncy hop + smooth slide-in + gentle sway so mascot feels truly alive!
             mc_x = "if(lt(t,0.40),W-w-18+(1-t/0.40)*300,W-w-22+14*sin(t*2.4))"
