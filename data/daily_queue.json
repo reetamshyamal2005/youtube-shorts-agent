@@ -71,6 +71,26 @@
     }
   ],
   "morning": {
+    "topic": "Watch: Russian couple hangs from moving Mumbai local train buffers 'for fun'; RPF detains both at Dadar - The Times of India",
+    "source": "india_top",
+    "region": "IN",
+    "public_interest_score": 46,
+    "score_out_of": 50,
+    "reason": "Top viral social-media & YouTube story across TOI, ABP Live, Free Press Journal & News9: huge stunt shock, debate & shares!",
+    "research_facts": "- Russian nationals Dmitrii Donskoi and Mariia Zhelnina hung onto the exterior buffer of a moving Mumbai local (Virar local) train to film a stunt.\n- They reportedly claimed they did it 'for fun' and social media views.\n- Watchful train manager M.A. Sheikh spotted them from a passing train and alerted authorities.\n- RPF intercepted and detained both at Dadar railway station under the Indian Railways Act and BNS.",
+    "related_headlines": [
+      "Russian couple hangs from moving Mumbai local train buffers; RPF detains both at Dadar - TOI",
+      "Foreign duo held for dangerous Virar local stunt - Free Press Journal"
+    ],
+    "visual_keywords": [
+      "Mumbai local train",
+      "Dadar railway station Mumbai",
+      "Railway Protection Force India"
+    ],
+    "researched_at_ist": "2027-01-03T00:43:00+05:30",
+    "posted": false
+  },
+  "evening": {
     "topic": "Border Gavaskar Trophy: India seek to make Australia sweat with black soil tracks - Rediff.com",
     "source": "sports_top",
     "region": "IN",
@@ -84,29 +104,7 @@
       "black soil cricket pitch",
       "India vs Australia cricket"
     ],
-    "researched_at_ist": "2027-01-03T00:01:17.376798+05:30",
-    "posted": false
-  },
-  "evening": {
-    "topic": "West Bengal GST revenue rises 14% on-year to Rs 5,447 crore in December - Moneycontrol.com",
-    "source": "news_money_facts",
-    "region": "IN",
-    "public_interest_score": 45,
-    "score_out_of": 50,
-    "reason": "West Bengal's economic and financial milestone touches local pride and hits the top-performing 'news_money_facts' category with strong retention power.",
-    "research_facts": "- West Bengal's GST revenue registered a 14% year-on-year growth in December, reaching Rs 5,447 crore.\n- The financial milestone highlights strong economic activity and tax collection performance within the state.\n- Despite the positive 14% growth, the state's GST collection expansion trailed the national growth average.",
-    "related_headlines": [
-      "West Bengal GST revenue rises 14% on-year to Rs 5,447 crore in December - Moneycontrol.com",
-      "West Bengal GST collection rises 14% to ₹5,447 crore in December 2026 - BusinessLine",
-      "West Bengal GST Collections Rise 14% To Rs 5,447 Cr In December, Trail National Growth - BW Businessworld",
-      "West Bengal’s GST Revenue Rises 14 Per Cent to Rs. 5,447 Crore in December, Below National Growth Average - The Hawk"
-    ],
-    "visual_keywords": [
-      "West Bengal tax office building",
-      "Indian currency rupees graph",
-      "GST India financial growth"
-    ],
-    "researched_at_ist": "2027-01-03T00:01:22.906459+05:30",
+    "researched_at_ist": "2027-01-03T12:00:00+05:30",
     "posted": false
   }
 }
