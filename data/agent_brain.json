@@ -2,8 +2,8 @@
   "agent_name": "Bangla Trendz Super Agent",
   "lang": "bn",
   "brain_version": "2.0-retention-free",
-  "evolution_count": 32,
-  "last_learned_utc": "2027-01-02T03:01:04.710482+00:00",
+  "evolution_count": 33,
+  "last_learned_utc": "2027-01-02T12:38:50.739997+00:00",
   "safety_locks": {
     "paid_apis_allowed": false,
     "max_uploads_per_24h": 4,
@@ -13,24 +13,24 @@
     "workspace_sandbox_only": true
   },
   "lifetime_tracked_stats": {
-    "views": 7866,
-    "likes": 107,
+    "views": 8805,
+    "likes": 127,
     "comments": 6,
     "shares": 0,
     "subscribers_gained": 0
   },
   "category_performance_avg": {
-    "scheduled_special": 1222.0,
-    "google_trends": 960.5,
-    "news_money_facts": 820.5,
-    "news_sports": 816.0,
-    "breaking_extra": 561.5,
-    "manual_override": 418.0,
+    "scheduled_special": 1225.0,
+    "google_trends": 961.5,
+    "news_money_facts": 867.5,
+    "news_sports": 818.0,
+    "sports_top": 810.0,
+    "breaking_extra": 725.5,
+    "manual_override": 419.0,
     "news_gaming": 267.8,
-    "news_psychology_facts": 170.0,
-    "news_anime": 110.0,
-    "world_top": 68.0,
-    "news_nature": 7.0
+    "news_psychology_facts": 172.0,
+    "news_anime": 111.0,
+    "world_top": 69.0
   },
   "retention_by_source": {},
   "winning_patterns": {
@@ -41,18 +41,18 @@
       "news_sports"
     ],
     "title_length_avg": {
-      "sweet_43_62": 554.9,
+      "sweet_43_62": 632.2,
       "short_<=42": 301.5,
-      "long_>62": 170.0
+      "long_>62": 172.0
     },
     "hook_style_avg": {
-      "question": 544.2,
-      "reveal_shock": 467.7
+      "question": 587.0,
+      "reveal_shock": 557.8
     },
     "duration_bucket_avg": {
-      ">42s": 278.8,
-      "30_42s": 775.0,
-      "<30s": 68.0
+      ">42s": 279.2,
+      "30_42s": 817.4,
+      "<30s": 69.0
     }
   },
   "avoid_low_performers": [],
@@ -61,7 +61,7 @@
       "video_id": "7GnSmPQPkPQ",
       "title": "ট্রাফিকে আটকে স্কুটারে অরিজিৎ সিং! আসল সত্যিটা কী? #Shorts",
       "source": "google_trends",
-      "views": 1264,
+      "views": 1265,
       "likes": 31,
       "comments": 0,
       "shares": 0,
@@ -69,13 +69,13 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 32.3,
-      "score": 1729
+      "score": 1730
     },
     {
       "video_id": "CV-LPmTMyc8",
       "title": "ক্রিষ্টিয়ানো রোনাল্ডোর মুকুটে নতুন বিশ্বরেকর্ড! #Shorts",
       "source": "news_sports",
-      "views": 1003,
+      "views": 1004,
       "likes": 34,
       "comments": 2,
       "shares": 0,
@@ -83,13 +83,27 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 33.5,
-      "score": 1573
+      "score": 1574
+    },
+    {
+      "video_id": "QYeaku93-HA",
+      "title": "কলকাতা কাঁপাতে চলে এলেন কিং কোহলি! ইডেনের টিকিটে হাহাকার #Shorts",
+      "source": "breaking_extra",
+      "views": 1067,
+      "likes": 21,
+      "comments": 0,
+      "shares": 0,
+      "subscribers_gained": 0,
+      "avg_view_duration": 0.0,
+      "avg_view_pct": 0.0,
+      "duration_sec": 36.0,
+      "score": 1382
     },
     {
       "video_id": "qEYI1i6Y7l0",
       "title": "মহাকাশে ইতিহাস গড়লেন ভারতীয় বংশোদ্ভূত নভোচারী! #Shorts",
       "source": "scheduled_special",
-      "views": 1192,
+      "views": 1195,
       "likes": 2,
       "comments": 0,
       "shares": 0,
@@ -97,27 +111,13 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 34.8,
-      "score": 1222
-    },
-    {
-      "video_id": "QYeaku93-HA",
-      "title": "কলকাতা কাঁপাতে চলে এলেন কিং কোহলি! ইডেনের টিকিটে হাহাকার #Shorts",
-      "source": "breaking_extra",
-      "views": 881,
-      "likes": 16,
-      "comments": 0,
-      "shares": 0,
-      "subscribers_gained": 0,
-      "avg_view_duration": 0.0,
-      "avg_view_pct": 0.0,
-      "duration_sec": 36.0,
-      "score": 1121
+      "score": 1225
     },
     {
       "video_id": "O5kbxOUsTfA",
       "title": "নতুন বছরে সোনা ১.২৪ লাখ! বিয়ের বাজারে বিরাট ধস? #Shorts",
       "source": "news_money_facts",
-      "views": 1023,
+      "views": 1027,
       "likes": 4,
       "comments": 0,
       "shares": 0,
@@ -125,21 +125,21 @@
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
       "duration_sec": 34.8,
-      "score": 1083
+      "score": 1087
     },
     {
-      "video_id": "r7IFbOZGKSA",
-      "title": "সোনায় বিরাট ধস! ১ লক্ষ ৭৫ হাজার থেকে দাম নামল কোথায়? #Shorts",
-      "source": "news_money_facts",
-      "views": 513,
-      "likes": 1,
-      "comments": 1,
+      "video_id": "6H1feBfZMMw",
+      "title": "গৌতম গম্ভীরের কোচিং নিয়ে বোমা ফাটালেন শামি! #Shorts",
+      "source": "sports_top",
+      "views": 585,
+      "likes": 15,
+      "comments": 0,
       "shares": 0,
       "subscribers_gained": 0,
       "avg_view_duration": 0.0,
       "avg_view_pct": 0.0,
-      "duration_sec": 32.0,
-      "score": 558
+      "duration_sec": 31.8,
+      "score": 810
     }
   ]
 }
